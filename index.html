@@ -675,6 +675,13 @@ function initAuth() {
   $('signout').addEventListener('click', () => { if (fb) fb.signOut(fb.auth); });
 }
 
+/* Datu ielāde no organizatora puses (piemēram, iepriekšējo posmu rezultāti). Strādā tikai pieslēgtam tiesnesim, tiesības pārbauda datubāzes noteikumi. */
+window.zkImport = async payload => {
+  if (!staff || !fb) throw new Error('Vajag tiesneša pieslēgšanos');
+  for (const d of payload.docs) await fb.setDoc(fb.doc(fb.db, d.path[0], d.path[1]), d.data, { merge: true });
+  return 'ok ' + payload.docs.length;
+};
+
 async function connect() {
   if (new URLSearchParams(location.search).has('demo')) return startDemo();
   loadTimer = setTimeout(() => { if (!(loaded.shooters && loaded.starts)) showBanner(seen.shooters && seen.starts ? 'Nav interneta savienojuma. Redzami pēdējie saglabātie dati, jaunie ieraksti tiks nosūtīti, kad savienojums atjaunosies.' : 'Datus vēl nevar sasniegt. Pārbaudi interneta savienojumu.', 'load'); }, 10000);
