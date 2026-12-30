@@ -1,0 +1,34 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Tiesnesi un organizatori: dokuments staff/{uid}, ko pievieno tikai Firebase konsole.
+    function isStaff() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/staff/$(request.auth.uid));
+    }
+
+    // Posmu starti un rezultati (stages/p1..p8) un dalibnieku saraksts (meta/shooters):
+    // lasa visi, raksta tikai tiesnesi.
+    match /stages/{id} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+    match /meta/{id} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+
+    // Katrs redz tikai savu staff ierakstu. No lapas to mainit nevar.
+    match /staff/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Viss parejais ir slegts.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latvijas Ziemas kauss · SK10 rezultāti</title>
+<meta name="description" content="XIV Latvijas Ziemas kauss medību šaušanā ar pneimatiskajiem ieročiem. Disciplīnas SK10 (skrejošā mežacūka, 10 m) posmu rezultāti un sezonas kopvērtējums tiešsaistē.">
+<meta name="robots" content="index,follow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Izkārtojums: viena ekrāna lietotne. Augšā posma izvēle, vidū ritināms saturs, apakšā četras cilnes. */
+:root{--bg:#f1f5f9;--surface:#fff;--ink:#12233a;--muted:#5b6b80;--line:#d5dde8;--navy:#0f2a47;--on-navy:#fff;--soft:#e6edf5;--accent:#d7263d;--ok:#1f7a4d;--warn:#b25c00;
+--display:'Barlow Condensed','Arial Narrow',sans-serif;--body:'Barlow',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#091524;--surface:#10233a;--ink:#e8eef6;--muted:#9db3cc;--line:#27415f;--navy:#0b1e34;--on-navy:#fff;--soft:#183050;--accent:#ff5d70;--ok:#5fd09a;--warn:#ffb454}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#091524;--surface:#10233a;--ink:#e8eef6;--muted:#9db3cc;--line:#27415f;--navy:#0b1e34;--on-navy:#fff;--soft:#183050;--accent:#ff5d70;--ok:#5fd09a;--warn:#ffb454}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:600;font-size:16px;line-height:1.3;display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{touch-action:manipulation;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.mono{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background-color:var(--navy);background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:22px 22px;color:var(--on-navy);padding:10px 16px 12px;border-bottom:4px solid var(--accent);flex:none}
+.top-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.top h1{font-family:var(--display);font-weight:800;font-size:24px;line-height:1;text-transform:uppercase;letter-spacing:.01em}
+.sync{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#b9cce3;white-space:nowrap}
+.sync::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#7f97b4;margin-right:6px}
+.sync[data-s="ok"]::before{background:#5fd09a}.sync[data-s="busy"]::before{background:#ffb454}.sync[data-s="err"]::before{background:#ff5d70}
+.stage-pick{display:flex;align-items:center;gap:8px;margin-top:8px}
+.stage-pick label{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#b9cce3}
+.stage-pick select{flex:1;min-width:0;height:40px;padding:0 10px;border:1px solid rgba(255,255,255,.35);border-radius:6px;background:rgba(255,255,255,.08);color:#fff;font-weight:700}
+.stage-pick select option{color:#12233a}
+.banner{flex:none;padding:8px 16px;font-size:14px;background:var(--soft);border-bottom:1px solid var(--line)}
+.banner[data-k="warn"]{color:var(--warn)}
+.staffbar{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 16px;font-size:13px;background:var(--soft);border-bottom:1px solid var(--line)}
+.staffbar button{height:32px;padding:0 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);font-weight:700}
+.foot{font-size:12px;font-weight:500;color:var(--muted);text-align:center;padding-top:6px}
+.foot button{color:var(--muted);text-decoration:underline;font-weight:500}
+</style>
+<header class="top">
+  <div class="top-row">
+    <h1>Ziemas kauss · SK10</h1>
+    <span class="sync" id="sync" data-s="idle">Savienojas</span>
+  </div>
+  <div class="stage-pick">
+    <label for="stage-select">Posms</label>
+    <select id="stage-select" aria-label="Sacensību posms"></select>
+  </div>
+</header>
+<div class="banner" id="banner" hidden></div>
+<div class="staffbar" id="staffbar" hidden><span id="staff-who"></span><button type="button" id="signout">Iziet</button></div>
+
+<style>
+main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.view{padding:14px 16px 24px;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.sum-line{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.field{flex:1;min-width:0;height:46px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface)}
+.btn{height:46px;padding:0 16px;border-radius:8px;background:var(--navy);color:var(--on-navy);font-weight:700;white-space:nowrap}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+.btn.danger{background:var(--accent);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.check{display:flex;align-items:center;gap:10px;min-height:36px}
+.check input{width:22px;height:22px;accent-color:var(--navy)}
+.list{list-style:none;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.list li{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;min-height:56px;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list li.on{border-left:5px solid var(--navy);padding-left:7px}
+.who{flex:1;min-width:0;text-align:left;font-weight:700;padding:8px 0;overflow-wrap:anywhere}
+.tag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;background:var(--soft);font-family:var(--mono);font-size:11px;letter-spacing:.06em;vertical-align:1px}
+.chip{height:40px;padding:0 10px;border-radius:20px;border:1.5px solid var(--line);font-size:14px;font-weight:700;white-space:nowrap;background:var(--surface)}
+.chip.on{background:var(--navy);border-color:var(--navy);color:var(--on-navy)}
+.chip.paid.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.empty{padding:22px 16px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:10px;font-weight:500}
+.sect{font-family:var(--display);font-weight:800;font-size:19px;text-transform:uppercase;border-left:5px solid var(--accent);padding-left:10px;line-height:1.1}
+.note{font-size:13px;font-weight:500;color:var(--muted)}
+body:not(.staff) .w{display:none!important}
+</style>
+<main id="main">
+
+<section class="view" id="v-registracija">
+  <h2 class="sect">Reģistrācija</h2>
+  <p class="sum-line" id="reg-sum">Ielādē datus</p>
+  <div class="tools">
+    <input class="field" id="reg-search" type="search" placeholder="Meklēt dalībnieku" autocomplete="off" aria-label="Meklēt dalībnieku">
+    <button class="btn w" id="add-toggle" type="button">+ Jauns</button>
+  </div>
+  <form class="card w" id="add-form" hidden>
+    <label for="new-name">Vārds, uzvārds</label>
+    <input class="field" id="new-name" type="text" autocomplete="off" maxlength="80" style="flex:none">
+    <label class="check"><input type="checkbox" id="new-jun"> Juniors</label>
+    <label class="check"><input type="checkbox" id="new-reg" checked> Uzreiz reģistrēt šim posmam</label>
+    <p class="note" id="add-err" hidden></p>
+    <div class="tools"><button class="btn" type="submit">Pievienot</button><button class="btn ghost" type="button" id="add-cancel">Atcelt</button></div>
+  </form>
+  <ul class="list" id="reg-list"></ul>
+  <div class="empty" id="reg-empty" hidden></div>
+</section>
+
+<style>
+.pill{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:4px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.pill.live{background:var(--warn);color:#fff}.pill.done{background:var(--ok);color:#fff}
+.num{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
+.back{align-self:flex-start;height:40px;padding:0 12px 0 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);font-weight:700}
+.e-name{font-family:var(--display);font-weight:800;font-size:24px;line-height:1.05;text-transform:uppercase;text-wrap:balance}
+.series{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px}
+.series-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.series-h b{font-size:20px;color:var(--ink);font-weight:600}
+.cells{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.cell{aspect-ratio:1/1.15;min-width:0;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-family:var(--mono);font-weight:600;font-size:clamp(13px,4.2vw,20px);display:flex;align-items:center;justify-content:center;padding:0}
+.cell.cur{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);background:var(--surface)}
+.cell.miss{color:var(--muted)}
+.cell.ten{color:var(--accent)}
+.total{display:flex;justify-content:space-between;align-items:center;background:var(--navy);color:var(--on-navy);border-radius:10px;padding:8px 14px}
+.total span{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#b9cce3}
+.total b{font-family:var(--display);font-weight:800;font-size:40px;line-height:1}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.key{height:58px;border-radius:10px;background:var(--surface);border:1.5px solid var(--line);font-family:var(--display);font-weight:800;font-size:32px;box-shadow:0 2px 0 var(--line)}
+.key:active{transform:translateY(2px);box-shadow:none}
+.key.miss{font-size:17px;font-family:var(--body);font-weight:700;color:var(--muted)}
+.key.del{grid-column:1/-1;height:48px;font-size:16px;font-family:var(--body);font-weight:700;background:var(--soft);box-shadow:none}
+.so{display:flex;align-items:center;gap:10px}
+.so input{flex:none;width:110px}
+</style>
+<section class="view" id="v-ievade" hidden>
+  <div id="entry-list-wrap" style="display:flex;flex-direction:column;gap:12px">
+    <h2 class="sect">Rezultātu ievade</h2>
+    <p class="sum-line" id="entry-sum"></p>
+    <ul class="list" id="entry-list"></ul>
+    <div class="empty" id="entry-empty" hidden>Šim posmam vēl nav reģistrētu dalībnieku. Reģistrē tos cilnē Reģistrācija.</div>
+  </div>
+  <div id="entry-panel" hidden style="display:flex;flex-direction:column;gap:9px">
+    <button class="back" id="entry-back" type="button">‹ Saraksts</button>
+    <div class="e-name" id="e-name"></div>
+    <div class="series"><div class="series-h"><span>1. sērija</span><b id="e-sum1">0</b></div><div class="cells" id="e-cells1"></div></div>
+    <div class="series"><div class="series-h"><span>2. sērija</span><b id="e-sum2">0</b></div><div class="cells" id="e-cells2"></div></div>
+    <div class="total"><span id="e-state">Kopā</span><b id="e-total">0</b></div>
+    <div class="pad w" id="pad">
+      <button class="key" type="button" data-v="10">10</button>
+      <button class="key" type="button" data-v="9">9</button>
+      <button class="key" type="button" data-v="8">8</button>
+      <button class="key" type="button" data-v="5">5</button>
+      <button class="key" type="button" data-v="3">3</button>
+      <button class="key miss" type="button" data-v="0">– Netrāpīts</button>
+      <button class="key del" type="button" data-v="del">⌫ Dzēst</button>
+    </div>
+    <label class="so card w" id="so-wrap" hidden><span>Pāršaudes rezultāts</span><input class="field" id="so-input" type="number" inputmode="numeric" min="0" max="100"></label>
+    <button class="btn w" id="e-next" type="button" hidden>Nākamais dalībnieks ›</button>
+    <p class="note">Pieskaries rūtiņai, lai labotu šāvienu. Neizšautu šāvienu atzīmē kā netrāpītu.</p>
+  </div>
+</section>
+
+<style>
+.seg{display:flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{flex:1;height:42px;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--navy);color:var(--on-navy)}
+.scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+.t th{font-family:var(--mono);font-weight:600;font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:9px 4px;border-bottom:2px solid var(--navy);text-align:center;white-space:nowrap}
+.t td{padding:9px 4px;border-top:1px solid var(--line);text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.t .l{text-align:left;white-space:normal;min-width:108px;font-weight:700;padding-left:8px}
+.t .k{font-family:var(--mono);font-weight:600;background:var(--soft)}
+.t .dim{color:var(--muted);font-weight:500}
+.pl{display:inline-block;min-width:26px;padding:2px 4px;border-radius:4px;font-family:var(--mono);font-weight:600}
+.pl.m{background:var(--accent);color:#fff}
+.t tr.shots td{background:var(--bg);font-family:var(--mono);font-size:13px;text-align:left;white-space:normal;color:var(--muted)}
+.t tbody tr.r{cursor:pointer}
+.flag{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--warn);font-weight:600}
+</style>
+<section class="view" id="v-rezultati" hidden>
+  <h2 class="sect" id="res-title">Posma rezultāti</h2>
+  <div class="seg" role="group" aria-label="Ieskaite"><button type="button" data-cat="all" aria-pressed="true">Kopējā ieskaite</button><button type="button" data-cat="jun" aria-pressed="false">Juniori</button></div>
+  <p class="sum-line" id="res-sum"></p>
+  <div class="scroll" id="res-scroll"><table class="t"><thead><tr><th>Vieta</th><th class="l">Dalībnieks</th><th>1. s.</th><th>2. s.</th><th>Kopā</th><th>10</th><th>9</th><th>8</th></tr></thead><tbody id="res-body"></tbody></table></div>
+  <div class="empty" id="res-empty" hidden>Šajā posmā vēl nav pabeigtu rezultātu.</div>
+  <p class="note" id="res-running"></p>
+  <p class="note">Vienādu punktu gadījumā augstāku vietu nosaka 2. sērijas rezultāts, pēc tam desmitnieku, devītnieku un astotnieku skaits. Ja sakrīt viss, vieta ir dalīta un nākamā vieta netiek piešķirta. Pāršaude notiek tikai Latvijas čempionātā un Finālā.</p>
+  <div class="tools"><button class="btn ghost" type="button" id="res-copy">Kopēt tabulu</button><button class="btn ghost" type="button" id="res-csv">Lejupielādēt CSV</button></div>
+  <p class="foot">XIV Latvijas Ziemas kauss · 2026/2027 · Dobeles sporta skolas šautuve<br><button type="button" class="staff-link">Tiesnešiem</button></p>
+</section>
+
+<section class="view" id="v-kopvertejums" hidden>
+  <h2 class="sect">Sezonas kopvērtējums</h2>
+  <div class="seg" role="group" aria-label="Ieskaite"><button type="button" data-cat="all" aria-pressed="true">Kopējā ieskaite</button><button type="button" data-cat="jun" aria-pressed="false">Juniori</button></div>
+  <p class="sum-line" id="sea-sum"></p>
+  <div class="scroll" id="sea-scroll"><table class="t"><thead><tr id="sea-head"></tr></thead><tbody id="sea-body"></tbody></table></div>
+  <div class="empty" id="sea-empty" hidden>Kopvērtējums parādīsies, kad būs pabeigts vismaz viens rezultāts.</div>
+  <p class="note">Ieskaita 4 labākos rezultātus no 8 sezonas sacensībām. Ieskaitītie rezultāti ir izcelti. Vienādas summas gadījumā augstāku vietu nosaka Fināla, pēc tam priekšpēdējā posma rezultāts.</p>
+  <div class="tools"><button class="btn ghost" type="button" id="sea-copy">Kopēt tabulu</button><button class="btn ghost" type="button" id="sea-csv">Lejupielādēt CSV</button></div>
+  <p class="foot">XIV Latvijas Ziemas kauss · 2026/2027 · Dobeles sporta skolas šautuve<br><button type="button" class="staff-link">Tiesnešiem</button></p>
+</section>
+
+</main>
+
+<style>
+.tabs{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface);border-top:1px solid var(--line)}
+.tabs a{display:flex;align-items:center;justify-content:center;height:56px;text-decoration:none;color:var(--muted);font-size:13px;font-weight:700;border-top:4px solid transparent;text-align:center;padding:0 2px}
+.tabs a[aria-current="page"]{color:var(--ink);border-top-color:var(--accent)}
+dialog{margin:auto;border:0;border-radius:12px;padding:18px;width:min(92vw,420px);background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(9,21,36,.55)}
+dialog h3{font-family:var(--display);font-weight:800;font-size:22px;text-transform:uppercase;margin-bottom:8px}
+dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font-weight:500}
+.toast{position:fixed;left:16px;right:16px;bottom:70px;margin:0 auto;max-width:420px;padding:12px 14px;border-radius:10px;background:var(--navy);color:#fff;font-size:14px;text-align:center;z-index:5}
+</style>
+<nav class="tabs" aria-label="Sadaļas">
+  <a href="#registracija" data-tab="registracija" class="w">Reģistrācija</a>
+  <a href="#ievade" data-tab="ievade" class="w">Ievade</a>
+  <a href="#rezultati" data-tab="rezultati">Rezultāti</a>
+  <a href="#kopvertejums" data-tab="kopvertejums">Kopvērtējums</a>
+</nav>
+<dialog id="dlg"><h3 id="dlg-title"></h3><div class="body" id="dlg-body"></div><div class="tools" id="dlg-actions"></div></dialog>
+<dialog id="login"><h3>Tiesnešu pieslēgšanās</h3>
+<form id="login-form" class="body" autocomplete="on">
+  <label for="login-email">E-pasts</label>
+  <input class="field" id="login-email" type="email" autocomplete="username" required style="flex:none">
+  <label for="login-pass">Parole</label>
+  <input class="field" id="login-pass" type="password" autocomplete="current-password" required style="flex:none">
+  <p class="note" id="login-err" hidden></p>
+  <div class="tools"><button class="btn" type="submit" id="login-go">Pieslēgties</button><button class="btn ghost" type="button" id="login-cancel">Atcelt</button></div>
+</form></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script id="scoring">
+/* SK10 vērtēšana pēc XIV nolikuma un tā 1. pielikuma. Tīras funkcijas bez piekļuves lapai. */
+const SK10 = (() => {
+  const SHOTS = 10;
+  const norm = a => { const o = []; for (let i = 0; i < SHOTS; i++) { const v = a ? a[i] : null; o.push(typeof v === 'number' ? v : null); } return o; };
+  const sum = a => a.reduce((s, v) => s + (v || 0), 0);
+  function stats(st) {
+    const s1 = norm(st.s1), s2 = norm(st.s2), all = s1.concat(s2);
+    const cnt = n => all.filter(v => v === n).length;
+    const shots = all.filter(v => v !== null).length;
+    return { s1, s2, sum1: sum(s1), sum2: sum(s2), total: sum(all), n10: cnt(10), n9: cnt(9), n8: cnt(8), shots, done: shots === SHOTS * 2 };
+  }
+  const cmpKey = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return b[i] - a[i]; return 0; };
+  /* Vienāda atslēga nozīmē dalītu vietu, nākamā vieta izpaliek (2., 2., 4.). */
+  function rank(rows) {
+    const r = rows.slice().sort((a, b) => cmpKey(a.key, b.key) || a.name.localeCompare(b.name, 'lv'));
+    let place = 0;
+    r.forEach((row, i) => { if (i === 0 || cmpKey(r[i - 1].key, row.key) !== 0) place = i + 1; row.place = place; });
+    r.forEach((row, i) => { row.shared = (i > 0 && r[i - 1].place === row.place) || (i < r.length - 1 && r[i + 1].place === row.place); });
+    return r;
+  }
+  /* Posma tabula. Izšķiršana: kopsumma, 2. sērija, 10, 9, 8 skaits, pāršaude (tikai LČ un Finālā). */
+  function stageTable(starts, shooters, stage, opt) {
+    const o = opt || {}, ranked = [], running = [];
+    for (const st of starts) {
+      if (st.stage !== stage) continue;
+      const sh = shooters.get(st.shooter); if (!sh) continue;
+      if (o.jun && !sh.jun) continue;
+      const s = stats(st), so = o.shootoff && typeof st.so === 'number' ? st.so : 0;
+      const row = Object.assign({ id: st.id, shooter: st.shooter, name: sh.name, jun: !!sh.jun, so: typeof st.so === 'number' ? st.so : null, t: st.t || 0 }, s);
+      row.key = [s.total, s.sum2, s.n10, s.n9, s.n8, so];
+      (s.done ? ranked : running).push(row);
+    }
+    running.sort((a, b) => a.t - b.t);
+    return { ranked: rank(ranked), running };
+  }
+  /* Sezona: labāko rezultātu summa, pēc tam Fināla un priekšpēdējā posma rezultāts. */
+  function seasonTable(starts, shooters, opt) {
+    const o = Object.assign({ best: 4, stages: 8, jun: false }, opt || {}), by = new Map();
+    for (const st of starts) {
+      const sh = shooters.get(st.shooter); if (!sh) continue;
+      if (o.jun && !sh.jun) continue;
+      const s = stats(st); if (!s.done) continue;
+      if (!by.has(st.shooter)) by.set(st.shooter, { shooter: st.shooter, name: sh.name, jun: !!sh.jun, res: Array(o.stages).fill(null) });
+      by.get(st.shooter).res[st.stage - 1] = s.total;
+    }
+    const rows = [];
+    for (const row of by.values()) {
+      const idx = row.res.map((v, i) => [v, i]).filter(x => x[0] !== null).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, o.best);
+      row.counted = new Set(idx.map(x => x[1]));
+      row.sum = idx.reduce((s, x) => s + x[0], 0);
+      row.n = row.res.filter(v => v !== null).length;
+      const fin = row.res[o.stages - 1], pen = row.res[o.stages - 2];
+      row.key = [row.sum, fin === null ? -1 : fin, pen === null ? -1 : pen];
+      rows.push(row);
+    }
+    return rank(rows);
+  }
+  return { stats, rank, stageTable, seasonTable, cmpKey };
+})();
+if (typeof module !== 'undefined') module.exports = SK10;
+</script>
+
+<script type="module">
+const FIREBASE = {
+  "apiKey": "AIzaSyAUi2WUiINQ4Vis-sAuMam3_eIpSfcJZYM",
+  "authDomain": "ziemas-kauss.firebaseapp.com",
+  "projectId": "ziemas-kauss",
+  "storageBucket": "ziemas-kauss.firebasestorage.app",
+  "messagingSenderId": "1078401680290",
+  "appId": "1:1078401680290:web:237280a116d1ec4c33a8fb"
+};
+const SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
+const SEASON = { name: 'XIV Latvijas Ziemas kauss · 2026/2027', best: 4, minAward: 4, stages: [
+  { n: 1, date: '2026-11-29' }, { n: 2, date: '2026-12-13' }, { n: 3, date: '2027-01-10' }, { n: 4, date: '2027-01-24' },
+  { n: 5, date: '2027-02-07' }, { n: 6, date: '2027-02-21', tag: 'Latvijas čempionāts', shootoff: true },
+  { n: 7, date: '2027-03-07' }, { n: 8, date: '2027-03-21', tag: 'Fināls', shootoff: true } ] };
+
+const $ = id => document.getElementById(id);
+const h = (tag, props, ...kids) => {
+  const e = document.createElement(tag);
+  if (props) for (const k in props) { const v = props[k]; if (v == null || v === false) continue;
+    if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v); }
+  for (const c of kids.flat()) { if (c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return e;
+};
+const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const lvDate = iso => { const [y, m, d] = iso.split('-'); return d + '.' + m + '.' + y; };
+const stageInfo = n => SEASON.stages[n - 1];
+const stageLabel = s => s.n + '. posms' + (s.tag ? ' · ' + s.tag : '') + ' · ' + lvDate(s.date);
+function publicStage() {
+  const d = new Date(), today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const past = SEASON.stages.filter(s => s.date <= today);
+  return past.length ? past[past.length - 1].n : 1;
+}
+function defaultStage() {
+  const d = new Date(), today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const next = SEASON.stages.find(s => s.date >= today);
+  return next ? next.n : SEASON.stages.length;
+}
+const TABS = ['registracija', 'ievade', 'rezultati', 'kopvertejums'];
+
+/* ---------- Stāvoklis ---------- */
+const ui = { tab: 'rezultati', stage: publicStage(), entry: null, cur: null, q: '', cat: 'all', open: null };
+const data = { shooters: new Map(), starts: new Map() };
+const loaded = { shooters: false, starts: false }, seen = { shooters: false, starts: false };
+let backend = null, mode = 'loading', staff = false, user = null, fb = null, loadTimer = null;
+const canWrite = () => staff && mode !== 'loading' && seen.shooters && seen.starts;
+
+/* ---------- Datu slānis: tiešsaistes datubāze vai demonstrācija atmiņā ---------- */
+/* Firestore: viens dokuments uz posmu (stages/p3, lauks s.{dalībnieks}) un viens dalībnieku saraksts (meta/shooters, lauks m.{id}).
+   Tā lapas atvēršana maksā dažus nolasījumus, nevis vienu par katru startu. */
+function fbBackend(f) {
+  const shootersRef = f.doc(f.db, 'meta', 'shooters'), stageRef = n => f.doc(f.db, 'stages', 'p' + n);
+  const parse = id => { const m = /^p(\d+)_(.+)$/.exec(id); return { stage: Number(m[1]), sid: m[2] }; };
+  const flat = qs => { const out = []; qs.forEach(d => { const st = d.data().s || {}, n = Number(d.id.slice(1)); for (const sid in st) out.push({ id: 'p' + n + '_' + sid, data: Object.assign({}, st[sid], { stage: n, shooter: sid }) }); }); return out; };
+  return {
+    subscribe(c, next, err) {
+      if (c === 'shooters') return f.onSnapshot(shootersRef, { includeMetadataChanges: true }, s => { const m = (s.exists() && s.data().m) || {}; next(Object.keys(m).map(id => ({ id, data: m[id] })), s.metadata); }, err);
+      return f.onSnapshot(f.collection(f.db, 'stages'), { includeMetadataChanges: true }, qs => next(flat(qs), qs.metadata), err);
+    },
+    set(p, d) { const [c, id] = p.split('/'); if (c === 'shooters') return f.setDoc(shootersRef, { m: { [id]: d } }, { merge: true }); const k = parse(id); return f.setDoc(stageRef(k.stage), { s: { [k.sid]: d } }, { merge: true }); },
+    update(p, d) { const [c, id] = p.split('/'), u = {}; if (c === 'shooters') { for (const k in d) u['m.' + id + '.' + k] = d[k]; return f.updateDoc(shootersRef, u); } const k = parse(id); for (const x in d) u['s.' + k.sid + '.' + x] = d[x]; return f.updateDoc(stageRef(k.stage), u); },
+    del(p) { const [c, id] = p.split('/'); if (c === 'shooters') return f.updateDoc(shootersRef, { ['m.' + id]: f.deleteField() }); const k = parse(id); return f.updateDoc(stageRef(k.stage), { ['s.' + k.sid]: f.deleteField() }); },
+    newId: () => 'k' + Array.from(crypto.getRandomValues(new Uint8Array(9)), b => (b % 36).toString(36)).join(''),
+    async get(p) { const [c, id] = p.split('/'); if (c === 'shooters') { const s = await f.getDoc(shootersRef); return (s.exists() && s.data().m && s.data().m[id]) || null; } const k = parse(id), s = await f.getDoc(stageRef(k.stage)), v = s.exists() && s.data().s && s.data().s[k.sid]; return v ? Object.assign({}, v, { stage: k.stage, shooter: k.sid }) : null; } };
+}
+function memBackend() {
+  const m = { shooters: new Map(), starts: new Map() }, subs = { shooters: [], starts: [] };
+  const emit = c => subs[c].forEach(f => f([...m[c]].map(([id, d]) => ({ id, data: d })), { fromCache: false }));
+  const sp = p => p.split('/');
+  return {
+    subscribe(c, next) { subs[c].push(next); setTimeout(() => emit(c), 0); return () => {}; },
+    async set(p, d) { const [c, id] = sp(p), x = /^p(\d+)_(.+)$/.exec(id); m[c].set(id, Object.assign(c === 'starts' ? { stage: Number(x[1]), shooter: x[2] } : {}, m[c].get(id), d)); emit(c); },
+    async update(p, d) { const [c, id] = sp(p); if (!m[c].has(id)) throw { code: 'invalid_argument' }; m[c].set(id, Object.assign({}, m[c].get(id), d)); emit(c); },
+    async del(p) { const [c, id] = sp(p); m[c].delete(id); emit(c); },
+    newId: () => 'k' + Math.random().toString(36).slice(2, 11),
+    async get(p) { const [c, id] = sp(p); return m[c].get(id) || null; } };
+}
+
+/* Viena rakstīšana vienlaikus katram dokumentam. Secīgi labojumi tiek apvienoti. */
+const queues = new Map();
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function enqueue(path, op) {
+  let q = queues.get(path); if (!q) { q = { ops: [], running: false }; queues.set(path, q); }
+  const last = q.ops[q.ops.length - 1];
+  if (op.type === 'update' && last && (last.type === 'update' || last.type === 'set')) Object.assign(last.data, op.data);
+  else if (op.type === 'delete') { q.ops.length = 0; q.ops.push(op); }
+  else q.ops.push(op);
+  if (!q.running) pump(path, q);
+  setSync();
+}
+async function pump(path, q) {
+  q.running = true;
+  while (q.ops.length) {
+    const op = q.ops.shift();
+    try {
+      if (op.type === 'set') await backend.set(path, op.data); else if (op.type === 'update') await backend.update(path, op.data); else await backend.del(path);
+    } catch (e) {
+      if (e && e.code === 'unavailable' && !op.retried) { op.retried = true; q.ops.unshift(op); await sleep(500 + Math.random() * 700); continue; }
+      q.ops.length = 0; writeFailed(e, path);
+    }
+  }
+  q.running = false; queues.delete(path); setSync();
+}
+async function writeFailed(e, path) {
+  const code = e && e.code;
+  if (code === 'permission-denied') toast('Nav tiesību saglabāt. Pieslēdzies kā tiesnesis.');
+  else if (code === 'resource-exhausted') toast('Dienas limits ir sasniegts. Saglabāt neizdevās.');
+  else toast('Neizdevās saglabāt. Pārbaudi interneta savienojumu un ievadi vēlreiz.');
+  setSync('err');
+  try { const [c, id] = path.split('/'); const d = await backend.get(path); if (d) data[c].set(id, Object.assign({}, d, { id })); else data[c].delete(id); } catch (_) {}
+  render();
+}
+function onDocs(coll, docs, meta) {
+  const map = new Map();
+  for (const d of docs) map.set(d.id, Object.assign({}, d.data, { id: d.id }));
+  for (const path of queues.keys()) { const [c, id] = path.split('/'); if (c !== coll) continue; if (data[coll].has(id)) map.set(id, data[coll].get(id)); else map.delete(id); }
+  data[coll] = map; seen[coll] = true;
+  loaded[coll] = !meta || !meta.fromCache;
+  if (loaded.shooters && loaded.starts) { clearTimeout(loadTimer); if (bannerKind === 'load') hideBanner(); }
+  setSync(); render();
+}
+function onSubError(e) {
+  setSync('err');
+  showBanner(e && e.code === 'resource-exhausted' ? 'Šodienas datu limits ir sasniegts. Rezultāti atkal būs pieejami rīt.' : 'Savienojums ar datubāzi ir pārtrūcis. Atver lapu no jauna.', 'warn');
+}
+
+/* ---------- Darbības ar datiem ---------- */
+const startId = (stage, sid) => 'p' + stage + '_' + sid;
+const empty10 = () => Array(10).fill(null);
+function createShooter(name, jun) {
+  const id = backend.newId('shooters'), d = { name, jun: !!jun, t: Date.now() };
+  data.shooters.set(id, Object.assign({ id }, d)); enqueue('shooters/' + id, { type: 'set', data: d }); return id;
+}
+function patchShooter(id, patch) { const cur = data.shooters.get(id); if (!cur) return; data.shooters.set(id, Object.assign({}, cur, patch)); enqueue('shooters/' + id, { type: 'update', data: Object.assign({}, patch) }); }
+function removeShooter(id) { data.shooters.delete(id); enqueue('shooters/' + id, { type: 'delete' }); }
+function registerStart(sid) {
+  const id = startId(ui.stage, sid); if (data.starts.has(id)) return;
+  const t = Date.now();
+  data.starts.set(id, { id, stage: ui.stage, shooter: sid, paid: false, s1: empty10(), s2: empty10(), so: null, t }); enqueue('starts/' + id, { type: 'set', data: { t } });
+}
+function patchStart(id, patch) { const cur = data.starts.get(id); if (!cur) return; data.starts.set(id, Object.assign({}, cur, patch)); enqueue('starts/' + id, { type: 'update', data: Object.assign({}, patch) }); }
+function removeStart(id) { data.starts.delete(id); enqueue('starts/' + id, { type: 'delete' }); }
+
+/* ---------- Paziņojumi ---------- */
+let bannerKind = null, toastTimer = null;
+function showBanner(text, kind) { const b = $('banner'); b.textContent = text; b.dataset.k = kind === 'load' ? 'warn' : kind || ''; b.hidden = false; bannerKind = kind; }
+function hideBanner() { $('banner').hidden = true; bannerKind = null; }
+function toast(text) { const t = $('toast'); t.textContent = text; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3500); }
+function setSync(force) {
+  const el = $('sync'); let s, txt;
+  if (force === 'err') { s = 'err'; txt = 'Kļūda'; }
+  else if (mode === 'loading' || !(seen.shooters && seen.starts)) { s = 'idle'; txt = 'Savienojas'; }
+  else if (mode === 'demo') { s = 'idle'; txt = 'Demo'; }
+  else if (queues.size) { s = 'busy'; txt = 'Saglabā'; }
+  else if (!(loaded.shooters && loaded.starts)) { s = 'busy'; txt = 'Bezsaistē'; }
+  else { s = 'ok'; txt = staff ? 'Saglabāts' : 'Tiešsaistē'; }
+  el.dataset.s = s; el.textContent = txt;
+}
+function ask(title, bodyNodes, actions) {
+  const d = $('dlg'); $('dlg-title').textContent = title;
+  $('dlg-body').replaceChildren(...[].concat(bodyNodes));
+  $('dlg-actions').replaceChildren(...actions.map(a => h('button', { class: 'btn ' + (a.kind || 'ghost'), type: 'button', text: a.label, onclick: () => { if (a.run && a.run() === false) return; d.close(); } })));
+  if (!d.open) d.showModal();
+}
+
+/* ---------- Reģistrācija ---------- */
+function stageStarts() { const out = []; for (const s of data.starts.values()) if (s.stage === ui.stage) out.push(s); return out.sort((a, b) => (a.t || 0) - (b.t || 0)); }
+function renderReg() {
+  const starts = stageStarts(), by = new Map(starts.map(s => [s.shooter, s]));
+  const ready = seen.shooters && seen.starts;
+  $('reg-sum').textContent = ready ? 'Reģistrēti ' + starts.length + ' · samaksājuši ' + starts.filter(s => s.paid).length + ' · sarakstā ' + data.shooters.size : 'Ielādē datus';
+  const q = fold(ui.q);
+  let people = [...data.shooters.values()];
+  if (q) people = people.filter(p => fold(p.name).includes(q));
+  people.sort((a, b) => { const sa = by.get(a.id), sb = by.get(b.id); if (sa && sb) return (sa.t || 0) - (sb.t || 0); if (sa) return -1; if (sb) return 1; return a.name.localeCompare(b.name, 'lv'); });
+  const list = $('reg-list'), w = canWrite();
+  list.replaceChildren(...people.map(p => {
+    const st = by.get(p.id);
+    const who = h('button', { class: 'who', type: 'button', 'aria-label': 'Labot dalībnieku ' + p.name, onclick: () => w && editShooter(p.id) }, p.name, p.jun ? h('span', { class: 'tag', text: 'JUN' }) : null);
+    if (!st) return h('li', null, who, h('button', { class: 'chip w', type: 'button', text: 'Reģistrēt', disabled: !w, onclick: () => { registerStart(p.id); render(); } }));
+    return h('li', { class: 'on' }, who,
+      h('button', { class: 'chip paid w' + (st.paid ? ' on' : ''), type: 'button', 'aria-pressed': String(!!st.paid), text: st.paid ? 'Samaksāts' : 'Nav samaksāts', disabled: !w, onclick: () => { patchStart(st.id, { paid: !st.paid }); render(); } }),
+      h('button', { class: 'chip on w', type: 'button', text: 'Reģistrēts', 'aria-label': 'Noņemt reģistrāciju ' + p.name, disabled: !w, onclick: () => unregister(st, p) }));
+  }));
+  list.hidden = !people.length;
+  const e = $('reg-empty'); e.hidden = !!people.length || !ready;
+  if (!people.length) e.textContent = data.shooters.size ? 'Neviens dalībnieks neatbilst meklējumam.' : 'Dalībnieku saraksts ir tukšs. Pievieno pirmo dalībnieku ar pogu Jauns.';
+  $('add-toggle').disabled = !w;
+}
+function unregister(st, p) {
+  const n = SK10.stats(st).shots;
+  ask('Noņemt reģistrāciju', [h('p', { text: p.name + ' vairs nebūs šī posma sarakstā.' }), n ? h('p', { text: 'Uzmanību. Šim dalībniekam ir ievadīti ' + n + ' šāvieni, tie tiks dzēsti.' }) : null].filter(Boolean),
+    [{ label: 'Noņemt', kind: 'danger', run: () => { removeStart(st.id); if (ui.entry === st.id) ui.entry = null; render(); } }, { label: 'Atcelt' }]);
+}
+function editShooter(id) {
+  const p = data.shooters.get(id); if (!p) return;
+  const name = h('input', { class: 'field', id: 'ed-name', type: 'text', maxlength: '80', value: p.name, style: 'flex:none' });
+  const jun = h('input', { type: 'checkbox', id: 'ed-jun' }); jun.checked = !!p.jun;
+  const err = h('p', { class: 'note', hidden: true });
+  const used = [...data.starts.values()].some(s => s.shooter === id);
+  const acts = [{ label: 'Saglabāt', kind: '', run: () => {
+    const v = name.value.replace(/\s+/g, ' ').trim();
+    if (!v) { err.textContent = 'Ieraksti vārdu un uzvārdu.'; err.hidden = false; return false; }
+    if ([...data.shooters.values()].some(o => o.id !== id && fold(o.name) === fold(v))) { err.textContent = 'Dalībnieks ar šādu vārdu jau ir sarakstā.'; err.hidden = false; return false; }
+    if (v !== p.name || jun.checked !== !!p.jun) patchShooter(id, { name: v, jun: jun.checked }); render();
+  } }, { label: 'Atcelt' }];
+  if (!used) acts.push({ label: 'Dzēst', kind: 'danger', run: () => { removeShooter(id); render(); } });
+  ask('Dalībnieks', [h('label', { for: 'ed-name', text: 'Vārds, uzvārds' }), name, h('label', { class: 'check' }, jun, ' Juniors'), used ? h('p', { class: 'note', text: 'Dalībniekam ir starti, tāpēc to nevar dzēst.' }) : null, err].filter(Boolean), acts);
+}
+function initReg() {
+  $('reg-search').addEventListener('input', e => { ui.q = e.target.value; renderReg(); });
+  const form = $('add-form'), close = () => { form.hidden = true; form.reset(); $('new-reg').checked = true; $('add-err').hidden = true; };
+  $('add-toggle').addEventListener('click', () => { form.hidden = !form.hidden; if (!form.hidden) { $('new-name').value = ui.q; $('new-name').focus(); } });
+  $('add-cancel').addEventListener('click', close);
+  form.addEventListener('submit', e => {
+    e.preventDefault(); if (!canWrite()) return;
+    const v = $('new-name').value.replace(/\s+/g, ' ').trim(), err = $('add-err');
+    if (!v) { err.textContent = 'Ieraksti vārdu un uzvārdu.'; err.hidden = false; return; }
+    if ([...data.shooters.values()].some(o => fold(o.name) === fold(v))) { err.textContent = 'Dalībnieks ar šādu vārdu jau ir sarakstā. Ja tie ir divi cilvēki, pieraksti atšķirības zīmi, piemēram, dzimšanas gadu.'; err.hidden = false; return; }
+    const id = createShooter(v, $('new-jun').checked); if ($('new-reg').checked) registerStart(id);
+    close(); ui.q = ''; $('reg-search').value = ''; render();
+  });
+}
+
+/* ---------- Ievade ---------- */
+const cells = [];
+function statusOf(s) { return s.done ? ['done', 'Pabeigts'] : s.shots ? ['live', 'Šauj'] : ['', 'Gaida']; }
+function renderEntry() {
+  const st = ui.entry && data.starts.get(ui.entry);
+  if (ui.entry && !st) ui.entry = null;
+  $('entry-list-wrap').hidden = !!st; $('entry-panel').hidden = !st;
+  if (!st) {
+    const starts = stageStarts(); let done = 0;
+    $('entry-list').replaceChildren(...starts.map(s => {
+      const p = data.shooters.get(s.shooter), x = SK10.stats(s), [cls, txt] = statusOf(x); if (x.done) done++;
+      return h('li', null, h('button', { class: 'who', type: 'button', onclick: () => openEntry(s.id) }, p ? p.name : 'Nezināms dalībnieks'),
+        h('span', { class: 'pill ' + cls, text: txt }), h('span', { class: 'num', text: x.shots ? String(x.total) : '' }));
+    }));
+    $('entry-list').hidden = !starts.length; $('entry-empty').hidden = !!starts.length;
+    $('entry-sum').textContent = 'Pabeiguši ' + done + ' no ' + starts.length;
+    return;
+  }
+  const p = data.shooters.get(st.shooter), x = SK10.stats(st), all = x.s1.concat(x.s2);
+  $('e-name').textContent = p ? p.name : 'Nezināms dalībnieks';
+  if (ui.cur === null && !x.done) ui.cur = all.indexOf(null);
+  all.forEach((v, i) => { const c = cells[i]; c.textContent = v === null ? '' : v === 0 ? '–' : String(v);
+    c.className = 'cell' + (i === ui.cur ? ' cur' : '') + (v === 0 ? ' miss' : v === 10 ? ' ten' : '');
+    c.setAttribute('aria-label', (i < 10 ? '1' : '2') + '. sērija, ' + (i % 10 + 1) + '. šāviens' + (v === null ? ', tukšs' : v === 0 ? ', netrāpīts' : ', ' + v)); });
+  $('e-sum1').textContent = x.sum1; $('e-sum2').textContent = x.sum2; $('e-total').textContent = x.total;
+  $('e-state').textContent = x.done ? 'Pabeigts · kopā' : 'Kopā · ' + x.shots + ' no 20';
+  const info = stageInfo(ui.stage), so = $('so-input');
+  $('so-wrap').hidden = !(info.shootoff && x.done);
+  if (document.activeElement !== so) so.value = typeof st.so === 'number' ? st.so : '';
+  $('e-next').hidden = !x.done;
+  $('e-next').textContent = nextWaiting(st.id) ? 'Nākamais dalībnieks ›' : 'Atpakaļ uz sarakstu';
+}
+function nextWaiting(fromId) { const list = stageStarts(), i = list.findIndex(s => s.id === fromId); const rest = list.slice(i + 1).concat(list.slice(0, i)); return rest.find(s => !SK10.stats(s).done) || null; }
+function openEntry(id) { ui.entry = id; ui.cur = null; render(); $('main').scrollTop = 0; }
+function pressKey(v) {
+  const st = ui.entry && data.starts.get(ui.entry); if (!st || !canWrite()) return;
+  const x = SK10.stats(st), all = x.s1.concat(x.s2);
+  if (v === 'del') {
+    let i = ui.cur; if (i === null) i = 19;
+    if (all[i] === null) { let j = i - 1; while (j >= 0 && all[j] === null) j--; if (j < 0) return; i = j; }
+    all[i] = null; ui.cur = i;
+  } else {
+    if (ui.cur === null) return;
+    all[ui.cur] = Number(v);
+    let n = all.indexOf(null, ui.cur + 1); if (n < 0) n = all.indexOf(null); ui.cur = n < 0 ? null : n;
+  }
+  const s1 = all.slice(0, 10), s2 = all.slice(10), patch = {};
+  if (s1.join() !== x.s1.join()) patch.s1 = s1; if (s2.join() !== x.s2.join()) patch.s2 = s2;
+  if (Object.keys(patch).length) patchStart(st.id, patch);
+  render();
+}
+function initEntry() {
+  for (let i = 0; i < 20; i++) { const c = h('button', { class: 'cell', type: 'button', onclick: () => { ui.cur = i; renderEntry(); } }); cells.push(c); $(i < 10 ? 'e-cells1' : 'e-cells2').append(c); }
+  $('pad').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) pressKey(b.dataset.v); });
+  $('entry-back').addEventListener('click', () => { ui.entry = null; ui.cur = null; render(); });
+  $('e-next').addEventListener('click', () => { const n = nextWaiting(ui.entry); if (n) openEntry(n.id); else { ui.entry = null; ui.cur = null; render(); } });
+  $('so-input').addEventListener('change', e => { const st = ui.entry && data.starts.get(ui.entry); if (!st || !canWrite()) return; const raw = e.target.value.trim(), n = raw === '' ? null : Number(raw); if (n !== null && !(n >= 0 && n <= 100)) return; if (n !== st.so) patchStart(st.id, { so: n }); render(); });
+}
+
+/* ---------- Rezultāti ---------- */
+const placeCell = (r, medals) => h('td', null, h('span', { class: 'pl' + (medals && r.place <= 3 ? ' m' : ''), text: r.place + '.' }));
+const shotsText = a => a.map(v => v === 0 ? '–' : v).join(' ');
+function stageData() { const info = stageInfo(ui.stage); return SK10.stageTable([...data.starts.values()], data.shooters, ui.stage, { jun: ui.cat === 'jun', shootoff: !!info.shootoff }); }
+function renderResults() {
+  const info = stageInfo(ui.stage), { ranked, running } = stageData();
+  $('res-title').textContent = info.n + '. posma rezultāti';
+  const award = ui.cat !== 'jun' || ranked.length >= SEASON.minAward;
+  $('res-sum').textContent = 'Startēja ' + ranked.length + (ui.cat === 'jun' ? (award ? ' · apbalvo' : ' · neapbalvo, mazāk par 4 dalībniekiem (nolikuma 16.3. p.)') : '') + (info.tag ? ' · ' + info.tag : '');
+  const rows = [];
+  for (const r of ranked) {
+    const flag = r.shared ? h('span', { class: 'flag', text: info.shootoff && r.place <= 3 ? 'Vajadzīga pāršaude' : 'Dalīta vieta' }) : null;
+    rows.push(h('tr', { class: 'r', onclick: () => { ui.open = ui.open === r.id ? null : r.id; renderResults(); } }, placeCell(r, award),
+      h('td', { class: 'l' }, r.name, r.jun && ui.cat !== 'jun' ? h('span', { class: 'tag', text: 'JUN' }) : null, flag),
+      h('td', { class: 'mono', text: r.sum1 }), h('td', { class: 'mono', text: r.sum2 }), h('td', { class: 'k', text: r.total }),
+      h('td', { class: 'mono dim', text: r.n10 }), h('td', { class: 'mono dim', text: r.n9 }), h('td', { class: 'mono dim', text: r.n8 })));
+    if (ui.open === r.id) rows.push(h('tr', { class: 'shots' }, h('td', { colspan: '8' }, '1. sērija: ' + shotsText(r.s1), h('br'), '2. sērija: ' + shotsText(r.s2), r.so !== null ? [h('br'), 'Pāršaude: ' + r.so] : null)));
+  }
+  $('res-body').replaceChildren(...rows);
+  $('res-scroll').hidden = !ranked.length; $('res-empty').hidden = !!ranked.length;
+  $('res-running').textContent = running.length ? 'Vēl nav pabeiguši: ' + running.map(r => r.name + ' (' + r.shots + '/20)').join(', ') + '.' : '';
+  $('res-running').hidden = !running.length;
+}
+function stageExport(sep) {
+  const { ranked } = stageData(), n10 = Array.from({ length: 10 }, (_, i) => i + 1);
+  const out = [['Vieta', 'Dalībnieks', 'Juniors'].concat(n10.map(i => '1s-' + i), ['1. sērija'], n10.map(i => '2s-' + i), ['2. sērija', 'Kopā', '10', '9', '8', 'Pāršaude'])];
+  for (const r of ranked) out.push([r.place, r.name, r.jun ? 'JĀ' : ''].concat(r.s1, [r.sum1], r.s2, [r.sum2, r.total, r.n10, r.n9, r.n8, r.so === null ? '' : r.so]));
+  return toText(out, sep);
+}
+
+/* ---------- Kopvērtējums ---------- */
+function seasonData() { return SK10.seasonTable([...data.starts.values()], data.shooters, { best: SEASON.best, stages: SEASON.stages.length, jun: ui.cat === 'jun' }); }
+function renderSeason() {
+  const rows = seasonData();
+  $('sea-head').replaceChildren(h('th', { text: 'Vieta' }), h('th', { class: 'l', text: 'Dalībnieks' }), ...SEASON.stages.map(s => h('th', { text: s.n + '.', title: stageLabel(s) })), h('th', { text: 'Summa' }));
+  $('sea-body').replaceChildren(...rows.map(r => h('tr', null, placeCell(r, true),
+    h('td', { class: 'l' }, r.name, r.jun && ui.cat !== 'jun' ? h('span', { class: 'tag', text: 'JUN' }) : null, r.shared ? h('span', { class: 'flag', text: 'Dalīta vieta' }) : null),
+    ...r.res.map((v, i) => h('td', { class: 'mono' + (v !== null && !r.counted.has(i) ? ' dim' : ''), style: v !== null && r.counted.has(i) ? 'font-weight:600' : null, text: v === null ? '' : v })),
+    h('td', { class: 'k', text: r.sum }))));
+  const stagesDone = new Set(); for (const r of rows) r.res.forEach((v, i) => { if (v !== null) stagesDone.add(i); });
+  $('sea-sum').textContent = 'Dalībnieki ' + rows.length + ' · posmi ar rezultātiem ' + stagesDone.size + ' no ' + SEASON.stages.length;
+  $('sea-scroll').hidden = !rows.length; $('sea-empty').hidden = !!rows.length;
+}
+function seasonExport(sep) {
+  const rows = seasonData(), out = [['Vieta', 'Dalībnieks', 'Juniors'].concat(SEASON.stages.map(s => s.n + '. posms'), ['Summa (4 labākie)', 'Posmu skaits'])];
+  for (const r of rows) out.push([r.place, r.name, r.jun ? 'JĀ' : ''].concat(r.res.map(v => v === null ? '' : v), [r.sum, r.n]));
+  return toText(out, sep);
+}
+function toText(rows, sep) { return rows.map(r => r.map(v => { const s = v === null || v === undefined ? '' : String(v); return /["\n;\t]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(sep)).join('\r\n'); }
+async function copyOut(text) { try { await navigator.clipboard.writeText(text); toast('Tabula nokopēta. Ielīmē to Excel vai ziņā.'); } catch (_) { toast('Kopēt neizdevās. Izmanto CSV lejupielādi.'); } }
+function saveCsv(name, text) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + text], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
+function initTables() {
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { ui.cat = b.dataset.cat; ui.open = null; render(); }));
+  $('res-copy').addEventListener('click', () => copyOut(stageExport('\t')));
+  $('sea-copy').addEventListener('click', () => copyOut(seasonExport('\t')));
+  $('res-csv').addEventListener('click', () => saveCsv('SK10_' + ui.stage + '_posms' + (ui.cat === 'jun' ? '_juniori' : '') + '.csv', stageExport(';')));
+  $('sea-csv').addEventListener('click', () => saveCsv('SK10_kopvertejums' + (ui.cat === 'jun' ? '_juniori' : '') + '.csv', seasonExport(';')));
+}
+
+/* ---------- Ietvars ---------- */
+function render() {
+  TABS.forEach(t => { $('v-' + t).hidden = t !== ui.tab; });
+  document.querySelectorAll('.tabs a').forEach(a => { if (a.dataset.tab === ui.tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === ui.cat)));
+  $('stage-select').value = String(ui.stage);
+  $('stage-select').disabled = ui.tab === 'kopvertejums';
+  if (ui.tab === 'registracija') renderReg(); else if (ui.tab === 'ievade') renderEntry(); else if (ui.tab === 'rezultati') renderResults(); else renderSeason();
+}
+const staffTab = t => t === 'registracija' || t === 'ievade';
+function route() { const t = location.hash.replace('#', ''); if (TABS.includes(t)) ui.tab = t; if (staffTab(ui.tab) && !staff) ui.tab = 'rezultati'; render(); }
+
+/* ---------- Tiesnešu pieslēgšanās ---------- */
+let staffSeen = false;
+async function onUser(u) {
+  user = u; let ok = false;
+  if (u) { try { ok = (await fb.getDoc(fb.doc(fb.db, 'staff', u.uid))).exists(); } catch (_) { ok = false; } }
+  if (user !== u) return;
+  staff = ok; document.body.classList.toggle('staff', staff);
+  $('staffbar').hidden = !u;
+  $('staff-who').textContent = u ? (staff ? 'Tiesnesis · ' : 'Bez tiesībām · ') + (u.email || '') : '';
+  document.querySelectorAll('.staff-link').forEach(b => { b.hidden = !!u; });
+  if (u && !staff) showBanner('Konts ' + (u.email || '') + ' vēl nav tiesnešu sarakstā. Nosūti organizatoram šo kodu: ' + u.uid, 'auth');
+  else if (bannerKind === 'auth') hideBanner();
+  if (staff && !staffSeen) { staffSeen = true; ui.stage = defaultStage(); if (!TABS.includes(location.hash.replace('#', ''))) ui.tab = 'registracija'; }
+  if (!staff && staffTab(ui.tab)) ui.tab = 'rezultati';
+  setSync(); render();
+}
+function initAuth() {
+  const dlg = $('login'), err = $('login-err'), form = $('login-form');
+  document.querySelectorAll('.staff-link').forEach(b => b.addEventListener('click', () => { if (user || mode !== 'db') return; err.hidden = true; dlg.showModal(); }));
+  $('login-cancel').addEventListener('click', () => dlg.close());
+  form.addEventListener('submit', async e => {
+    e.preventDefault(); if (!fb) return;
+    $('login-go').disabled = true; err.hidden = true;
+    try { await fb.signInWithEmailAndPassword(fb.auth, $('login-email').value.trim(), $('login-pass').value); form.reset(); dlg.close(); }
+    catch (x) { const c = x && x.code; err.textContent = c === 'auth/too-many-requests' ? 'Pārāk daudz mēģinājumu. Pamēģini vēlāk.' : c === 'auth/network-request-failed' ? 'Nav interneta savienojuma.' : 'Nepareizs e-pasts vai parole.'; err.hidden = false; }
+    finally { $('login-go').disabled = false; }
+  });
+  $('signout').addEventListener('click', () => { if (fb) fb.signOut(fb.auth); });
+}
+
+async function connect() {
+  if (new URLSearchParams(location.search).has('demo')) return startDemo();
+  loadTimer = setTimeout(() => { if (!(loaded.shooters && loaded.starts)) showBanner(seen.shooters && seen.starts ? 'Nav interneta savienojuma. Redzami pēdējie saglabātie dati, jaunie ieraksti tiks nosūtīti, kad savienojums atjaunosies.' : 'Datus vēl nevar sasniegt. Pārbaudi interneta savienojumu.', 'load'); }, 10000);
+  try {
+    const [A, F, U] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-firestore.js'), import(SDK + 'firebase-auth.js')]);
+    const app = A.initializeApp(FIREBASE);
+    let db; try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); } catch (_) { db = F.getFirestore(app); }
+    fb = Object.assign({}, F, U, { db, auth: U.getAuth(app) });
+    backend = fbBackend(fb); mode = 'db';
+    backend.subscribe('shooters', (d, m) => onDocs('shooters', d, m), onSubError);
+    backend.subscribe('starts', (d, m) => onDocs('starts', d, m), onSubError);
+    fb.onAuthStateChanged(fb.auth, onUser);
+  } catch (e) {
+    clearTimeout(loadTimer); setSync('err'); console.error(e);
+    showBanner('Neizdevās ielādēt datu savienojumu. Pārbaudi internetu un atver lapu no jauna.', 'warn');
+  }
+  setSync(); render();
+}
+function startDemo() {
+  backend = memBackend(); mode = 'demo'; staff = true; document.body.classList.add('staff'); ui.stage = defaultStage(); ui.tab = 'registracija';
+  backend.subscribe('shooters', (d, m) => onDocs('shooters', d, m)); backend.subscribe('starts', (d, m) => onDocs('starts', d, m));
+  showBanner('Demo režīms. Ievadītais netiek saglabāts.', 'warn');
+  setSync(); render();
+}
+function start() {
+  const sel = $('stage-select');
+  sel.replaceChildren(...SEASON.stages.map(s => h('option', { value: String(s.n), text: stageLabel(s) })));
+  sel.addEventListener('change', () => { ui.stage = Number(sel.value); ui.entry = null; ui.cur = null; ui.open = null; render(); });
+  initReg(); initEntry(); initTables(); initAuth();
+  addEventListener('hashchange', route);
+  route(); connect();
+}
+start();
+</script>
+</body>
+</html>
