@@ -1217,7 +1217,7 @@ function startDemo() {
   backend = fbBackend(memFirestore()); mode = 'demo';
   backend.subscribe('shooters', null, (d, m) => onDocs('shooters', d, m)); backend.subscribe('locks', null, (d, m) => onDocs('locks', d, m)); backend.subscribe('regs', null, (d, m) => onDocs('regs', d, m));
   if (q0.get('reg') !== '0') backend.set('regs/p' + defaultStage(), { t: Date.now() });
-  if (Array.isArray(window.__zkDemoArchive)) backend.importDocs(window.__zkDemoArchive);
+  if (Array.isArray(window.__zkDemoArchive)) backend.importDocs(window.__zkDemoArchive).then(() => { ar.list = null; ar.busy = false; if (ui.tab === 'arhivs') renderArchive(); });
   if (q0.get('demo') === 'public') { subscribeStarts(); }
   else { owner = q0.get('demo') !== 'judge'; userEmail = 'demo'; setStaff(true); subscribeJournal(); ui.stage = defaultStage(); ui.tab = 'registracija'; }
   showBanner('Demo režīms. Ievadītais netiek saglabāts.', 'warn');
