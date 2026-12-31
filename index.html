@@ -665,7 +665,7 @@ function initHeader() {
       h('small', { text: s.n + '. posms' }), h('b', { text: d }), h('span', { text: MON[Number(m) - 1] + ' ' + y }), s.tag ? h('em', { text: s.tag }) : null); }));
 }
 function setDisc(k) { if (k === ui.disc) return; ui.disc = k; ui.entry = null; ui.cur = null; ui.open = null; if (!D().cats.includes(ui.cat)) ui.cat = 'all'; if (!D().sea.includes(ui.scat)) ui.scat = 'all'; subscribeStarts(); render(); }
-function setStage(n) { if (n === ui.stage) return; ui.stage = n; ui.entry = null; ui.cur = null; ui.open = null; render(); }
+function setStage(n) { ui.touched = true; if (n === ui.stage) return; ui.stage = n; ui.entry = null; ui.cur = null; ui.open = null; render(); }
 function showPressed(boxId, attr, val) { let cur = null; $(boxId).querySelectorAll('button').forEach(b => { const on = b.getAttribute(attr) === String(val); b.setAttribute('aria-pressed', String(on)); if (on) cur = b; }); return cur; }
 let lastScroll = '';
 function renderHeader() {
@@ -932,7 +932,8 @@ function render() {
   document.body.classList.toggle('apply-tab', ui.tab === 'pieteikties');
   if (ui.tab === 'registracija') { renderReg(); renderApps(); } else if (ui.tab === 'pieteikties') renderApply(); else if (ui.tab === 'starti') renderStarts(); else if (ui.tab === 'ievade') renderEntry(); else if (ui.tab === 'rezultati') renderResults(); else renderSeason();
 }
-function route() { const t = location.hash.replace('#', ''); if (TABS.includes(t)) ui.tab = t; render(); }
+/* Apmeklētājam, kurš pats posmu nav izvēlējies, starti rāda nākamo posmu, rezultāti pēdējo notikušo. */
+function route() { const t = location.hash.replace('#', ''); if (TABS.includes(t)) ui.tab = t; if (!staff && !ui.touched) ui.stage = ui.tab === 'starti' ? defaultStage() : publicStage(); render(); }
 
 /* ---------- Tiesnešu pieslēgšanās ---------- */
 let staffSeen = false;
