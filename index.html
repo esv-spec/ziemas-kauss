@@ -1416,7 +1416,7 @@ function renderLock() {
   if (!on || !seen.locks || (!lk && (!all.length || (ui.tab !== 'rezultati')))) { bar.hidden = true; return; }
   bar.hidden = false; bar.className = 'lockbar' + (lk ? ' ok' : '');
   const when = lk && lk.t ? lvDate(new Date(lk.t).toLocaleDateString('sv-SE')) : '';
-  if (lk) bar.replaceChildren(...[h('span', null, h('b', { text: 'Rezultāti apstiprināti' + (when ? ' ' + when : '') + '.' }), staff ? ' Posms ir slēgts labošanai.' + (owner ? '' : ' Atvērt to var tikai galvenais tiesnesis.') : ' Tie ir oficiālie ' + stageName(info).toLowerCase().replace('posms', 'posma') + ' rezultāti.'),
+  if (lk) bar.replaceChildren(...[h('span', null, h('b', { text: 'Rezultāti apstiprināti' + (when ? ' ' + when : '') + '.' }), staff ? ' Posms ir slēgts labošanai.' + (owner ? '' : ' Atvērt to var tikai galvenais tiesnesis.') : ' Tie ir oficiālie posma rezultāti.'),
     staff && owner ? h('button', { class: 'chip', type: 'button', text: 'Atvērt labošanai', onclick: () => unlockStage(n) }) : null].filter(Boolean));
   else bar.replaceChildren(...[h('span', null, h('b', { text: 'Provizoriski rezultāti.' }), ' Tos apstiprina galvenais tiesnesis pēc posma noslēguma.'),
     staff && owner ? h('button', { class: 'chip on', type: 'button', text: 'Apstiprināt posmu', onclick: () => lockStage(n) }) : null].filter(Boolean));
@@ -1425,11 +1425,11 @@ function lockStage(n) {
   if (!staff || !owner) return; const info = stageInfo(n);
   const rows = ORDER.map(d => { const l = [...data.starts.values()].filter(s => s.stage === n && s.disc === d), dn = l.filter(s => ZK.stats(DISC[d].kind, s).done).length; return l.length ? h('tr', null, h('td', { class: 'l', text: DISC[d].short }), h('td', { class: 'k', text: dn }), h('td', { class: 'mono' + (l.length - dn ? '' : ' dim'), text: l.length - dn })) : null; }).filter(Boolean);
   const open = [...data.starts.values()].filter(s => s.stage === n && !ZK.stats(DISC[s.disc].kind, s).done).length;
-  ask('Apstiprināt ' + stageName(info).toLowerCase().replace('posms', 'posma') + ' rezultātus', [
+  ask('Apstiprināt rezultātus · ' + stageName(info), [
     h('table', { class: 't' }, h('thead', null, h('tr', null, h('th', { class: 'l', text: 'Disciplīna' }), h('th', { text: 'Pabeigti' }), h('th', { text: 'Nepabeigti' }))), h('tbody', null, rows)),
     open ? h('p', { class: 'note', style: 'color:var(--accent);font-weight:700', text: 'Uzmanību: ' + open + ' starti ir reģistrēti, bet bez pilna rezultāta. Tie rezultātu tabulā neparādīsies.' }) : null,
     h('p', { class: 'note', text: 'Apstiprina visu disciplīnu rezultātus kopā. Pēc tam šī posma reģistrāciju, startus un rezultātus neviens nevar mainīt, kamēr Tu posmu neatver labošanai.' })],
-    [{ label: 'Apstiprināt', kind: '', run: () => { const d = { t: Date.now(), by: userEmail }; data.locks.set('p' + n, Object.assign({ id: 'p' + n }, d)); enqueue('locks/p' + n, { type: 'set', data: d }); toast('Posma rezultāti apstiprināti.'); render(); } }, { label: 'Atcelt' }]);
+    [{ label: 'Apstiprināt', kind: '', run: () => { const d = { t: Date.now() }; data.locks.set('p' + n, Object.assign({ id: 'p' + n }, d)); enqueue('locks/p' + n, { type: 'set', data: d }); toast('Posma rezultāti apstiprināti.'); render(); } }, { label: 'Atcelt' }]);
 }
 function unlockStage(n) {
   if (!staff || !owner) return;
