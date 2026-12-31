@@ -267,6 +267,7 @@ table.t{width:100%;border-collapse:collapse;font-size:15px}
 dialog{margin:auto;border:0;border-radius:12px;padding:18px;width:min(94vw,440px);max-height:92vh;overflow-y:auto;background:var(--surface);color:var(--ink)}
 dialog::backdrop{background:rgba(9,21,36,.6)}
 #help{width:min(96vw,720px)}
+.linkbtn{align-self:flex-start;text-align:left;color:var(--ink);text-decoration:underline;font-weight:700;font-size:13.5px;padding:2px 0}
 #help .lead{font-size:14.5px;font-weight:500;line-height:1.4;margin-bottom:10px}
 #help details{border:1.5px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--surface)}
 #help summary{cursor:pointer;padding:11px 12px;font-family:var(--display);font-weight:800;font-size:18px;text-transform:uppercase;line-height:1.1}
@@ -361,7 +362,7 @@ dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font
   <div class="dh"><div><b>Nolikums</b><span>XIV Latvijas Ziemas kauss · 2026/2027</span></div></div>
   <div class="card doc">
     <p>Sacensību nolikums ar visu četru disciplīnu noteikumiem, kalendāru, dalības maksām un vērtēšanas kārtību.</p>
-    <div class="tools"><a class="btn" href="docs/XIV_Latvijas_Ziemas_kauss_nolikums_2026_2027.pdf" target="_blank" rel="noopener">Atvērt nolikumu (PDF, 10 lapas)</a></div>
+    <div class="tools"><a class="btn" href="docs/XIV_Latvijas_Ziemas_kauss_nolikums_2026_2027.pdf" target="_blank" rel="noopener">Atvērt nolikumu (PDF, 10 lapas)</a><button class="btn ghost" type="button" id="priv-nol">Privātuma paziņojums</button></div>
   </div>
   <div class="card doc">
     <h3>Nolikuma 1. pielikums</h3>
@@ -459,7 +460,7 @@ dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font
   <div class="foot-in">
     <div class="lg org"><small>Organizē</small><div><a href="https://www.lms.org.lv/" target="_blank" rel="noopener"><img src="img/logo-lms.webp?v=2" alt="Latvijas Mednieku savienība" width="203" height="144"></a><a href="https://sasa.lv/" target="_blank" rel="noopener"><img src="img/logo-lsf.webp?v=2" alt="Latvijas Šaušanas federācija" width="143" height="144"></a></div></div>
     <div class="lg"><small>Atbalsta</small><div><a href="https://www.facebook.com/xsporting/" target="_blank" rel="noopener"><img src="img/logo-sporting.webp?v=2" alt="X-Sporting" width="299" height="144"></a><img src="img/logo-msaf.webp?v=2" alt="Medību saimniecības attīstības fonds" width="144" height="144"><a href="https://angelarms.eu/" target="_blank" rel="noopener"><img src="img/logo-angelarms.webp?v=2" alt="Angelarms" width="181" height="144"></a><a href="https://purnavumuiza.lv/" target="_blank" rel="noopener"><img src="img/logo-purnavu.webp?v=2" alt="Purnavu muiža" width="325" height="144"></a><a href="https://sk10.lv/" target="_blank" rel="noopener"><img src="img/logo-sk10.webp" alt="SK10.LV · Running Target RT-10" width="274" height="144"></a></div></div>
-    <p>Dobeles sporta skolas šautuve · Īles iela 1, Dobele · reģistrācija 8:30 · sākums 9:00 · <a href="#nolikums">Nolikums</a> · <button type="button" id="help-foot">Instrukcija</button> · <button type="button" class="staff-link">Tiesnešiem</button></p>
+    <p>Dobeles sporta skolas šautuve · Īles iela 1, Dobele · reģistrācija 8:30 · sākums 9:00 · <a href="#nolikums">Nolikums</a> · <button type="button" id="help-foot">Instrukcija</button> · <button type="button" id="priv-foot">Privātums</button> · <button type="button" class="staff-link">Tiesnešiem</button></p>
   </div>
 </footer>
 </main>
@@ -1451,7 +1452,8 @@ function buildApply() {
   e.form = h('form', { class: 'card', id: 'ap-form', onsubmit: sendApply }, h('label', { for: 'ap-stage', text: 'Posms' }), e.stage,
     h('label', { for: 'ap-name', text: 'Vārds, uzvārds' }), e.name, h('label', { for: 'ap-by', text: 'Dzimšanas gads' }), e.by, e.hp,
     h('label', { text: 'Disciplīnas un klase' }), e.grid, h('p', { class: 'note', text: 'Klases ir noteiktas nolikumā, SP2 ir Klasika. Siluetos dienā var šaut ne vairāk kā divas ieskaites sērijas. SPG40 ir bērniem līdz 12 gadu vecumam.' }), e.fee,
-    h('label', { class: 'check', style: 'align-items:flex-start' }, e.ok, h('span', { class: 'note', style: 'color:var(--ink)', text: 'Esmu iepazinies ar sacensību nolikumu un drošības noteikumiem. Piekrītu sacensībās uzņemto fotogrāfiju un video izmantošanai organizatoru vajadzībām (nolikuma 19.1. p.) un sava vārda, uzvārda un dzimšanas gada publicēšanai rezultātu tabulā un medijos (19.2. p.), kā arī aizpildīto protokolu un mērķu fotogrāfiju publicēšanai pie rezultātiem (1. pielikuma 5. sadaļa). Nepilngadīgu dalībnieku piesaka vecāks vai aizbildnis.' })),
+    h('label', { class: 'check', style: 'align-items:flex-start' }, e.ok, h('span', { class: 'note', style: 'color:var(--ink)', text: 'Esmu iepazinies ar sacensību nolikumu un drošības noteikumiem. Piekrītu sacensībās uzņemto fotogrāfiju un video izmantošanai organizatoru vajadzībām (nolikuma 19.1. p.) un sava vārda, uzvārda un dzimšanas gada publicēšanai rezultātu tabulā un medijos (19.2. p.), kā arī aizpildīto protokolu un mērķu fotogrāfiju publicēšanai pie rezultātiem (1. pielikuma 5. sadaļa). Esmu izlasījis privātuma paziņojumu. Nepilngadīgu dalībnieku piesaka vecāks vai aizbildnis.' })),
+    h('button', { class: 'linkbtn', type: 'button', text: 'Privātuma paziņojums: kādus datus apstrādājam un kādas ir Tavas tiesības', onclick: () => openHelp('priv') }),
     e.err, e.go, h('p', { class: 'note', text: 'Pieteikums vēl nav reģistrācija. Reģistrācija stājas spēkā, kad uz vietas ir samaksāta dalības maksa. Maiņu un vietu izvēlas pie reģistrācijas galda.' }));
   e.done = h('div', { class: 'okbox', hidden: true });
   e.none = h('div', { class: 'empty', hidden: true });
@@ -1720,7 +1722,8 @@ const HELP = {
     ['6. Tavi dati', 'ul', [
       'Rezultātu tabulā ir redzams vārds, uzvārds un dzimšanas gads (nolikuma 19.2. punkts).',
       'Aizpildīto protokolu un mērķu fotogrāfijas ir publiski redzamas pie rezultāta.',
-      'Pieteikumus un samaksas atzīmes redz tikai tiesneši.']]]],
+      'Pieteikumus un samaksas atzīmes redz tikai tiesneši.',
+      'Pilnu informāciju par datu apstrādi un savām tiesībām atrodi **Privātuma paziņojumā**, saite ir lapas apakšā un pieteikuma formā.']]]],
   staff: ['Instrukcija tiesnešiem', 'Pēc pieslēgšanās parādās cilnes Reģistrācija, Starti, Ievade, Rezultāti un Kopvērtējums. Viss ievadītais saglabājas uzreiz, atsevišķas saglabāšanas pogas nav.', [
     ['1. Pieslēgšanās', 'ul', [
       'Lapas apakšā spied **Tiesnešiem**, ieraksti e-pastu un paroli un spied **Pieslēgties**. Kontu izveido galvenais tiesnesis.',
@@ -1767,7 +1770,55 @@ const HELP = {
       '**Pieteikšanās.** Cilnē Reģistrācija ar pogu **Atvērt pieteikšanos** vai **Slēgt pieteikšanos** nosaki, vai dalībnieki izvēlētajam posmam var pieteikties tiešsaistē. Katram posmam tas jādara atsevišķi. Slēgšana neietekmē reģistrāciju uz vietas.',
       '**Apstiprināšana.** Cilnē Rezultāti spied **Apstiprināt posmu**. Logā redzams pabeigto un nepabeigto startu skaits pa disciplīnām. Pēc apstiprināšanas posma reģistrāciju, startus, rezultātus un foto nevar mainīt neviens.',
       '**Labojums pēc apstiprināšanas.** Spied **Atvērt labošanai**, izlabo un apstiprini vēlreiz.',
-      '**Tiesnešu konti.** Jaunu kontu izveido Firebase konsolē, pēc tam kontam datubāzē jāpiešķir tiesneša tiesības.']]]] };
+      '**Tiesnešu konti.** Jaunu kontu izveido Firebase konsolē, pēc tam kontam datubāzē jāpiešķir tiesneša tiesības.']],
+    ['9. Personas dati', 'ul', [
+      'Dalībnieka lūgumu parādīt, labot vai dzēst viņa datus pats neizpildi. Pieraksti vārdu un lūgumu un tajā pašā dienā nodod galvenajam tiesnesim. Atbilde jāsniedz viena mēneša laikā.',
+      'Acīmredzamu kļūdu vārdā vai dzimšanas gadā drīksti izlabot uzreiz ar pogu **Labot dalībnieku**.',
+      'Dalībnieku sarakstus, pieteikumus un samaksas atzīmes nerādi un nesūti nevienam ārpus tiesnešu loka.',
+      'Bērnu reģistrē tikai tad, ja klāt ir vecāks, aizbildnis vai viņu pilnvarots pieaugušais. Drošības tehnikas lapā par bērnu parakstās pieaugušais.',
+      'Lieto tikai savu kontu. Ja pazūd planšete vai telefons, kurā esi pieslēdzies, vai paroli uzzina kāds cits, **uzreiz** ziņo galvenajam tiesnesim.',
+      'Papīra lapas ar parakstiem un protokolus pēc sacensībām nodod galvenajam tiesnesim, neatstāj tos šautuvē.'],
+      'Kādus datus apstrādājam un kādas ir dalībnieka tiesības, ir rakstīts Privātuma paziņojumā lapas apakšā.']]],
+  priv: ['Privātuma paziņojums', 'Šeit ir pateikts, kādus personas datus apstrādā Latvijas Ziemas kausa sacensībās, kāpēc tas tiek darīts un kādas ir Tavas tiesības. Spēkā no 31.12.2026.', [
+    ['Kas apstrādā datus', 'ul', [
+      'Pārzinis ir biedrība **"Latvijas Mednieku savienība"**, reģ. Nr. 40008180823, juridiskā adrese "Āvaidi", Straupes pagasts, Pārgaujas novads, LV-4152.',
+      'Jautājumiem par datiem raksti uz **janis.zandbergs@lms.org.lv**.']],
+    ['Kādus datus apstrādājam un kāpēc', 'ul', [
+      '**Pieteikums un reģistrācija.** Vārds, uzvārds, dzimšanas gads, izvēlētās disciplīnas un klases. Tie vajadzīgi, lai Tevi reģistrētu un noteiktu vecuma grupu un dalības maksu.',
+      '**Starti un rezultāti.** Maiņa, logs vai celiņš, katra šāviena vērtība, summa, vieta posmā un kopvērtējumā. Tie vajadzīgi, lai noteiktu un paziņotu sacensību rezultātus.',
+      '**Protokolu un mērķu fotogrāfijas.** Tajās ir Tavs vārds un rezultāts, siluetu protokolos arī paraksts. Tās vajadzīgas, lai rezultātu var pārbaudīt un apstrīdēt.',
+      '**Dalības maksa.** Atzīme, vai maksa par posmu ir samaksāta.',
+      '**Drošības tehnikas lapa.** Vārds, uzvārds, dzimšanas gads un paraksts uz papīra.',
+      '**Sacensību foto un video.** Sacensībās uzņemtos attēlus organizatori izmanto sacensību atspoguļošanai (nolikuma 19.1. punkts).']],
+    ['Kas ir publiski', 'ul', [
+      'Visiem redzams ir vārds, uzvārds, dzimšanas gads, klase, starta vieta, rezultāti un protokolu un mērķu fotogrāfijas.',
+      'Tikai tiesneši redz pieteikumus, samaksas atzīmes un iepriekšējo sezonu dalībnieku sarakstu.',
+      'Dati netiek pārdoti un netiek izmantoti reklāmai. Automatizētu lēmumu par Tevi neviens nepieņem.']],
+    ['Tiesiskais pamats', 'ul', [
+      'Datus apstrādājam, pamatojoties uz Tavu piekrišanu, ko dod, piesakoties vai reģistrējoties sacensībām (nolikuma 19.1. un 19.2. punkts), un uz organizatora leģitīmo interesi nodrošināt sacensību norisi, rezultātu pārbaudāmību un sacensību vēstures saglabāšanu.',
+      'Bez vārda, uzvārda un dzimšanas gada sacensībās piedalīties nevar.']],
+    ['Cik ilgi glabājam', 'ul', [
+      'Rezultātus, startus un fotogrāfijas glabājam bez termiņa ierobežojuma kā sacensību vēstures arhīvu.',
+      'Tiešsaistes pieteikumu dzēšam, kad tiesnesis to ir apstiprinājis vai noraidījis.']],
+    ['Kam datus nododam', 'ul', [
+      'Datubāzi uztur Google (pakalpojums Firebase), dati glabājas datu centros Eiropas Savienībā.',
+      'Lapas failus piegādā GitHub. Dalībnieku datus tur neglabā, bet, atverot lapu, GitHub un Google apstrādā Tavas ierīces IP adresi.',
+      'Abi ir ASV uzņēmumu pakalpojumi, tāpēc tehniskie dati var tikt apstrādāti arī ārpus Eiropas Ekonomikas zonas saskaņā ar šo uzņēmumu datu apstrādes noteikumiem.',
+      'Skenēto mērķu un protokolu nolasīšanai organizators izmanto mākslīgā intelekta asistentu Claude (Anthropic). Katru rezultātu pirms publicēšanas apstiprina tiesnesis.',
+      'Rezultātus organizatori publicē arī savās vietnēs un sociālajos tīklos.']],
+    ['Sīkdatnes', 'ul', [
+      'Lapa neizmanto reklāmas un statistikas sīkdatnes.',
+      'Tavā pārlūkā tiek saglabāta rezultātu kopija ātrākai ielādei un atzīme, ka no šīs ierīces ir nosūtīts pieteikums.']],
+    ['Tavas tiesības', 'ul', [
+      'Uzzināt, kādi Tavi dati tiek apstrādāti, un saņemt to kopiju.',
+      'Lūgt labot nepareizus datus.',
+      'Lūgt dzēst datus, ierobežot to apstrādi vai iebilst pret apstrādi.',
+      'Atsaukt piekrišanu. Atsaukums neietekmē apstrādi, kas veikta līdz tam.',
+      'Iesniegt sūdzību Datu valsts inspekcijā (dvi.gov.lv).'],
+      'Raksti uz janis.zandbergs@lms.org.lv. Atbildi sniedzam viena mēneša laikā. Lai pasargātu datus, varam lūgt apliecināt, ka pieprasījumu iesniedz pats dalībnieks.'],
+    ['Bērnu dati', 'ul', [
+      'Nepilngadīgu dalībnieku sacensībām piesaka vecāks vai aizbildnis, kurš arī dod piekrišanu bērna datu apstrādei un publicēšanai.',
+      'Vecāks vai aizbildnis bērna vārdā var izmantot visas šeit minētās tiesības.']]]] };
 function helpText(t) { return t.split('**').map((x, i) => i % 2 ? h('b', { text: x }) : x); }
 function openHelp(k) {
   const [title, lead, secs] = HELP[k], d = $('help');
@@ -1777,7 +1828,7 @@ function openHelp(k) {
 }
 
 function initExtra() {
-  $('help-pub').addEventListener('click', () => openHelp('pub')); $('help-foot').addEventListener('click', () => openHelp('pub')); $('help-staff').addEventListener('click', () => openHelp('staff')); $('help-close').addEventListener('click', () => $('help').close());
+  $('help-pub').addEventListener('click', () => openHelp('pub')); $('help-foot').addEventListener('click', () => openHelp('pub')); $('priv-foot').addEventListener('click', () => openHelp('priv')); $('priv-nol').addEventListener('click', () => openHelp('priv')); $('help-staff').addEventListener('click', () => openHelp('staff')); $('help-close').addEventListener('click', () => $('help').close());
   buildApply();
   $('sl-print').addEventListener('click', printMenu); $('reg-print').addEventListener('click', printMenu);
   $('ent-print').addEventListener('click', () => runPrint(ui.disc === 'BR25' ? 'labBR25' : groupOf(ui.disc) || 'SK10'));
