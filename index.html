@@ -984,10 +984,10 @@ function renderResults() {
   $('res-head').replaceChildren(h('th', { text: 'Vieta' }), h('th', { class: 'l', text: 'Dalībnieks' }), ...cols.map(c => h('th', { text: c[0] })));
   const rows = [];
   for (const r of ranked) {
-    const flag = r.shared ? h('span', { class: 'flag', text: info.shootoff && r.place <= 3 ? 'Vajadzīga pāršaude' : 'Dalīta vieta' }) : null, det = detail(kind, r);
-    rows.push(h('tr', { class: 'r' + (det ? ' x' : ''), onclick: det ? () => { ui.open = ui.open === r.id ? null : r.id; renderResults(); } : null }, placeCell(r, award),
-      h('td', { class: 'l' }, r.name, r.by ? h('span', { class: 'yr', text: r.by }) : null, nameTags(r, ui.cat), flag), ...cols.map(c => h('td', { class: c[2] === 'k' ? 'k' : 'mono' + (c[2] === 'd' ? ' dim' : ''), text: c[1](r) }))));
-    if (det && ui.open === r.id) rows.push(h('tr', { class: 'shots' }, h('td', { colspan: String(cols.length + 2) }, det, photoLink(r.id))));
+    const flag = r.shared ? h('span', { class: 'flag', text: info.shootoff && r.place <= 3 ? 'Vajadzīga pāršaude' : 'Dalīta vieta' }) : null, det = detail(kind, r), st0 = data.starts.get(r.id), nph = st0 && Array.isArray(st0.ph) ? st0.ph.length : 0, exp = det || nph;
+    rows.push(h('tr', { class: 'r' + (exp ? ' x' : ''), onclick: exp ? () => { ui.open = ui.open === r.id ? null : r.id; renderResults(); } : null }, placeCell(r, award),
+      h('td', { class: 'l' }, r.name, r.by ? h('span', { class: 'yr', text: r.by }) : null, nameTags(r, ui.cat), nph ? h('span', { class: 'tag', text: 'FOTO' }) : null, flag), ...cols.map(c => h('td', { class: c[2] === 'k' ? 'k' : 'mono' + (c[2] === 'd' ? ' dim' : ''), text: c[1](r) }))));
+    if (exp && ui.open === r.id) rows.push(h('tr', { class: 'shots' }, h('td', { colspan: String(cols.length + 2) }, det, photoLink(r.id))));
   }
   $('res-body').replaceChildren(...rows);
   const ready = seen.shooters && seen.starts;
