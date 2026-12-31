@@ -158,14 +158,14 @@ textarea.field{height:170px;padding:10px;font-family:var(--mono);font-size:12px;
   .tl-g{display:grid;grid-template-columns:repeat(3,50mm);grid-auto-rows:90mm;justify-content:center}
   .tl{box-sizing:border-box;width:50mm;height:90mm;border:.5pt dashed #666;padding:1.6mm 2.5mm 1.5mm;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;font-family:Barlow,Arial,sans-serif;color:#000}
   .tl-c{font-size:5.6pt;font-weight:700;letter-spacing:.04em;text-transform:uppercase;text-align:center;line-height:1.2;white-space:nowrap}
-  .tl-n{font-family:'Barlow Condensed',Arial,sans-serif;font-weight:800;font-size:76pt;line-height:.86;text-align:center;height:25mm;margin-top:.6mm}
-  .tl-n.e{border:.8pt dashed #000;margin:1mm 8mm 0;height:23.6mm}
+  .tl-n{font-family:'Barlow Condensed',Arial,sans-serif;font-weight:800;font-size:120pt;line-height:.85;text-align:center;height:38.5mm;margin-top:.4mm}
+  .tl-n.e{border:.8pt dashed #000;margin:1mm 5mm 0;height:37mm}
   .tl-m{background:#000;color:#fff;font-family:'Barlow Condensed',Arial,sans-serif;font-weight:800;font-size:11.5pt;text-align:center;text-transform:uppercase;padding:.2mm 0 .6mm;margin-top:.8mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .tl-m.e{background:#fff;color:#000;border:.8pt solid #000}
-  .tl-p{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;font-weight:700;font-size:11.5pt;line-height:1.05;padding:.5mm 0;min-height:9mm}
+  .tl-p{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;font-weight:700;font-size:11.5pt;line-height:1.05;padding:.3mm 0;min-height:9mm}
   .tl-p small{display:block;font-size:8pt;font-weight:600;margin-top:.6mm}
   .tl-p i{display:block;border-bottom:.6pt solid #000;height:6mm}
-  .tl-q{width:35mm;height:35mm;margin:0 auto;flex:none}.tl-q svg{display:block;width:100%;height:100%}.tl-q.e{height:20mm}
+  .tl-q{width:23mm;height:23mm;margin:0 auto;flex:none}.tl-q svg{display:block;width:100%;height:100%}.tl-q.e{height:14mm}
   .tl-f{font-size:7.5pt;text-align:center;color:#333;margin-top:2mm}
   .pt.ez .g{border-left:2pt solid #000}.pt.ez td{height:11mm}
   .pf{margin-top:6mm;display:flex;justify-content:space-between;font-size:10pt}
@@ -448,7 +448,7 @@ dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font
 <footer class="foot" id="foot">
   <div class="foot-in">
     <div class="lg org"><small>Organizē</small><div><a href="https://www.lms.org.lv/" target="_blank" rel="noopener"><img src="img/logo-lms.webp?v=2" alt="Latvijas Mednieku savienība" width="203" height="144"></a><a href="https://sasa.lv/" target="_blank" rel="noopener"><img src="img/logo-lsf.webp?v=2" alt="Latvijas Šaušanas federācija" width="143" height="144"></a></div></div>
-    <div class="lg"><small>Atbalsta</small><div><img src="img/logo-sporting.webp?v=2" alt="Sporting" width="299" height="144"><img src="img/logo-msaf.webp?v=2" alt="Medību saimniecības attīstības fonds" width="144" height="144"><a href="https://angelarms.eu/" target="_blank" rel="noopener"><img src="img/logo-angelarms.webp?v=2" alt="Angelarms" width="181" height="144"></a><a href="https://purnavumuiza.lv/" target="_blank" rel="noopener"><img src="img/logo-purnavu.webp?v=2" alt="Purnavu muiža" width="325" height="144"></a><a href="https://sk10.lv/" target="_blank" rel="noopener"><img src="img/logo-sk10.webp" alt="SK10.LV · Running Target RT-10" width="274" height="144"></a></div></div>
+    <div class="lg"><small>Atbalsta</small><div><a href="https://www.facebook.com/xsporting/" target="_blank" rel="noopener"><img src="img/logo-sporting.webp?v=2" alt="X-Sporting" width="299" height="144"></a><img src="img/logo-msaf.webp?v=2" alt="Medību saimniecības attīstības fonds" width="144" height="144"><a href="https://angelarms.eu/" target="_blank" rel="noopener"><img src="img/logo-angelarms.webp?v=2" alt="Angelarms" width="181" height="144"></a><a href="https://purnavumuiza.lv/" target="_blank" rel="noopener"><img src="img/logo-purnavu.webp?v=2" alt="Purnavu muiža" width="325" height="144"></a><a href="https://sk10.lv/" target="_blank" rel="noopener"><img src="img/logo-sk10.webp" alt="SK10.LV · Running Target RT-10" width="274" height="144"></a></div></div>
     <p>Dobeles sporta skolas šautuve · Īles iela 1, Dobele · reģistrācija 8:30 · sākums 9:00 · <a href="#nolikums">Nolikums</a> · <button type="button" class="staff-link">Tiesnešiem</button></p>
   </div>
 </footer>
@@ -1324,9 +1324,9 @@ function pagesSil() {
 }
 /* Snaipera 25 mērķu uzlīmes (50 × 90 mm, kā 2. posmā, līmē mērķa kreisajā apakšējā stūrī): celiņš, maiņa, dalībnieks, klase
    un QR kods "ZK<posms>|BR25|<starta atslēga>". Pēc QR koda skenētu mērķi nekļūdīgi piesaista dalībniekam.
-   QR vienmēr 2. versija (25 × 25 moduļi), lai moduļa izmērs visām uzlīmēm ir vienāds (ap 1 mm). */
+   QR vienmēr 2. versija (25 × 25 moduļi), 23 mm, modulis ap 0,8 mm. Balto malu ap kodu dod pati uzlīme. */
 function qrSvg(text) {
-  const q = qrcode(2, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(), m = 4; let d = '';
+  const q = qrcode(2, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(), m = 2; let d = '';
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + (c + m) + ' ' + (r + m) + 'h1v1h-1z';
   const box = h('div', { class: 'tl-q' }); box.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (n + 2 * m) + ' ' + (n + 2 * m) + '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>'; return box;
 }
