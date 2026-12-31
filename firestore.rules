@@ -9,7 +9,7 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/staff/$(request.auth.uid));
     }
 
-    // Posmu starti un rezultati (stages/p1..p8) un dalibnieku saraksts (meta/shooters):
+    // Posmu starti un rezultati (stages/p{N}_{DISC}) un dalibnieku saraksts (meta/shooters):
     // lasa visi, raksta tikai tiesnesi.
     match /stages/{id} {
       allow read: if true;
@@ -18,6 +18,11 @@ service cloud.firestore {
     match /meta/{id} {
       allow read: if true;
       allow write: if isStaff();
+    }
+
+    // Kases dati (samaksa, atbrivojumi no maksas): lasa un raksta tikai tiesnesi.
+    match /desk/{id} {
+      allow read, write: if isStaff();
     }
 
     // Katrs redz tikai savu staff ierakstu. No lapas to mainit nevar.
