@@ -1951,25 +1951,32 @@ function openHelp(k) {
 }
 
 /* ---------- Arhīvs: iepriekšējo sezonu kopvērtējums ----------
-   archive/s{N} = { n, y, title, best, ns, jl, src, d: [{ k, name, rows: [{ n, r[], t, p, s:[summa, vieta], sr[], j:[summa, vieta], jr[] }] }] }
+   archive/s{N} = { n, y, title, ns, src, d: [{ k, name, best, cats: [{ c, label, rows: [{ n, r[], t, p }] }] }] }
    Lasa visi, raksta tikai galvenais tiesnesis. Ielādē tikai tad, kad atver Arhīvu. */
 const ar = { list: null, err: false, busy: false, s: null, d: 'top', c: 'all' };
 const ROMAN = n => { const m = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let o = ''; for (const [v, t] of m) while (n >= v) { o += t; n -= v; } return o; };
+/* Pirmā parauga uzbūve (rindas ar s un j laukiem) tiek pārvērsta par ieskaišu sarakstu. */
+function arNorm(x) {
+  for (const d of x.d) if (!d.cats && Array.isArray(d.rows)) {
+    const sub = (k, label) => { const rows = d.rows.filter(r => r[k]).map(r => ({ n: r.n, r: r[k + 'r'] || r.r, t: r[k][0], p: r[k][1] })); return rows.length ? [{ c: k, label, rows }] : []; };
+    d.cats = [{ c: 'all', label: 'Kopējā ieskaite', rows: d.rows.map(r => ({ n: r.n, r: r.r, t: r.t, p: r.p })) }].concat(sub('s', 'SP2 (Klasika)'), sub('j', x.jl || 'Juniori')); d.best = d.best || x.best || 4; }
+  x.d = x.d.filter(d => Array.isArray(d.cats) && d.cats.length); return x;
+}
 async function loadArchive() {
   if (ar.busy || ar.list) return; ar.busy = true; ar.err = false;
-  try { const l = await backend.archive(); ar.list = l.filter(x => x && Array.isArray(x.d)).sort((a, b) => (b.n || 0) - (a.n || 0)); if (!ar.s && ar.list.length) ar.s = ar.list[0].id; }
+  try { const l = await backend.archive(); ar.list = l.filter(x => x && Array.isArray(x.d)).map(arNorm).sort((a, b) => (b.n || 0) - (a.n || 0)); if (!ar.s && ar.list.length) ar.s = ar.list[0].id; }
   catch (e) { console.error(e); ar.err = true; }
   ar.busy = false; if (ui.tab === 'arhivs') renderArchive();
 }
 const arSeason = () => (ar.list || []).find(x => x.id === ar.s) || null;
 const arDisc = s => s && s.d.find(x => x.k === ar.d) || null;
+const arCat = d => d.cats.find(c => c.c === ar.c) || d.cats[0];
+const arStages = (s, d) => d.ns || s.ns || Math.max(...d.cats.map(c => Math.max(...c.rows.map(r => r.r.length))));
 function arRows(s, d) {
-  const key = ar.c === 'sp2' ? 's' : ar.c === 'jl' ? 'j' : null, best = s.best || 4;
-  const rows = d.rows.filter(r => !key || r[key]).map(r => { const res = key ? (r[key + 'r'] || r.r) : r.r, sum = key ? r[key][0] : r.t, place = key ? r[key][1] : r.p;
-    const idx = res.map((v, i) => [v, i]).filter(x => x[0] !== null && x[0] !== undefined).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, best);
-    const counted = new Set(idx.reduce((a, x) => a + x[0], 0) === sum ? idx.map(x => x[1]) : []);
-    return { name: r.n, res, sum, place, counted }; });
-  return rows.sort((a, b) => (a.place || 999) - (b.place || 999) || b.sum - a.sum || a.name.localeCompare(b.name, 'lv'));
+  const best = d.best || s.best || 4;
+  return arCat(d).rows.map(r => { const idx = r.r.map((v, i) => [v, i]).filter(x => x[0] !== null && x[0] !== undefined).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, best);
+    return { name: r.n, res: r.r, sum: r.t, place: r.p, counted: new Set(idx.reduce((a, x) => a + x[0], 0) === r.t ? idx.map(x => x[1]) : []) }; })
+    .sort((a, b) => (a.place || 999) - (b.place || 999) || b.sum - a.sum || a.name.localeCompare(b.name, 'lv'));
 }
 function arSeg(boxId, items, cur, pick) { const box = $(boxId); box.hidden = items.length < 2; box.replaceChildren(...items.map(([k, label]) => h('button', { type: 'button', 'aria-pressed': String(k === cur), text: label, onclick: () => pick(k) }))); }
 function renderArchive() {
@@ -1985,22 +1992,22 @@ function renderArchive() {
   $('ar-seasons').replaceChildren(...ar.list.map(x => h('button', { type: 'button', 'aria-pressed': String(x.id === s.id), onclick: () => { ar.s = x.id; ar.d = 'top'; ar.c = 'all'; renderArchive(); } }, ROMAN(x.n) + ' sezona', h('small', { text: x.y || '' }))));
   if (ar.d !== 'top' && !arDisc(s)) ar.d = 'top';
   arSeg('ar-discs', [['top', 'Uzvarētāji']].concat(s.d.map(x => [x.k, x.k])), ar.d, k => { ar.d = k; ar.c = 'all'; renderArchive(); });
-  $('ar-note').textContent = (s.title ? s.title + ' ' + (s.y || '') + '. ' : '') + 'Kopvērtējumā ieskaitīti ' + (s.best || 4) + ' labākie rezultāti no ' + (s.ns || 8) + ', tie tabulā ir izcelti. Rezultāti rādīti tā, kā tie tika publicēti sezonas noslēgumā.' + (s.src ? ' Avots: ' + s.src + '.' : '');
+  const head = (s.title ? s.title + (s.y ? ', ' + s.y : '') + '. ' : ''), tail = (s.wf ? 'Rezultāti ņemti no sezonas kopvērtējuma darba faila.' : 'Rezultāti rādīti tā, kā tie tika publicēti sezonas noslēgumā.') + (s.src ? ' Avots: ' + s.src + '.' : '') + (s.note ? ' ' + s.note : '');
   if (ar.d === 'top') {
     hide('ar-cats', 'ar-scroll', 'ar-empty', 'ar-csv'); $('ar-top').hidden = false;
-    $('ar-sum').textContent = 'Sezonas uzvarētāji · ' + s.d.length + ' disciplīnas';
+    $('ar-sum').textContent = 'Sezonas uzvarētāji · ' + s.d.length + (s.d.length === 1 ? ' disciplīna' : ' disciplīnas');
+    $('ar-note').textContent = head + tail;
     $('ar-top').replaceChildren(...s.d.map(d => h('div', { class: 'ar-pod' },
       h('h3', null, d.name || d.k, h('button', { type: 'button', text: 'Visa tabula', onclick: () => { ar.d = d.k; ar.c = 'all'; renderArchive(); $('main').scrollTop = 0; scrollTo(0, 0); } })),
-      h('ul', null, ...d.rows.filter(r => r.p && r.p <= 3).sort((a, b) => a.p - b.p || b.t - a.t).map(r => h('li', null, h('span', { class: 'pl m', text: r.p + '.' }), r.n, h('b', { text: r.t })))))));
+      h('ul', null, ...d.cats[0].rows.filter(r => r.p && r.p <= 3).sort((a, b) => a.p - b.p || b.t - a.t).map(r => h('li', null, h('span', { class: 'pl m', text: r.p + '.' }), r.n, h('b', { text: r.t })))))));
     return; }
-  const d = arDisc(s), cats = [['all', 'Kopējā ieskaite']];
-  if (d.rows.some(r => r.s)) cats.push(['sp2', 'SP2 (Klasika)']);
-  if (d.rows.some(r => r.j)) cats.push(['jl', s.jl || 'Juniori']);
-  if (!cats.some(c => c[0] === ar.c)) ar.c = 'all';
-  arSeg('ar-cats', cats, ar.c, c => { ar.c = c; renderArchive(); });
-  const rows = arRows(s, d), ns = s.ns || 8;
+  const d = arDisc(s);
+  if (!d.cats.some(c => c.c === ar.c)) ar.c = d.cats[0].c;
+  arSeg('ar-cats', d.cats.map(c => [c.c, c.label]), ar.c, c => { ar.c = c; renderArchive(); });
+  const rows = arRows(s, d), ns = arStages(s, d), best = d.best || s.best || 4;
   hide('ar-top', 'ar-empty'); $('ar-scroll').hidden = false; $('ar-csv').hidden = false;
-  $('ar-sum').textContent = (d.name || d.k) + ' · dalībnieki ' + rows.length;
+  $('ar-sum').textContent = (d.name || d.k) + (d.cats.length > 1 ? ' · ' + arCat(d).label : '') + ' · dalībnieki ' + rows.length;
+  $('ar-note').textContent = head + (ns > 1 ? 'Kopvērtējumā ieskaitīti ' + best + ' labākie rezultāti no ' + ns + ', tie tabulā ir izcelti. ' : '') + tail;
   $('ar-head').replaceChildren(h('th', { text: 'Vieta' }), h('th', { class: 'l', text: 'Dalībnieks' }), ...Array.from({ length: ns }, (_, i) => h('th', { text: (i + 1) + '.', title: (i + 1) + '. posms' })), h('th', { text: 'Summa' }));
   $('ar-body').replaceChildren(...rows.map(r => h('tr', null, h('td', null, h('span', { class: 'pl' + (r.place <= 3 ? ' m' : ''), text: r.place + '.' })), h('td', { class: 'l', text: r.name }),
     ...Array.from({ length: ns }, (_, i) => { const v = r.res[i]; return h('td', { class: 'mono' + (v !== null && v !== undefined && !r.counted.has(i) ? ' dim' : ''), style: v !== null && v !== undefined && r.counted.has(i) ? 'font-weight:600' : null, text: v === null || v === undefined ? '' : v }); }),
@@ -2008,9 +2015,9 @@ function renderArchive() {
 }
 function arCsv() {
   const s = arSeason(), d = arDisc(s); if (!s || !d) return;
-  const ns = s.ns || 8, out = [['Vieta', 'Dalībnieks'].concat(Array.from({ length: ns }, (_, i) => (i + 1) + '. posms'), ['Summa'])];
+  const ns = arStages(s, d), out = [['Vieta', 'Dalībnieks'].concat(Array.from({ length: ns }, (_, i) => (i + 1) + '. posms'), ['Summa'])];
   for (const r of arRows(s, d)) out.push([r.place, r.name].concat(Array.from({ length: ns }, (_, i) => r.res[i] === null || r.res[i] === undefined ? '' : r.res[i]), [r.sum]));
-  saveCsv('arhivs-' + ROMAN(s.n) + '-' + d.k + (ar.c === 'all' ? '' : '-' + ar.c) + '.csv', toText(out, ';'));
+  saveCsv('arhivs-' + ROMAN(s.n) + '-' + d.k + (arCat(d).c === 'all' ? '' : '-' + arCat(d).c) + '.csv', toText(out, ';'));
 }
 
 function initExtra() {
