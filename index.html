@@ -1646,6 +1646,7 @@ function initExtra() {
   buildApply();
   $('sl-print').addEventListener('click', printMenu); $('reg-print').addEventListener('click', printMenu);
   $('ent-print').addEventListener('click', () => runPrint(ui.disc === 'BR25' ? 'labBR25' : groupOf(ui.disc) || 'SK10'));
+  bulkInp.id = 'bulk-file'; $('bulk-open').after(bulkInp);
   $('bulk-open').addEventListener('click', () => { if (!canWrite()) { toast('Šim posmam foto pievienot nevar.'); return; } bulkInp.click(); });
   $('paste-open').addEventListener('click', openPaste);
   addEventListener('afterprint', () => { $('print').replaceChildren(); });
