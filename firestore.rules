@@ -33,6 +33,11 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isOwner();
     }
+    // Ieprieksejo sezonu arhivs: lasa visi, raksta tikai galvenais tiesnesis.
+    match /archive/{id} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
     // Personas datu zurnals (pieprasijumi un parkapumi): lasa un raksta tikai galvenais tiesnesis.
     match /journal/{id} {
       allow read, write: if isOwner();
