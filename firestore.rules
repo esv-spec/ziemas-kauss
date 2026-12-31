@@ -33,6 +33,12 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isOwner();
     }
+    // Tiessaistes pieteiksanas posmam ir atverta, ja eksiste dokuments regs/p{N}.
+    // Redz visi, atver un sledz tikai galvenais tiesnesis.
+    match /regs/{id} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
     match /meta/{id} {
       allow read: if true;
       allow write: if isStaff();
@@ -43,7 +49,8 @@ service cloud.firestore {
       allow read, write: if isStaff();
     }
 
-    // Tiessaistes pieteikumi: izveidot var jebkurs, bet tikai noteikta formata. Lasa, labo un dzes tikai tiesnesi.
+    // Tiessaistes pieteikumi: izveidot var jebkurs, bet tikai noteikta formata un tikai posmam, kuram pieteiksanas ir atverta.
+    // Lasa, labo un dzes tikai tiesnesi.
     match /entries/{id} {
       allow create: if request.resource.data.keys().hasOnly(['st', 'name', 'by', 'd', 'ok', 't'])
         && request.resource.data.keys().hasAll(['st', 'name', 'by', 'd', 'ok', 't'])
@@ -54,17 +61,19 @@ service cloud.firestore {
         && request.resource.data.d is list && request.resource.data.d.size() >= 1 && request.resource.data.d.size() <= 8
         && request.resource.data.d.hasOnly(['SP40:SP1', 'SP40:SP2', 'SPC40:SP1', 'SPC40:SP2', 'SPG', 'EZ:SP1', 'EZ:SP2', 'BR25:SP1', 'BR25:SP2', 'SK10:SP1', 'SK10:SP2'])
         && request.resource.data.ok == true
-        && request.resource.data.t == request.time;
+        && request.resource.data.t == request.time
+        && exists(/databases/$(database)/documents/regs/$('p' + string(request.resource.data.st)));
       allow read, update, delete: if isStaff();
     }
 
-    // Protokolu un merku fotografijas pie rezultata: lasa un raksta tikai tiesnesi.
-    // Apstiprinata posma foto nevar ne pievienot, ne dzest.
+    // Protokolu un merku fotografijas pie rezultata: vienu foto pec id var atvert jebkurs (id ir pie rezultata),
+    // sarakstu redz, pievieno un dzes tikai tiesnesi. Apstiprinata posma foto nevar ne pievienot, ne dzest.
     function keyLocked(k) {
       return exists(/databases/$(database)/documents/locks/$(k));
     }
     match /photos/{id} {
-      allow read: if isStaff();
+      allow get: if true;
+      allow list: if isStaff();
       allow create: if isStaff()
         && request.resource.data.keys().hasOnly(['pk', 'disc', 'sid', 'w', 'h', 'img', 't'])
         && request.resource.data.pk is string && request.resource.data.pk.matches('p[1-8]')
