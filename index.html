@@ -87,6 +87,53 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;displa
 .empty{padding:22px 16px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:10px;font-weight:500}
 .note{font-size:13px;font-weight:500;color:var(--muted)}
 body:not(.staff) .w{display:none!important}
+body.staff .p{display:none!important}
+body.apply-tab .discs,body.apply-tab .stages{display:none}
+.shift{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.shift h4{font-family:var(--display);font-size:17px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;padding:8px 12px;background:var(--soft);display:flex;justify-content:space-between;align-items:baseline}
+.shift h4 small{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em}
+table.sl{width:100%;border-collapse:collapse;table-layout:fixed}
+.sl th{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:6px 4px;text-align:left}
+.sl td{border-top:1px solid var(--line);padding:3px 4px;vertical-align:middle;font-size:14px}
+.sl .ln{width:58px;font-family:var(--mono);font-size:12px;font-weight:600;text-align:center;line-height:1.15}
+.sl .ln b{display:block;font-family:var(--display);font-size:19px;font-weight:800}
+.sl .ln.dark{background:var(--navy);color:#fff}
+.cellbtn{display:block;width:100%;min-height:40px;text-align:left;padding:4px 6px;border-radius:6px;font-weight:700;font-size:14px;line-height:1.15;overflow-wrap:anywhere}
+.cellbtn.free{color:var(--muted);font-weight:500;border:1.5px dashed var(--line)}
+.cellbtn small{display:block;font-family:var(--mono);font-size:10.5px;font-weight:500;color:var(--muted);letter-spacing:.03em}
+.pick{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto}
+.pick .chip{height:auto;min-height:44px;border-radius:8px;white-space:normal;text-align:left;padding:6px 10px}
+.pick .chip:disabled{opacity:.5}
+textarea.field{height:170px;padding:10px;font-family:var(--mono);font-size:12px;line-height:1.35;resize:vertical}
+.app{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:8px}
+.app:first-of-type{border-top:0;padding-top:0}
+.app div{flex:1;min-width:0;font-weight:700}
+.app small{display:block;font-family:var(--mono);font-size:11px;font-weight:500;color:var(--muted)}
+.okbox{background:var(--surface);border:2px solid var(--ok);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.okbox b{font-family:var(--display);font-size:22px;font-weight:800;text-transform:uppercase;color:var(--ok)}
+#print{display:none}
+@media print{
+  html,body{height:auto!important;overflow:visible!important;display:block!important;background:#fff!important}
+  body>*:not(#print){display:none!important}
+  #print{display:block;color:#000;font-family:Barlow,Arial,sans-serif;font-weight:500;font-size:11pt}
+  .pg{page-break-after:always;break-after:page}
+  .pg:last-child{page-break-after:auto;break-after:auto}
+  .ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5pt solid #000;padding-bottom:3mm;margin-bottom:4mm}
+  .ph b{font-family:'Barlow Condensed',Arial,sans-serif;font-size:20pt;font-weight:800;text-transform:uppercase;line-height:1}
+  .ph span{font-size:10pt;text-align:right}
+  table.pt{width:100%;border-collapse:collapse}
+  .pt th,.pt td{border:.8pt solid #000;padding:1.2mm 1mm;text-align:center;font-size:9.5pt;height:9.5mm}
+  .pt th{font-size:8pt;font-weight:700;background:#e9e9e9;height:auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pt td.n{text-align:left;font-weight:700;font-size:11pt;white-space:nowrap;padding-left:2mm}
+  .pt td.b{width:7.2mm}.pt td.s{width:11mm;background:#f3f3f3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pf{margin-top:6mm;display:flex;justify-content:space-between;font-size:10pt}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:8mm}
+  .pair h5{font-size:10pt;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:1mm}
+  .pair .nm{font-family:'Barlow Condensed',Arial,sans-serif;font-size:24pt;font-weight:800;line-height:1.05;min-height:10mm;border-bottom:1pt solid #000;margin-bottom:1.5mm}
+  .pair .dc{font-size:13pt;font-weight:700;margin-bottom:3mm}
+  .pair .pt td{height:17mm}.pair .pt td.a{text-align:left;font-weight:700;font-size:12pt;padding-left:2mm}
+  .big{font-family:'Barlow Condensed',Arial,sans-serif;font-size:30pt;font-weight:800;text-transform:uppercase;line-height:1}
+}
 .pill{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:4px;background:var(--soft);color:var(--muted);white-space:nowrap}
 .pill.live{background:var(--warn);color:#fff}.pill.done{background:var(--ok);color:#fff}
 .num{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
@@ -155,7 +202,7 @@ table.t{width:100%;border-collapse:collapse;font-size:15px}
 .foot p{flex-basis:100%;font-size:12px;font-weight:500;color:#5b6b80}
 .foot p button{color:#5b6b80;text-decoration:underline;font-weight:500}
 .tabs{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface);border-top:1px solid var(--line)}
-.tabs a{display:flex;align-items:center;justify-content:center;height:54px;text-decoration:none;color:var(--muted);font-size:13px;font-weight:700;border-top:4px solid transparent;text-align:center;padding:0 2px}
+.tabs a{display:flex;align-items:center;justify-content:center;height:54px;text-decoration:none;color:var(--muted);font-size:12.5px;font-weight:700;border-top:4px solid transparent;text-align:center;padding:0 2px}
 .tabs a[aria-current="page"]{color:var(--ink);border-top-color:var(--accent)}
 dialog{margin:auto;border:0;border-radius:12px;padding:18px;width:min(94vw,440px);max-height:92vh;overflow-y:auto;background:var(--surface);color:var(--ink)}
 dialog::backdrop{background:rgba(9,21,36,.6)}
@@ -207,14 +254,29 @@ dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font
     <p class="note" id="add-err" hidden></p>
     <div class="tools"><button class="btn" type="submit">Pievienot</button><button class="btn ghost" type="button" id="add-cancel">Atcelt</button></div>
   </form>
+  <div class="card w" id="apps-box" hidden></div>
   <ul class="list" id="reg-list"></ul>
   <div class="empty" id="reg-empty" hidden></div>
+</section>
+
+<section class="view" id="v-pieteikties" hidden>
+  <div class="dh"><div><b id="ap-title">Pieteikšanās</b><span id="ap-meta"></span></div></div>
+  <div id="ap-body" style="display:flex;flex-direction:column;gap:12px"></div>
+</section>
+
+<section class="view" id="v-starti" hidden>
+  <div class="dh"><img id="sl-icon" alt=""><div><b id="sl-title"></b><span id="sl-meta"></span></div></div>
+  <p class="sum-line" id="sl-sum"></p>
+  <div class="tools w"><button class="btn ghost" type="button" id="sl-print">Drukāt protokolus</button></div>
+  <div id="sl-body" style="display:flex;flex-direction:column;gap:12px"></div>
+  <p class="note" id="sl-note"></p>
 </section>
 
 <section class="view" id="v-ievade" hidden>
   <div id="entry-list-wrap" style="display:flex;flex-direction:column;gap:12px">
     <div class="dh"><img id="ent-icon" alt=""><div><b id="ent-title"></b><span id="ent-meta"></span></div></div>
     <p class="sum-line" id="entry-sum"></p>
+    <div class="tools"><button class="btn ghost" type="button" id="paste-open">Ielīmēt rezultātus</button><button class="btn ghost" type="button" id="ent-print">Drukāt protokolu</button></div>
     <ul class="list" id="entry-list"></ul>
     <div class="empty" id="entry-empty" hidden>Šai disciplīnai šajā posmā vēl nav reģistrētu dalībnieku. Reģistrē tos cilnē Reģistrācija.</div>
   </div>
@@ -262,10 +324,13 @@ dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font
 
 <nav class="tabs" aria-label="Sadaļas">
   <a href="#registracija" data-tab="registracija" class="w">Reģistrācija</a>
+  <a href="#pieteikties" data-tab="pieteikties" class="p">Pieteikties</a>
+  <a href="#starti" data-tab="starti">Starti</a>
   <a href="#ievade" data-tab="ievade" class="w">Ievade</a>
   <a href="#rezultati" data-tab="rezultati">Rezultāti</a>
   <a href="#kopvertejums" data-tab="kopvertejums">Kopvērtējums</a>
 </nav>
+<div id="print"></div>
 <dialog id="dlg"><h3 id="dlg-title"></h3><div class="body" id="dlg-body"></div><div class="tools" id="dlg-actions"></div></dialog>
 <dialog id="login"><h3>Tiesnešu pieslēgšanās</h3>
 <form id="login-form" class="body" autocomplete="on">
@@ -411,14 +476,14 @@ const stageName = s => s.n + '. posms' + (s.long ? ' · ' + s.long : '');
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 function publicStage() { const t = today(), past = SEASON.stages.filter(s => s.date <= t); return past.length ? past[past.length - 1].n : 1; }
 function defaultStage() { const t = today(), next = SEASON.stages.find(s => s.date >= t); return next ? next.n : SEASON.stages.length; }
-const TABS = ['registracija', 'ievade', 'rezultati', 'kopvertejums'];
+const TABS = ['registracija', 'pieteikties', 'starti', 'ievade', 'rezultati', 'kopvertejums'];
 const staffTab = t => t === 'registracija' || t === 'ievade';
 
 /* ---------- Stāvoklis ---------- */
 const q0 = new URLSearchParams(location.search);
 const ui = { tab: 'rezultati', disc: ORDER.includes(q0.get('d')) ? q0.get('d') : 'SP40', stage: publicStage(), entry: null, cur: null, q: '', cat: 'all', scat: 'all', open: null };
-const data = { shooters: new Map(), starts: new Map(), desk: new Map() };
-const loaded = { shooters: false, starts: false, desk: false }, seen = { shooters: false, starts: false, desk: false };
+const data = { shooters: new Map(), starts: new Map(), desk: new Map(), entries: new Map() };
+const loaded = { shooters: false, starts: false, desk: false, entries: false }, seen = { shooters: false, starts: false, desk: false, entries: false };
 let backend = null, mode = 'loading', staff = false, user = null, fb = null, loadTimer = null;
 const canWrite = () => staff && mode !== 'loading' && seen.shooters && seen.starts && seen.desk;
 const D = () => DISC[ui.disc];
@@ -434,7 +499,7 @@ function memFirestore() {
     onSnapshot(ref, opt, next) { const run = () => { if (ref.p) return next(snap(ref.p)); const list = [...docs.keys()].filter(p => p.startsWith(ref.c + '/')).map(snap).filter(d => !ref.w || d.data()[ref.w.f] === ref.w.v); next({ forEach: f => list.forEach(f), metadata: { fromCache: false } }); }; subs.add(run); setTimeout(run, 0); return () => subs.delete(run); },
     async setDoc(ref, d, o) { docs.set(ref.p, merge(o && o.merge && docs.has(ref.p) ? docs.get(ref.p) : {}, JSON.parse(JSON.stringify(d)))); fire(); },
     async updateDoc(ref, u) { if (!docs.has(ref.p)) throw { code: 'not-found' }; const d = docs.get(ref.p); for (const k in u) { const seg = k.split('.'); let o = d; for (let i = 0; i < seg.length - 1; i++) o = o[seg[i]] = plain(o[seg[i]]) ? o[seg[i]] : {}; if (u[k] === DEL) delete o[seg[seg.length - 1]]; else o[seg[seg.length - 1]] = u[k]; } fire(); },
-    deleteField: () => DEL, async getDoc(ref) { return snap(ref.p); }, async deleteDoc(ref) { docs.delete(ref.p); fire(); } };
+    deleteField: () => DEL, serverTimestamp: () => Date.now(), async addDoc(col, d) { const p = col.c + '/e' + (docs.size + 1) + Math.random().toString(36).slice(2, 6); docs.set(p, JSON.parse(JSON.stringify(d))); fire(); return { id: p.split('/')[1] }; }, async getDoc(ref) { return snap(ref.p); }, async deleteDoc(ref) { docs.delete(ref.p); fire(); } };
 }
 
 /* ---------- Datu slānis ----------
@@ -447,21 +512,24 @@ const startParts = id => { const [disc, stage, key] = id.split(':'); return { di
 function fbBackend(f) {
   const loc = p => { const i = p.indexOf('/'), c = p.slice(0, i), id = p.slice(i + 1);
     if (c === 'shooters') return { ref: f.doc(f.db, 'meta', 'shooters'), fld: 'm', key: id, top: {} };
+    if (c === 'entries') return { ref: f.doc(f.db, 'entries', id), direct: true };
     if (c === 'desk') { const j = id.indexOf('_'); return { ref: f.doc(f.db, 'desk', id.slice(0, j)), fld: 'm', key: id.slice(j + 1), top: {} }; }
     const s = startParts(id); return { ref: f.doc(f.db, 'stages', 'p' + s.stage + '_' + s.disc), fld: 's', key: s.key, top: { n: s.stage, disc: s.disc } }; };
   const opt = { includeMetadataChanges: true };
   return {
     subscribe(c, scope, next, err) {
       if (c === 'shooters') return f.onSnapshot(f.doc(f.db, 'meta', 'shooters'), opt, s => { const m = (s.exists() && s.data().m) || {}; next(Object.keys(m).map(id => ({ id, data: m[id] })), s.metadata); }, err);
+      if (c === 'entries') return f.onSnapshot(f.collection(f.db, 'entries'), opt, qs => { const out = []; qs.forEach(d => out.push({ id: d.id, data: d.data() })); next(out, qs.metadata); }, err);
       if (c === 'desk') return f.onSnapshot(f.collection(f.db, 'desk'), opt, qs => { const out = []; qs.forEach(d => { const m = d.data().m || {}; for (const k in m) out.push({ id: d.id + '_' + k, data: m[k] }); }); next(out, qs.metadata); }, err);
       const col = f.collection(f.db, 'stages'), ref = scope === '*' ? col : f.query(col, f.where('disc', '==', scope));
       return f.onSnapshot(ref, opt, qs => { const out = []; qs.forEach(d => { const v = d.data(); if (!v.disc || !v.n) return; const s = v.s || {}; for (const k in s) out.push({ id: v.disc + ':' + v.n + ':' + k, data: Object.assign({}, s[k], { disc: v.disc, stage: v.n, key: k, shooter: k.replace(/_2$/, '') }) }); }); next(out, qs.metadata); }, err);
     },
     set(p, d) { const l = loc(p); return f.setDoc(l.ref, Object.assign({}, l.top, { [l.fld]: { [l.key]: d } }), { merge: true }); },
     update(p, d) { const l = loc(p), u = {}; for (const k in d) u[l.fld + '.' + l.key + '.' + k] = d[k]; return f.updateDoc(l.ref, u); },
-    del(p) { const l = loc(p); return f.updateDoc(l.ref, { [l.fld + '.' + l.key]: f.deleteField() }); },
+    del(p) { const l = loc(p); if (l.direct) return f.deleteDoc(l.ref); return f.updateDoc(l.ref, { [l.fld + '.' + l.key]: f.deleteField() }); },
+    addEntry(d) { return f.addDoc(f.collection(f.db, 'entries'), Object.assign({}, d, { t: f.serverTimestamp() })); },
     newId: () => 'k' + Array.from(crypto.getRandomValues(new Uint8Array(9)), b => (b % 36).toString(36)).join(''),
-    async get(p) { const l = loc(p), s = await f.getDoc(l.ref), v = s.exists() && s.data()[l.fld] && s.data()[l.fld][l.key]; if (!v) return null; return l.fld === 's' ? Object.assign({}, v, startParts(p.slice(p.indexOf('/') + 1))) : v; },
+    async get(p) { const l = loc(p); if (l.direct) { const s0 = await f.getDoc(l.ref); return s0.exists() ? s0.data() : null; } const s = await f.getDoc(l.ref), v = s.exists() && s.data()[l.fld] && s.data()[l.fld][l.key]; if (!v) return null; return l.fld === 's' ? Object.assign({}, v, startParts(p.slice(p.indexOf('/') + 1))) : v; },
     async importDocs(list) { for (const d of list) { const ref = f.doc(f.db, d.path[0], d.path[1]); if (d.del) await f.deleteDoc(ref); else await f.setDoc(ref, d.data, { merge: true }); } return list.length; } };
 }
 
@@ -514,7 +582,7 @@ function onSubError(e) {
 let unsubStarts = null, startsScope = null, unsubDesk = null;
 function subscribeStarts() {
   if (!backend) return;
-  const scope = staff ? '*' : ui.disc; if (scope === startsScope) return;
+  const scope = staff || ui.tab === 'starti' ? '*' : ui.disc; if (scope === startsScope) return;
   if (unsubStarts) unsubStarts(); startsScope = scope; seen.starts = false; loaded.starts = false; data.starts = new Map();
   unsubStarts = backend.subscribe('starts', scope, (d, m) => { if (startsScope === scope) onDocs('starts', d, m); }, onSubError);
 }
@@ -853,19 +921,22 @@ function initTables() {
 /* ---------- Ietvars ---------- */
 function render() {
   if (staffTab(ui.tab) && !staff) ui.tab = 'rezultati';
+  if (ui.tab === 'pieteikties' && staff) ui.tab = 'registracija';
+  subscribeStarts();
   TABS.forEach(t => { $('v-' + t).hidden = t !== ui.tab; });
   document.querySelectorAll('.tabs a').forEach(a => { if (a.dataset.tab === ui.tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   document.body.classList.toggle('season-tab', ui.tab === 'kopvertejums');
   if (ui.tab !== 'ievade') document.body.classList.remove('focus');
   $('foot').hidden = ui.tab === 'ievade' && !!ui.entry;
   renderHeader();
-  if (ui.tab === 'registracija') renderReg(); else if (ui.tab === 'ievade') renderEntry(); else if (ui.tab === 'rezultati') renderResults(); else renderSeason();
+  document.body.classList.toggle('apply-tab', ui.tab === 'pieteikties');
+  if (ui.tab === 'registracija') { renderReg(); renderApps(); } else if (ui.tab === 'pieteikties') renderApply(); else if (ui.tab === 'starti') renderStarts(); else if (ui.tab === 'ievade') renderEntry(); else if (ui.tab === 'rezultati') renderResults(); else renderSeason();
 }
 function route() { const t = location.hash.replace('#', ''); if (TABS.includes(t)) ui.tab = t; render(); }
 
 /* ---------- Tiesnešu pieslēgšanās ---------- */
 let staffSeen = false;
-function setStaff(ok) { staff = ok; document.body.classList.toggle('staff', staff); subscribeStarts(); subscribeDesk(); }
+function setStaff(ok) { staff = ok; document.body.classList.toggle('staff', staff); subscribeStarts(); subscribeDesk(); subscribeEntries(); }
 async function onUser(u) {
   user = u; let ok = false;
   if (u) { try { ok = (await fb.getDoc(fb.doc(fb.db, 'staff', u.uid))).exists(); } catch (_) { ok = false; } }
@@ -923,9 +994,294 @@ function startDemo() {
   setSync(); render();
 }
 function start() {
-  initHeader(); initReg(); initEntry(); initTables(); initAuth();
+  initHeader(); initReg(); initEntry(); initTables(); initAuth(); initExtra();
   addEventListener('hashchange', route);
   route(); connect();
+}
+
+/* ====================================================================
+   Startu sadalījums, protokolu druka, rezultātu ielīmēšana, tiešsaistes pieteikumi
+   ==================================================================== */
+
+/* ---------- Startu sadalījums ----------
+   Vieta glabājas pie starta: sl = [maiņa, logs vai celiņš, pozīcija]. Raksta tikai tiesnesis.
+   Silueti: 5 maiņas × 8 logi (1, 2 vista; 3, 4 cūka; 6, 7 tītars; 8, 9 auns) × 2 dalībnieki.
+   Eiropas zvēri 3 × 9, Snaiperis 25 3 × 10. SK10 šauj brīvā secībā.                         */
+const SLOT = {
+  sil: { name: 'Silueti', discs: ['SP40', 'SPC40', 'SPG'], shifts: 5, lanes: [1, 2, 3, 4, 6, 7, 8, 9], pos: 2 },
+  EZ: { name: 'Eiropas zvēri', discs: ['EZ'], shifts: 3, lanes: [1, 2, 3, 4, 5, 6, 7, 8, 9], pos: 1 },
+  BR25: { name: 'Snaiperis 25', discs: ['BR25'], shifts: 3, lanes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], pos: 1 } };
+const ANIMAL = { 1: 'Vista', 2: 'Vista', 3: 'Cūka', 4: 'Cūka', 6: 'Tītars', 7: 'Tītars', 8: 'Auns', 9: 'Auns' };
+const groupOf = disc => DISC[disc].kind === 'sil' ? 'sil' : SLOT[disc] ? disc : null;
+const groupStarts = (g, stage) => [...data.starts.values()].filter(s => s.stage === stage && SLOT[g].discs.includes(s.disc));
+const slotOf = s => Array.isArray(s.sl) && s.sl.length === 3 ? s.sl : null;
+const nameOf = s => { const p = person(s.shooter); return p ? p.name : '?'; };
+const discTag = s => (groupOf(s.disc) === 'sil' ? DISC[s.disc].short : '') + (s.disc === 'SPG' ? '' : (groupOf(s.disc) === 'sil' ? ' · ' : '') + (s.kl || 'SP1'));
+const payOk = (sid, stage) => { const f = feeOf(sid, stage); return f.free || f.fee === 0 || isPaid(stage, sid); };
+const byName = (a, b) => nameOf(a).localeCompare(nameOf(b), 'lv');
+function slotMap(g, stage) {
+  const occ = new Map(), free = [];
+  for (const s of groupStarts(g, stage).sort((a, b) => (a.t || 0) - (b.t || 0))) { const x = slotOf(s), k = x && x.join('-'); if (k && !occ.has(k)) occ.set(k, s); else free.push(s); }
+  return { occ, free: free.sort(byName) };
+}
+function renderStarts() {
+  const g = groupOf(ui.disc), info = stageInfo(ui.stage), d = D(), w = canWrite(), body = $('sl-body'), ready = seen.shooters && seen.starts;
+  $('sl-icon').src = d.icon; $('sl-title').textContent = 'Starti · ' + (g ? SLOT[g].name : d.short);
+  $('sl-meta').textContent = stageName(info) + ' · ' + lvDate(info.date);
+  if (!ready) { $('sl-sum').textContent = 'Ielādē'; body.replaceChildren(); $('sl-note').textContent = ''; return; }
+  if (!g) {
+    const list = [...data.starts.values()].filter(s => s.stage === ui.stage && s.disc === ui.disc).sort(byName);
+    $('sl-sum').textContent = 'Reģistrēti ' + list.length;
+    body.replaceChildren(list.length ? h('ul', { class: 'list' }, list.map(s => h('li', null, h('span', { class: 'who' }, nameOf(s), h('small', { text: s.kl || 'SP1' }))))) : h('div', { class: 'empty', text: 'Šajā posmā vēl nav reģistrētu dalībnieku.' }));
+    $('sl-note').textContent = 'Skrejošo mežacūku šauj brīvā secībā no plkst. 11:00. Maiņas un celiņi netiek dalīti.'; return;
+  }
+  const cfg = SLOT[g], { occ, free } = slotMap(g, ui.stage), total = occ.size + free.length, sil = g === 'sil';
+  $('sl-sum').textContent = 'Reģistrēti ' + total + ' · ar vietu ' + occ.size + ' · bez vietas ' + free.length;
+  const cell = (m, l, p) => { const s = occ.get(m + '-' + l + '-' + p);
+    if (s) { const kids = [nameOf(s), h('small', { text: discTag(s) || 'SPG40' })]; return w ? h('button', { class: 'cellbtn', type: 'button', onclick: () => cellMenu(s) }, kids) : h('div', { class: 'cellbtn' }, kids); }
+    return w ? h('button', { class: 'cellbtn free', type: 'button', text: 'brīvs', onclick: () => pickSlot(g, m, l, p) }) : h('div', { class: 'cellbtn free', text: 'brīvs' }); };
+  const nodes = [];
+  if (!occ.size && !w) nodes.push(h('div', { class: 'empty', text: info.date < today() ? 'Šim posmam startu sadalījums nav saglabāts.' : 'Startu sadalījums šim posmam vēl nav sākts.' }));
+  else for (let m = 1; m <= cfg.shifts; m++) {
+    let n = 0; for (const k of occ.keys()) if (k.startsWith(m + '-')) n++;
+    nodes.push(h('div', { class: 'shift' }, h('h4', null, m + '. maiņa', h('small', { text: n + ' no ' + cfg.lanes.length * cfg.pos })),
+      h('table', { class: 'sl' }, h('thead', null, h('tr', null, h('th', { class: 'ln', text: sil ? 'Logs' : 'Celiņš' }), sil ? [h('th', { text: 'Dalībnieks 1 (šauj pirmais)' }), h('th', { text: 'Dalībnieks 2' })] : h('th', { text: 'Dalībnieks' }))),
+        h('tbody', null, cfg.lanes.map(l => h('tr', null, h('td', { class: 'ln' + (sil && [2, 4, 7, 9].includes(l) ? ' dark' : '') }, h('b', { text: l }), sil ? ANIMAL[l] : null),
+          Array.from({ length: cfg.pos }, (_, i) => h('td', null, cell(m, l, i + 1)))))))));
+  }
+  if (free.length && w) nodes.push(h('p', { class: 'note', text: 'Vēl bez vietas: ' + free.map(s => nameOf(s) + (discTag(s) ? ' (' + discTag(s) + ')' : '') + (payOk(s.shooter, ui.stage) ? '' : ' – nav samaksāts')).join(', ') + '.' }));
+  body.replaceChildren(...nodes);
+  $('sl-note').textContent = w ? 'Pieskaries brīvai vietai un izvēlies dalībnieku. Sarakstā ir tikai tie, kas reģistrēti un samaksājuši vai atbrīvoti no maksas.' : 'Maiņu un ' + (sil ? 'logu' : 'celiņu') + ' dalībnieks izvēlas pie reģistrācijas galda treniņa dienā vai sacensību rītā, kad ir samaksāta dalības maksa.';
+}
+function pickSlot(g, m, l, p) {
+  const { occ, free } = slotMap(g, ui.stage), sil = g === 'sil';
+  const inShift = sid => sil && [...occ.entries()].some(([k, s]) => k.startsWith(m + '-') && s.shooter === sid);
+  const list = free.map(s => { const paid = payOk(s.shooter, ui.stage), dup = inShift(s.shooter);
+    return h('button', { class: 'chip', type: 'button', disabled: !paid || dup, onclick: () => { patchStart(s.id, { sl: [m, l, p] }); $('dlg').close(); render(); } },
+      nameOf(s), h('small', { text: ' ' + (discTag(s) || 'SPG40') + (!paid ? ' · nav samaksāts' : dup ? ' · jau šauj šajā maiņā' : '') })); });
+  ask(m + '. maiņa · ' + l + '. ' + (sil ? 'logs' + (cfgPos(g) > 1 ? ' · dalībnieks ' + p : '') : 'celiņš'),
+    [list.length ? h('div', { class: 'pick' }, list) : h('p', { class: 'note', text: 'Nav neviena reģistrēta dalībnieka bez vietas. Vispirms reģistrē dalībnieku cilnē Reģistrācija.' }),
+     list.some(b => b.disabled) ? h('p', { class: 'note', text: 'Pelēkos nevar izvēlēties. Samaksu atzīmē cilnē Reģistrācija.' }) : null], [{ label: 'Aizvērt' }]);
+}
+const cfgPos = g => SLOT[g].pos;
+function cellMenu(s) {
+  const x = slotOf(s);
+  ask(nameOf(s), [h('p', { class: 'note', text: (discTag(s) || 'SPG40') + ' · ' + x[0] + '. maiņa · ' + x[1] + '. ' + (groupOf(s.disc) === 'sil' ? 'logs' : 'celiņš') })],
+    [{ label: 'Atbrīvot vietu', kind: 'danger', run: () => { patchStart(s.id, { sl: null }); render(); } }, { label: 'Aizvērt' }]);
+}
+
+/* ---------- Protokolu druka (papīra rezerve). Uz papīra nav dalībnieku numuru. ---------- */
+const stageLine = () => { const i = stageInfo(ui.stage); return 'XIV Latvijas Ziemas kauss · ' + stageName(i) + ' · ' + lvDate(i.date); };
+const pHead = (title, sub) => h('div', { class: 'ph' }, h('b', { text: title }), h('span', null, stageLine(), sub ? [h('br'), sub] : null));
+const pFoot = () => h('div', { class: 'pf' }, h('span', { text: 'Tiesnesis: ______________________________' }), h('span', { text: 'Paraksts: ____________________' }));
+const boxes = (n, cls) => Array.from({ length: n }, () => h('td', { class: 'b' + (cls ? ' ' + cls : '') }));
+const nums = n => Array.from({ length: n }, (_, i) => h('th', { text: i + 1 }));
+const chunk = (a, n) => { const out = []; for (let i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out; };
+const bySlot = (a, b) => { const x = slotOf(a), y = slotOf(b); if (x && y) return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; if (x) return -1; if (y) return 1; return byName(a, b); };
+const discStarts = disc => [...data.starts.values()].filter(s => s.stage === ui.stage && s.disc === disc);
+function printDoc(orient, pages) {
+  if (!pages.length) { toast('Nav ko drukāt. Šajā posmā vēl nav reģistrētu dalībnieku.'); return; }
+  let st = $('print-style'); if (!st) { st = h('style', { id: 'print-style' }); document.head.append(st); }
+  st.textContent = '@page{size:A4 ' + orient + ';margin:10mm}';
+  $('print').replaceChildren(...pages); setTimeout(() => window.print(), 80);
+}
+function pagesSK10() {
+  const rows = discStarts('SK10').sort(byName); if (!rows.length) return [];
+  const all = rows.concat(Array(6).fill(null));
+  return chunk(all, 12).map((part, pi) => h('div', { class: 'pg' }, pHead('Skrejošā mežacūka · SK10', '10 m · 2 sērijas × 10 šāvieni · zonas 10, 9, 8, 5, 3'),
+    h('table', { class: 'pt' }, h('thead', null, h('tr', null, h('th', { text: 'Nr.' }), h('th', { text: 'Dalībnieks' }), h('th', { text: 'Kl.' }), nums(10), h('th', { text: 'Σ 1' }), nums(10), h('th', { text: 'Σ 2' }), h('th', { text: 'Kopā' }))),
+      h('tbody', null, part.map((s, i) => h('tr', null, h('td', { text: pi * 12 + i + 1 }), h('td', { class: 'n', text: s ? nameOf(s) : '' }), h('td', { text: s ? (s.kl || 'SP1') : '' }), boxes(10), h('td', { class: 's' }), boxes(10), h('td', { class: 's' }), h('td', { class: 's' }))))), pFoot()));
+}
+function pagesEZ() {
+  const rows = discStarts('EZ').sort(bySlot); if (!rows.length) return [];
+  const all = rows.concat(Array(4).fill(null)), an = ['Stirna', 'Lapsa', 'Ģemze', 'Mežacūka'];
+  return chunk(all, 12).map((part, pi) => h('div', { class: 'pg' }, pHead('Eiropas zvēri', '20 m · 4 mērķi × 5 šāvieni · X raksta kā 10'),
+    h('table', { class: 'pt' }, h('thead', null, h('tr', null, h('th', { rowspan: '2', text: 'Nr.' }), h('th', { rowspan: '2', text: 'Dalībnieks' }), h('th', { rowspan: '2', text: 'Kl.' }), h('th', { rowspan: '2', text: 'Maiņa / cel.' }), an.map(a => h('th', { colspan: '6', text: a })), h('th', { rowspan: '2', text: 'Kopā' })),
+        h('tr', null, an.map(() => [nums(5), h('th', { text: 'Σ' })]))),
+      h('tbody', null, part.map((s, i) => { const x = s && slotOf(s); return h('tr', null, h('td', { text: pi * 12 + i + 1 }), h('td', { class: 'n', text: s ? nameOf(s) : '' }), h('td', { text: s ? (s.kl || 'SP1') : '' }), h('td', { text: x ? x[0] + ' / ' + x[1] : '' }),
+        an.map(() => [boxes(5).map(b => { b.style.width = '6.3mm'; return b; }), h('td', { class: 's' })]), h('td', { class: 's' })); }))), pFoot()));
+}
+function pagesBR25() {
+  const rows = discStarts('BR25').sort(bySlot); if (!rows.length) return [];
+  const all = rows.concat(Array(4).fill(null));
+  return chunk(all, 24).map(part => h('div', { class: 'pg' }, pHead('Snaiperis 25', '25 m · guļus · 25 šāvieni'),
+    h('table', { class: 'pt' }, h('thead', null, h('tr', null, h('th', { text: 'Maiņa' }), h('th', { text: 'Celiņš' }), h('th', { text: 'Dalībnieks' }), h('th', { text: 'Kl.' }), h('th', { text: 'Kopā' }), h('th', { text: 'X' }), h('th', { text: 'Piezīmes' }))),
+      h('tbody', null, part.map(s => { const x = s && slotOf(s); return h('tr', null, h('td', { style: 'width:16mm;font-weight:700;font-size:12pt', text: x ? x[0] : '' }), h('td', { style: 'width:16mm;font-weight:700;font-size:12pt', text: x ? x[1] : '' }),
+        h('td', { class: 'n', text: s ? nameOf(s) : '' }), h('td', { style: 'width:14mm', text: s ? (s.kl || 'SP1') : '' }), h('td', { class: 's', style: 'width:20mm' }), h('td', { class: 's', style: 'width:14mm' }), h('td', { style: 'width:45mm' })); }))), pFoot()));
+}
+function pagesSil() {
+  const { occ } = slotMap('sil', ui.stage), cfg = SLOT.sil, pages = [];
+  const block = (s, label, l) => { const side = [1, 3, 6, 8].includes(l) ? [1, 3, 6, 8] : [2, 4, 7, 9], i = side.indexOf(l), order = side.slice(i).concat(side.slice(0, i));
+    return h('div', null, h('h5', { text: label }), h('div', { class: 'nm', text: s ? nameOf(s) : '' }), h('div', { class: 'dc', text: s ? (discTag(s) || 'SPG40') : 'Disciplīna: ____________  Klase: ______' }),
+      h('table', { class: 'pt' }, h('thead', null, h('tr', null, h('th', { text: 'Secība' }), h('th', { text: 'Mērķis' }), h('th', { text: 'Celiņš' }), nums(10), h('th', { text: 'Trāpīti' }))),
+        h('tbody', null, order.map((ln, k) => h('tr', null, h('td', { text: k + 1 }), h('td', { class: 'a', text: ANIMAL[ln] }), h('td', { style: 'font-weight:700;font-size:13pt', text: ln }), boxes(10), h('td', { class: 's' }))),
+          h('tr', null, h('td', { colspan: '13', style: 'text-align:right;font-weight:700;padding-right:3mm', text: 'Kopā' }), h('td', { class: 's' })))),
+      h('div', { class: 'pf' }, h('span', { text: 'Pierakstīja: ____________________' }), h('span', { text: 'Paraksts: ______________' }))); };
+  for (let m = 1; m <= cfg.shifts; m++) for (const l of cfg.lanes) { const a = occ.get(m + '-' + l + '-1'), b = occ.get(m + '-' + l + '-2'); if (!a && !b) continue;
+    pages.push(h('div', { class: 'pg' }, pHead('Siluetu šaušana', 'Atzīmē katru nogāzto siluetu ar X, netrāpīto ar –'), h('div', { class: 'big', style: 'margin-bottom:5mm', text: m + '. maiņa · ' + l + '. logs · sāk ar: ' + ANIMAL[l] }),
+      h('div', { class: 'pair' }, block(a, 'Dalībnieks 1 · šauj pirmais', l), block(b, 'Dalībnieks 2', l)))); }
+  return pages;
+}
+const PRINTS = { sil: ['Siluetu pāru protokoli', 'landscape', pagesSil], EZ: ['Eiropas zvēru protokols', 'landscape', pagesEZ], BR25: ['Snaipera 25 saraksts', 'portrait', pagesBR25], SK10: ['SK10 protokols', 'landscape', pagesSK10] };
+function runPrint(key) {
+  const [, orient, make] = PRINTS[key], pages = make();
+  if (key === 'sil') { const { free } = slotMap('sil', ui.stage); if (free.length) toast(free.length + ' siluetu starti vēl ir bez vietas un protokolos nav iekļauti.'); if (!pages.length && free.length) return; }
+  printDoc(orient, pages);
+}
+function printMenu() {
+  ask('Drukāt protokolus', [h('p', { class: 'note', text: stageName(stageInfo(ui.stage)) + ' · ' + lvDate(stageInfo(ui.stage).date) + '. Protokolos ir šobrīd reģistrētie dalībnieki ar izvēlēto maiņu un vietu. Siluetiem drukājas viena lapa katram aizņemtam logam.' }),
+    h('div', { class: 'pick' }, Object.keys(PRINTS).map(k => h('button', { class: 'chip', type: 'button', text: PRINTS[k][0], onclick: () => { $('dlg').close(); setTimeout(() => runPrint(k), 60); } })))], [{ label: 'Aizvērt' }]);
+}
+
+/* ---------- Rezultātu ielīmēšana (no protokolu un mērķu fotogrāfijām sagatavots bloks) ----------
+   ZK1|posms|disciplīna|kontrolsumma
+   Vārds Uzvārds|dzimšanas gads|klase|šāvieni ar atstarpēm (X = centra desmitnieks, - = netrāpīts)   */
+const hash31 = s => { let x = 0; for (let i = 0; i < s.length; i++) x = (Math.imul(x, 31) + s.charCodeAt(i)) >>> 0; return x.toString(16).padStart(8, '0'); };
+const normLine = l => l.normalize('NFC').replace(/[\u00a0\u2007\u202f]/g, ' ').replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\s*\|\s*/g, '|').replace(/\s+/g, ' ').trim();
+function parsePaste(text) {
+  const lines = String(text || '').split(/\r?\n/).map(normLine).filter(l => l && !l.startsWith('```'));
+  const hi = lines.findIndex(l => l.startsWith('ZK1|')); if (hi < 0) return { err: 'Nav atrasta galvenes rinda, kas sākas ar ZK1.' };
+  const head = lines[hi].split('|'), st = Number(head[1]), disc = head[2], rows = lines.slice(hi + 1);
+  if (!DISC[disc] || !stageInfo(st)) return { err: 'Galvenē nav saprotams posms vai disciplīna.' };
+  if (!rows.length) return { err: 'Blokā nav nevienas rezultātu rindas.' };
+  if (hash31(rows.join('\n')) !== String(head[3] || '').toLowerCase()) return { err: 'Kontrolsumma nesakrīt. Teksts nav nokopēts pilnībā vai ir mainīts. Nokopē bloku vēlreiz no sākuma līdz beigām.' };
+  const kind = DISC[disc].kind, n = ZK.KIND[kind].n, people = allPeople(), out = [];
+  for (const [i, line] of rows.entries()) {
+    const f = line.split('|'); if (f.length !== 4) return { err: (i + 1) + '. rindā jābūt četriem laukiem.' };
+    const name = f[0], by = f[1] ? yearOf(f[1]) : null, kl = DISC[disc].cls || DISC[disc].kl ? (f[2] === 'SP2' ? 'SP2' : 'SP1') : null;
+    const vals = f[3].split(' ').map(t => t === '-' ? 0 : /^x$/i.test(t) ? 'X' : /^\d+$/.test(t) ? Number(t) : NaN);
+    if (!name || vals.length !== n) return { err: (i + 1) + '. rindā (' + name + ') jābūt ' + n + ' vērtībām, ir ' + vals.length + '.' };
+    for (let k = 0; k < n; k++) if (!keysFor(kind, k).includes(vals[k])) return { err: (i + 1) + '. rindā (' + name + ') ' + (k + 1) + '. vērtība nav derīga.' };
+    const p = people.find(o => fold(o.name) === fold(name)) || null, old = p && data.starts.get(startId(disc, st, p.id, kl));
+    out.push({ name, by, kl, vals, p, old, total: ZK.stats(kind, { sh: vals }).total, oldTotal: old && ZK.stats(kind, old).shots ? ZK.stats(kind, old).total : null });
+  }
+  return { st, disc, rows: out };
+}
+function openPaste() {
+  if (!canWrite()) return;
+  const ta = h('textarea', { class: 'field', placeholder: 'ZK1|3|SK10|…', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off' }), err = h('p', { class: 'note', hidden: true, style: 'color:var(--accent);font-weight:700' });
+  ask('Ielīmēt rezultātus', [h('p', { class: 'note', text: 'Ielīmē rezultātu bloku, ko Claude sagatavoja no protokolu vai mērķu fotogrāfijām. Pirms saglabāšanas redzēsi pārbaudes tabulu.' }), ta, err],
+    [{ label: 'Pārbaudīt', kind: '', run: () => { const r = parsePaste(ta.value); if (r.err) { err.textContent = r.err; err.hidden = false; return false; } setTimeout(() => pastePreview(r), 0); } }, { label: 'Atcelt' }]);
+}
+function pastePreview(r) {
+  const info = stageInfo(r.st), same = x => x.oldTotal !== null && x.old && JSON.stringify(x.old.sh) === JSON.stringify(x.vals) && (!x.kl || (x.old.kl || 'SP1') === x.kl);
+  const status = x => !x.p ? 'jauns dalībnieks' : same(x) ? 'jau ievadīts' : x.oldTotal !== null ? 'aizstās ' + x.oldTotal + ' → ' + x.total : x.old ? 'reģistrēts' : 'jauns starts';
+  const todo = r.rows.filter(x => !same(x));
+  ask(DISC[r.disc].short + ' · ' + stageName(info), [
+    h('div', { class: 'scroll', style: 'max-height:46vh;overflow:auto' }, h('table', { class: 't' }, h('thead', null, h('tr', null, h('th', { class: 'l', text: 'Dalībnieks' }), h('th', { text: 'Kl.' }), h('th', { text: 'Kopā' }), h('th', { text: 'Stāvoklis' }))),
+      h('tbody', null, r.rows.map(x => h('tr', null, h('td', { class: 'l' }, x.name, x.by ? h('span', { class: 'yr', text: x.by }) : null), h('td', { class: 'mono', text: x.kl || '' }), h('td', { class: 'k', text: x.total }), h('td', { class: 'mono dim', style: 'white-space:normal', text: status(x) })))))),
+    h('p', { class: 'note', text: 'Saglabājamas rindas: ' + todo.length + ' no ' + r.rows.length + '. Salīdzini kopsummas ar protokolu.' })],
+    [{ label: 'Saglabāt ' + todo.length, kind: '', run: () => {
+      for (const x of todo) { const sid = x.p ? x.p.id : createShooter(x.name, x.by && x.by >= 2009 ? 'Jun' : 'Sen', x.by);
+        if (x.p && x.by && !x.p.by) patchPerson(sid, { by: x.by });
+        const id = createStart(r.disc, r.st, sid, x.kl || 'SP1'), patch = { sh: x.vals }; if (DISC[r.disc].kl && !DISC[r.disc].cls) patch.kl = x.kl || 'SP1'; patchStart(id, patch); }
+      toast('Saglabāti ' + todo.length + ' rezultāti.'); ui.stage = r.st; ui.disc = r.disc; ui.tab = 'rezultati'; location.hash = '#rezultati'; render(); } }, { label: 'Atcelt' }]);
+}
+
+/* ---------- Tiešsaistes pieteikumi ----------
+   entries/{id} = {st, name, by, d[], ok, t}. Izveidot var jebkurš, lasīt un dzēst tikai tiesneši.
+   Pieteikums kļūst par reģistrāciju, kad tiesnesis to apstiprina. Samaksu atzīmē kā parasti.      */
+const APPLY = [['SP40', 'SP1'], ['SP40', 'SP2'], ['SPC40', 'SP1'], ['SPC40', 'SP2'], ['SPG', null], ['EZ', 'SP1'], ['EZ', 'SP2'], ['BR25', 'SP1'], ['BR25', 'SP2'], ['SK10', 'SP1'], ['SK10', 'SP2']];
+const apKey = (disc, kl) => disc + (kl ? ':' + kl : '');
+const apLabel = k => { const [disc, kl] = k.split(':'); return DISC[disc] ? DISC[disc].short + (kl ? ' ' + kl : '') : k; };
+const tms = v => v && typeof v.toMillis === 'function' ? v.toMillis() : typeof v === 'number' ? v : 0;
+const ap = { st: null, sel: new Set(), sent: null, busy: false, el: {} };
+let unsubEntries = null;
+function subscribeEntries() {
+  if (!backend) return;
+  if (staff && !unsubEntries) unsubEntries = backend.subscribe('entries', null, (d, m) => onDocs('entries', d, m), onSubError);
+  if (!staff && unsubEntries) { unsubEntries(); unsubEntries = null; data.entries = new Map(); }
+}
+const upcoming = () => SEASON.stages.filter(s => s.date >= today());
+function apFee() {
+  const y = yearOf(ap.el.by.value), keys = [...ap.sel], sil = keys.filter(k => k.startsWith('SP40') || k.startsWith('SPC40')).length;
+  let f = sil === 0 ? 0 : sil === 1 ? 10 : 15; if (y && y >= 2009) f = f / 2;
+  for (const d of ['EZ', 'BR25', 'SK10']) if (keys.some(k => k.startsWith(d + ':'))) f += 5;
+  return f;
+}
+function buildApply() {
+  const e = ap.el, box = $('ap-body');
+  e.stage = h('select', { class: 'field', id: 'ap-stage', style: 'flex:none', onchange: () => { ap.st = Number(e.stage.value); renderApply(); } });
+  e.name = h('input', { class: 'field', id: 'ap-name', type: 'text', maxlength: '80', autocomplete: 'name', style: 'flex:none' });
+  e.by = h('input', { class: 'field', id: 'ap-by', type: 'text', inputmode: 'numeric', maxlength: '4', autocomplete: 'off', placeholder: 'piemēram, 1985', style: 'flex:none', oninput: () => renderApply() });
+  e.hp = h('input', { type: 'text', name: 'website', tabindex: '-1', autocomplete: 'off', style: 'position:absolute;left:-9999px;width:1px;height:1px', 'aria-hidden': 'true' });
+  e.grid = h('div', { class: 'rg', id: 'ap-grid' }); e.fee = h('div', { class: 'fee' });
+  e.ok = h('input', { type: 'checkbox', id: 'ap-ok' });
+  e.err = h('p', { class: 'note', hidden: true, style: 'color:var(--accent);font-weight:700' });
+  e.go = h('button', { class: 'btn', type: 'submit', text: 'Nosūtīt pieteikumu' });
+  e.form = h('form', { class: 'card', id: 'ap-form', onsubmit: sendApply }, h('label', { for: 'ap-stage', text: 'Posms' }), e.stage,
+    h('label', { for: 'ap-name', text: 'Vārds, uzvārds' }), e.name, h('label', { for: 'ap-by', text: 'Dzimšanas gads' }), e.by, e.hp,
+    h('label', { text: 'Disciplīnas un klase' }), e.grid, h('p', { class: 'note', text: 'Klases ir noteiktas nolikumā, SP2 ir Klasika. Siluetos dienā var šaut ne vairāk kā divas ieskaites sērijas. SPG40 ir bērniem līdz 12 gadu vecumam.' }), e.fee,
+    h('label', { class: 'check', style: 'align-items:flex-start' }, e.ok, h('span', { class: 'note', style: 'color:var(--ink)', text: 'Esmu iepazinies ar sacensību nolikumu un drošības noteikumiem. Piekrītu sacensībās uzņemto fotogrāfiju un video izmantošanai organizatoru vajadzībām (nolikuma 19.1. p.) un sava vārda, uzvārda un dzimšanas gada publicēšanai rezultātu tabulā un medijos (19.2. p.). Nepilngadīgu dalībnieku piesaka vecāks vai aizbildnis.' })),
+    e.err, e.go, h('p', { class: 'note', text: 'Pieteikums vēl nav reģistrācija. Reģistrācija stājas spēkā, kad uz vietas ir samaksāta dalības maksa. Maiņu un vietu izvēlas pie reģistrācijas galda.' }));
+  e.done = h('div', { class: 'okbox', hidden: true });
+  e.none = h('div', { class: 'empty', hidden: true, text: 'Sezonas sacensības ir noslēgušās. Pieteikšanās nav atvērta.' });
+  box.replaceChildren(e.form, e.done, e.none);
+  try { const s = JSON.parse(localStorage.getItem('zk-ap') || 'null'); if (s && upcoming().some(u => u.n === s.st)) ap.sent = s; } catch (_) {}
+}
+function renderApply() {
+  const e = ap.el, up = upcoming(); if (!e.form) return;
+  if (!up.length) { e.form.hidden = true; e.done.hidden = true; e.none.hidden = false; $('ap-meta').textContent = ''; return; }
+  if (!up.some(s => s.n === ap.st)) ap.st = up[0].n;
+  const info = stageInfo(ap.st); $('ap-title').textContent = 'Pieteikšanās · ' + stageName(info); $('ap-meta').textContent = lvDate(info.date) + ' · Dobeles sporta skolas šautuve · reģistrācija no 8:30';
+  e.none.hidden = true; e.form.hidden = !!ap.sent; e.done.hidden = !ap.sent;
+  if (ap.sent) { e.done.replaceChildren(h('b', { text: 'Pieteikums saņemts' }), h('p', { text: ap.sent.name + ' · ' + stageName(stageInfo(ap.sent.st)) + ' · ' + lvDate(stageInfo(ap.sent.st).date) }), h('p', { text: ap.sent.d.map(apLabel).join(' · ') }),
+      h('p', { class: 'note', text: 'Reģistrācija stājas spēkā pēc dalības maksas samaksas uz vietas treniņa dienā vai sacensību rītā no 8:30. Maiņu un vietu izvēlēsies pie reģistrācijas galda.' }),
+      h('button', { class: 'btn ghost', type: 'button', text: 'Pieteikt vēl vienu dalībnieku', onclick: () => { ap.sent = null; renderApply(); } })); return; }
+  if (e.stage.options.length !== up.length) e.stage.replaceChildren(...up.map(s => h('option', { value: s.n, text: stageName(s) + ' · ' + lvDate(s.date) })));
+  e.stage.value = String(ap.st);
+  e.grid.replaceChildren(...APPLY.map(([disc, kl]) => { const k = apKey(disc, kl), on = ap.sel.has(k);
+    return h('button', { class: 'chip' + (on ? ' on' : '') + (kl ? '' : ' full'), type: 'button', 'aria-pressed': String(on), onclick: () => { if (on) ap.sel.delete(k); else { if (kl && !DISC[disc].cls) ap.sel.delete(apKey(disc, kl === 'SP1' ? 'SP2' : 'SP1')); ap.sel.add(k); } e.err.hidden = true; renderApply(); } }, DISC[disc].short, kl ? h('b', { text: kl }) : null); }));
+  e.fee.replaceChildren(h('span', { text: 'Dalības maksa uz vietas' }), h('b', { text: eur(apFee()) }));
+  e.go.disabled = ap.busy; e.go.textContent = ap.busy ? 'Sūta…' : 'Nosūtīt pieteikumu';
+}
+async function sendApply(ev) {
+  ev.preventDefault(); const e = ap.el; if (ap.busy || !backend) return;
+  const fail = t => { e.err.textContent = t; e.err.hidden = false; };
+  const name = e.name.value.replace(/\s+/g, ' ').trim(), by = yearOf(e.by.value), d = APPLY.map(([a, b]) => apKey(a, b)).filter(k => ap.sel.has(k));
+  if (e.hp.value) return;
+  if (name.length < 5 || !name.includes(' ')) return fail('Ieraksti vārdu un uzvārdu.');
+  if (!by) return fail('Ieraksti dzimšanas gadu ar četriem cipariem.');
+  if (!d.length) return fail('Izvēlies vismaz vienu disciplīnu.');
+  if (d.filter(k => k.startsWith('SP40') || k.startsWith('SPC40')).length > 2) return fail('Siluetos dienā var šaut ne vairāk kā divas ieskaites sērijas.');
+  if (!e.ok.checked) return fail('Lai pieteiktos, jāapliecina piekrišana nolikumam.');
+  e.err.hidden = true; ap.busy = true; renderApply();
+  try {
+    await Promise.race([backend.addEntry({ st: ap.st, name, by, d, ok: true }), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000))]);
+    ap.sent = { st: ap.st, name, d }; try { localStorage.setItem('zk-ap', JSON.stringify(ap.sent)); } catch (_) {}
+    e.name.value = ''; e.by.value = ''; e.ok.checked = false; ap.sel.clear();
+  } catch (x) { console.error(x); fail('Pieteikumu neizdevās nosūtīt. Pārbaudi interneta savienojumu un mēģini vēlreiz.'); }
+  ap.busy = false; renderApply();
+}
+/* Tiesneša pusē: pieteikumu saraksts virs dalībnieku saraksta. */
+function renderApps() {
+  const box = $('apps-box'), all = [...data.entries.values()].filter(e => e && Array.isArray(e.d) && typeof e.name === 'string'), list = all.filter(e => e.st === ui.stage).sort((a, b) => tms(a.t) - tms(b.t));
+  box.hidden = !all.length; if (!all.length) return;
+  const people = allPeople(), w = canWrite(), other = all.length - list.length;
+  box.replaceChildren(...[h('b', { text: 'Tiešsaistes pieteikumi · ' + list.length }), list.map(e => { const p = people.find(o => fold(o.name) === fold(e.name));
+    const info = !p ? 'jauns dalībnieks' : p.by && e.by && p.by !== e.by ? 'sarakstā cits dzimšanas gads (' + p.by + ')' : 'ir sarakstā';
+    return h('div', { class: 'app' }, h('div', null, e.name, h('span', { class: 'yr', text: e.by || '' }), h('small', { text: e.d.map(apLabel).join(' · ') + ' · ' + info })),
+      h('button', { class: 'chip on', type: 'button', disabled: !w, text: 'Apstiprināt', onclick: () => approveEntry(e, p) }), h('button', { class: 'chip', type: 'button', disabled: !w, text: 'Dzēst', onclick: () => dropEntry(e) })); }),
+    other ? h('p', { class: 'note', text: 'Citos posmos: ' + other + '. Izvēlies posmu augšā, lai tos redzētu.' }) : null].flat().filter(Boolean));
+}
+function dropEntry(e) { data.entries.delete(e.id); enqueue('entries/' + e.id, { type: 'delete' }); render(); }
+function approveEntry(e, p) {
+  if (!canWrite()) return;
+  const by = Number.isInteger(e.by) ? e.by : null, name = String(e.name).replace(/\s+/g, ' ').trim().slice(0, 80);
+  const sid = p ? p.id : createShooter(name, e.d.includes('SPG') && !e.d.some(k => k !== 'SPG') ? 'SPG' : by && by >= 2009 ? 'Jun' : 'Sen', by);
+  if (p && by && !p.by) patchPerson(sid, { by });
+  for (const k of e.d) { const [disc, kl] = String(k).split(':'); if (!DISC[disc]) continue;
+    const id = createStart(disc, e.st, sid, kl || 'SP1'), st = data.starts.get(id);
+    if (kl && DISC[disc].kl && !DISC[disc].cls && st && (st.kl || 'SP1') !== kl) patchStart(id, { kl }); }
+  dropEntry(e); toast(name + ' reģistrēts. Atzīmē samaksu, kad dalībnieks norēķinās.');
+}
+
+function initExtra() {
+  buildApply();
+  $('sl-print').addEventListener('click', printMenu);
+  $('ent-print').addEventListener('click', () => runPrint(groupOf(ui.disc) || 'SK10'));
+  $('paste-open').addEventListener('click', openPaste);
+  addEventListener('afterprint', () => { $('print').replaceChildren(); });
 }
 start();
 </script>
