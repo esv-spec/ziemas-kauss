@@ -689,7 +689,9 @@ const staffTab = t => t === 'registracija' || t === 'ievade';
 
 /* ---------- Stāvoklis ---------- */
 const q0 = new URLSearchParams(location.search);
-const ui = { tab: 'rezultati', disc: ORDER.includes(q0.get('d')) ? q0.get('d') : 'SP40', stage: publicStage(), entry: null, cur: null, q: '', cat: 'all', scat: 'all', open: null, more: {} };
+/* Saite uz konkrētu posmu: ?p=2 (var kopā ar ?d=EZ). Lieto QR kodi uz diplomiem. */
+const qP = parseInt(q0.get('p'), 10), qStage = qP >= 1 && qP <= SEASON.stages.length ? qP : 0;
+const ui = { tab: 'rezultati', disc: ORDER.includes(q0.get('d')) ? q0.get('d') : 'SP40', stage: qStage || publicStage(), touched: !!qStage, entry: null, cur: null, q: '', cat: 'all', scat: 'all', open: null, more: {} };
 const data = { shooters: new Map(), starts: new Map(), desk: new Map(), entries: new Map(), locks: new Map(), regs: new Map(), journal: new Map() };
 const loaded = { shooters: false, starts: false, desk: false, entries: false, locks: false, regs: false }, seen = { shooters: false, starts: false, desk: false, entries: false, locks: false, regs: false };
 /* Posma rezultātu apstiprināšana: dokuments locks/p{N}. Kamēr tas eksistē, posma startus un rezultātus mainīt nevar neviens. Apstiprina un atver tikai galvenais tiesnesis (staff loma "organizators"). */
