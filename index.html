@@ -266,6 +266,15 @@ table.t{width:100%;border-collapse:collapse;font-size:15px}
 .home{display:flex;align-items:flex-end;gap:10px 14px;flex-wrap:wrap;color:inherit;text-decoration:none}
 dialog{margin:auto;border:0;border-radius:12px;padding:18px;width:min(94vw,440px);max-height:92vh;overflow-y:auto;background:var(--surface);color:var(--ink)}
 dialog::backdrop{background:rgba(9,21,36,.6)}
+#help{width:min(96vw,720px)}
+#help .lead{font-size:14.5px;font-weight:500;line-height:1.4;margin-bottom:10px}
+#help details{border:1.5px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--surface)}
+#help summary{cursor:pointer;padding:11px 12px;font-family:var(--display);font-weight:800;font-size:18px;text-transform:uppercase;line-height:1.1}
+#help details[open] summary{border-bottom:1px solid var(--line)}
+#help ol,#help ul{margin:10px 12px 10px 32px;display:flex;flex-direction:column;gap:7px;font-size:14.5px;font-weight:500;line-height:1.4}
+#help li b{font-weight:700}
+#help .note{margin:0 12px 10px}
+.sb-b{display:flex;gap:6px;flex:none}
 dialog h3{font-family:var(--display);font-weight:800;font-size:22px;text-transform:uppercase;margin-bottom:8px;text-wrap:balance}
 dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font-weight:500}
 .rg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
@@ -304,7 +313,7 @@ dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font
   <div class="strip stages" id="stages" role="group" aria-label="Sacensību posms"></div>
 </header>
 <div class="banner" id="banner" hidden></div>
-<div class="staffbar" id="staffbar" hidden><span id="staff-who"></span><button type="button" id="signout">Iziet</button></div>
+<div class="staffbar" id="staffbar" hidden><span id="staff-who"></span><span class="sb-b"><button type="button" id="help-staff">Instrukcija</button><button type="button" id="signout">Iziet</button></span></div>
 
 <main id="main">
 
@@ -336,6 +345,7 @@ dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font
 
 <section class="view" id="v-pieteikties" hidden>
   <div class="dh"><div><b id="ap-title">Pieteikšanās</b><span id="ap-meta"></span></div></div>
+  <button class="btn ghost" type="button" id="help-pub">Kā pieteikties un lietot sistēmu</button>
   <div id="ap-body" style="display:flex;flex-direction:column;gap:12px"></div>
 </section>
 
@@ -449,13 +459,14 @@ dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font
   <div class="foot-in">
     <div class="lg org"><small>Organizē</small><div><a href="https://www.lms.org.lv/" target="_blank" rel="noopener"><img src="img/logo-lms.webp?v=2" alt="Latvijas Mednieku savienība" width="203" height="144"></a><a href="https://sasa.lv/" target="_blank" rel="noopener"><img src="img/logo-lsf.webp?v=2" alt="Latvijas Šaušanas federācija" width="143" height="144"></a></div></div>
     <div class="lg"><small>Atbalsta</small><div><a href="https://www.facebook.com/xsporting/" target="_blank" rel="noopener"><img src="img/logo-sporting.webp?v=2" alt="X-Sporting" width="299" height="144"></a><img src="img/logo-msaf.webp?v=2" alt="Medību saimniecības attīstības fonds" width="144" height="144"><a href="https://angelarms.eu/" target="_blank" rel="noopener"><img src="img/logo-angelarms.webp?v=2" alt="Angelarms" width="181" height="144"></a><a href="https://purnavumuiza.lv/" target="_blank" rel="noopener"><img src="img/logo-purnavu.webp?v=2" alt="Purnavu muiža" width="325" height="144"></a><a href="https://sk10.lv/" target="_blank" rel="noopener"><img src="img/logo-sk10.webp" alt="SK10.LV · Running Target RT-10" width="274" height="144"></a></div></div>
-    <p>Dobeles sporta skolas šautuve · Īles iela 1, Dobele · reģistrācija 8:30 · sākums 9:00 · <a href="#nolikums">Nolikums</a> · <button type="button" class="staff-link">Tiesnešiem</button></p>
+    <p>Dobeles sporta skolas šautuve · Īles iela 1, Dobele · reģistrācija 8:30 · sākums 9:00 · <a href="#nolikums">Nolikums</a> · <button type="button" id="help-foot">Instrukcija</button> · <button type="button" class="staff-link">Tiesnešiem</button></p>
   </div>
 </footer>
 </main>
 
 <div id="print"></div>
 <dialog id="dlg"><h3 id="dlg-title"></h3><div class="body" id="dlg-body"></div><div class="tools" id="dlg-actions"></div></dialog>
+<dialog id="help"><h3 id="help-title"></h3><div id="help-body"></div><div class="tools" style="margin-top:8px"><button class="btn" type="button" id="help-close">Aizvērt</button></div></dialog>
 <dialog id="login"><h3>Tiesnešu pieslēgšanās</h3>
 <form id="login-form" class="body" autocomplete="on">
   <label for="login-email">E-pasts</label>
@@ -1669,7 +1680,104 @@ function renderPhotoBar() {
     h('button', { class: 'chip on', type: 'button', disabled: !w || photoBusy || ids.length >= 6, text: photoBusy ? 'Saglabā…' : 'Pievienot foto', onclick: () => inp.click() }), inp);
 }
 
+
+/* ---------- Lietošanas instrukcijas: dalībniekiem (cilne Pieteikties un kājene) un tiesnešiem (tiesneša josla) ----------
+   Sadaļa = [virsraksts, 'ol' vai 'ul', [punkti], piezīme]. **teksts** punktā ir treknraksts. */
+const HELP = {
+  pub: ['Instrukcija dalībniekiem', 'Šajā lapā vari pieteikties sacensībām, redzēt startu sadalījumu un visu dalībnieku rezultātus. Konts un parole dalībniekam nav vajadzīgi.', [
+    ['1. Pieteikšanās tiešsaistē', 'ol', [
+      'Atver cilni **Pieteikties**. Ja pieteikšanās posmam vēl nav atvērta, lapa to pasaka un parāda nākamo sacensību datumu.',
+      'Izvēlies **posmu**, ieraksti **vārdu un uzvārdu** un **dzimšanas gadu**.',
+      'Atzīmē **disciplīnas un klasi**. Klases SP1 un SP2 nosaka nolikums, SP2 ir Klasika. Siluetos dienā var šaut ne vairāk kā divas ieskaites sērijas. SPG40 ir bērniem līdz 12 gadu vecumam.',
+      'Lapa parāda **dalības maksu**, kas jāsamaksā uz vietas.',
+      'Atzīmē piekrišanu nolikumam un spied **Nosūtīt pieteikumu**. Parādās apstiprinājums "Pieteikums saņemts".',
+      'Vēl vienu dalībnieku, piemēram, bērnu, piesaki ar pogu **Pieteikt vēl vienu dalībnieku**. Nepilngadīgu dalībnieku piesaka vecāks vai aizbildnis.'],
+      'Pieteikums vēl nav reģistrācija. Ja esi kļūdījies vārdā, dzimšanas gadā vai disciplīnās, otru pieteikumu nesūti. Pasaki to tiesnesim pie reģistrācijas galda, viņš izlabos.'],
+    ['2. Reģistrācija sacensību dienā', 'ol', [
+      'Reģistrācija notiek Dobeles sporta skolas šautuvē, Īles ielā 1, no plkst. **8:30**. Reģistrēties var arī iepriekšējā dienā, ja tiek rīkots treniņš.',
+      'Paraksties **drošības tehnikas lapā**. Tajā parakstās visi klātesošie, arī tie, kas nešauj uz rezultātu.',
+      'Samaksā **dalības maksu**. Tiesnesis apstiprina Tavu pieteikumu, un tikai tad reģistrācija ir spēkā.',
+      'Ja tiešsaistē neesi pieteicies, tiesnesis Tevi reģistrē uz vietas.'],
+      'Dalības maksa: silueti 10 € par vienu ieskaites sēriju un 15 € par divām, junioriem (dzimuši 2009. gadā un vēlāk) siluetos puse, SPG40 bez maksas. Eiropas zvēri, Snaiperis 25 un Skrejošā mežacūka maksā 5 € katra.'],
+    ['3. Maiņa un šaušanas vieta', 'ul', [
+      'Siluetos, Eiropas zvēros un Snaiperī 25 maiņu un logu vai celiņu izvēlies **pie reģistrācijas galda** pēc dalības maksas samaksas. Ieraksties pieraksta lapā vai nosauc vietu tiesnesim.',
+      'Savu vietu pārbaudi cilnē **Starti**. Augšā izvēlies disciplīnu un posmu.',
+      'Skrejošo mežacūku šauj brīvā secībā no plkst. 11:00, maiņas tajā nedala.',
+      'Snaiperī 25 uz mērķa ir uzlīme ar celiņa numuru, maiņu un Tavu vārdu. Pārliecinies, ka šauj pa savu mērķi. Uzlīmes QR kodu neaizlīmē un neaizraksti.',
+      'Siluetos protokolu aizpilda pārinieks, pēc sērijas protokolu parakstāt abi.']],
+    ['4. Rezultāti', 'ul', [
+      'Atver cilni **Rezultāti** un augšā izvēlies **disciplīnu** un **posmu** (datuma flīzi).',
+      'Ieskaites **Kopējā**, **SP2 (Klasika)** un **Juniori** pārslēdz ar pogām virs tabulas.',
+      'Pieskaries dalībnieka rindai, lai redzētu katra šāviena vērtību. Ja pie vārda ir atzīme **FOTO**, turpat atveras aizpildītā protokola vai mērķa fotogrāfija.',
+      'Uzraksts **Provizoriski rezultāti** nozīmē, ka galvenais tiesnesis posmu vēl nav apstiprinājis. Pēc apstiprināšanas tur rakstīts **Rezultāti apstiprināti**.',
+      'Cilnē **Kopvērtējums** ir sezonas vērtējums. Tajā skaita četrus labākos posmus no astoņiem.',
+      'Tabulu var nokopēt vai lejupielādēt ar pogām zem tās.']],
+    ['5. Rezultāta apstrīdēšana', 'ul', [
+      'Rezultātu apstrīd **klātienē pie tiesnešiem 15 minūšu laikā** pēc savas ieskaites sērijas beigām. Tiešsaistē to izdarīt nevar.',
+      'Ja rezultāts lapā ir ievadīts nepareizi un tam ir neapstrīdams pierādījums (mērķa fotogrāfija vai papīra protokolā fiksēts pareizs rezultāts), to precizē jebkurā brīdī līdz sacensību kopvērtējuma pasludināšanai. Par kļūdu ziņo galvenajam tiesnesim.',
+      'Pēc posma apstiprināšanas rezultātus labot var tikai galvenais tiesnesis.',
+      'Pilna kārtība ir cilnē **Nolikums**, 1. pielikuma 5. sadaļā.']],
+    ['6. Tavi dati', 'ul', [
+      'Rezultātu tabulā ir redzams vārds, uzvārds un dzimšanas gads (nolikuma 19.2. punkts).',
+      'Aizpildīto protokolu un mērķu fotogrāfijas ir publiski redzamas pie rezultāta.',
+      'Pieteikumus un samaksas atzīmes redz tikai tiesneši.']]]],
+  staff: ['Instrukcija tiesnešiem', 'Pēc pieslēgšanās parādās cilnes Reģistrācija, Starti, Ievade, Rezultāti un Kopvērtējums. Viss ievadītais saglabājas uzreiz, atsevišķas saglabāšanas pogas nav.', [
+    ['1. Pieslēgšanās', 'ul', [
+      'Lapas apakšā spied **Tiesnešiem**, ieraksti e-pastu un paroli un spied **Pieslēgties**. Kontu izveido galvenais tiesnesis.',
+      'Paroli nevienam nesūti un nerādi. Darbu beidzot, spied **Iziet**.',
+      'Vispirms vienmēr izvēlies pareizo **posmu** (datuma flīze) un **disciplīnu**. Viss, ko dari, attiecas uz izvēlēto posmu.',
+      'Galvenes labajā stūrī ir saglabāšanas indikators. **Saglabāts** nozīmē, ka viss ir datubāzē, **Saglabā** vai **Bezsaistē** nozīmē, ka dati vēl tiek sūtīti.']],
+    ['2. Druka pirms sacensībām', 'ul', [
+      'Cilnē Reģistrācija vai Starti spied **Drukāt veidlapas un protokolus**.',
+      'Pirms reģistrācijas izdrukā **Drošības tehnikas parakstu lapu** un pieraksta lapas siluetiem, Eiropas zvēriem un Snaiperim 25.',
+      'Pēc vietu sadales izdrukā **Siluetu pāru protokolus**, **Eiropas zvēru protokolu**, **SK10 protokolu** un **Snaipera 25 mērķu uzlīmes**.',
+      'Drukā 100 % mērogā un drukas logā noņem ķeksi pie "Galvenes un kājenes".',
+      'Snaiperim 25 protokola nav. Tiesnesis vērtējumu raksta uz mērķa pie katra no 25 ieskaites mērķiem.']],
+    ['3. Reģistrācija', 'ol', [
+      'Katrs klātesošais parakstās drošības tehnikas lapā.',
+      '**Tiešsaistes pieteikumi** ir saraksta augšā. Kad dalībnieks ir ieradies, spied **Apstiprināt**. Ja vārds ir līdzīgs kādam sarakstā, izvēlies **Tas ir …** vai **Nē, tas ir jauns dalībnieks**. Ja atšķiras dzimšanas gads, izvēlies **Paturēt** vai **Labot uz**. Liekus pieteikumus izdzēs ar **Dzēst**.',
+      'Dalībnieku bez pieteikuma atrodi ar meklēšanu un pieskaries vārdam. Atzīmē disciplīnas un klasi un spied **Gatavs**.',
+      'Jaunu dalībnieku pievieno ar **+ Jauns**. Vajag vārdu, uzvārdu, dzimšanas gadu un vecuma grupu.',
+      'Pēc dalības maksas saņemšanas spied **Nav samaksāts**, lai atzīme kļūtu **Samaksāts**. Maksu lapa aprēķina pati, no maksas atbrīvotajiem atzīmes nav.',
+      'Kļūdu vārdā vai dzimšanas gadā labo ar **Labot dalībnieku**.']],
+    ['4. Startu sadalījums', 'ul', [
+      'Cilnē **Starti** izvēlies disciplīnu, pieskaries vietai **brīvs** un izvēlies dalībnieku. Sarakstā ir tikai tie, kas reģistrēti un samaksājuši vai atbrīvoti no maksas.',
+      'Lai vietu mainītu, pieskaries aizņemtai vietai un spied **Atbrīvot vietu**.',
+      'Siluetos ir 3 maiņas, 8 logi un divi dalībnieki uz logu. Ceturto maiņu izņēmuma gadījumā pievieno ar **+ Pievienot 4. maiņu**.',
+      'Eiropas zvēros ir 3 maiņas pa 9 celiņiem, Snaiperī 25 ir 3 maiņas pa 10 celiņiem. Skrejošajai mežacūkai vietas nedala.',
+      'Pieraksta lapās ierakstīto pārnes šeit, pirms drukā protokolus un uzlīmes.']],
+    ['5. Rezultātu ievade', 'ol', [
+      'Cilnē **Ievade** izvēlies disciplīnu un pieskaries dalībniekam.',
+      'Vērtības ievadi ar lielajiem taustiņiem. Siluetos ievada nogāzto siluetu skaitu katram dzīvniekam, Eiropas zvēros 20 šāvienus, Snaiperī 25 visus 25 šāvienus (X ir centra desmitnieks), Skrejošajā mežacūkā divas sērijas pa 10 šāvieniem.',
+      'Netrāpītu šāvienu ievada ar taustiņu **– Netrāpīts**. Kļūdu labo ar **⌫ Dzēst** vai pieskaroties vajadzīgajai rūtiņai.',
+      'Kad ievadīts viss, statuss ir **Pabeigts** un parādās poga **Nākamais dalībnieks**. Rezultātu tabulā nonāk tikai pabeigti rezultāti.',
+      'Latvijas čempionātā un Finālā pēc pabeigta rezultāta parādās lauks **Pāršaudes rezultāts**.'],
+      'Ja pazūd internets, turpini ievadīt un lapu neaizver. Dati nosūtīsies, kad savienojums atjaunosies. Papīra protokols paliek kā rezerve un pierādījums.'],
+    ['6. Fotogrāfijas', 'ul', [
+      'Atvērtam dalībniekam spied **Pievienot foto**, vienam rezultātam līdz 6 foto. Siluetos un Eiropas zvēros fotografē aizpildīto protokolu, Snaiperī 25 un Skrejošajā mežacūkā mērķi.',
+      'Siluetu pāra protokola foto pievieno abiem pāra dalībniekiem.',
+      'Daudzus skenētus mērķus uzreiz ielādē ar **Ielādēt skenētos foto**. Tie parādās sarakstā "Nesašķiroti foto", un galvenais tiesnesis tos piesaista dalībniekiem. Skenē kā JPG vai PNG, PDF neder.',
+      'Foto ir publiski redzami pie rezultāta, tāpēc kadrā neliec neko lieku.',
+      'Pogu **Ielīmēt rezultātus** lieto tikai ar galvenā tiesneša sagatavotu bloku.']],
+    ['7. Apstrīdēšana un labojumi', 'ul', [
+      'Dalībnieks rezultātu var apstrīdēt klātienē 15 minūšu laikā pēc savas ieskaites sērijas beigām. Pārbaudi protokolu vai mērķi un, ja vajag, izlabo ievadi.',
+      'Vēlāk rezultātu labo tikai tad, ja ir neapstrīdams pierādījums, tas ir, mērķa fotogrāfija vai papīra protokolā fiksēts pareizs rezultāts.',
+      'Kad posms ir apstiprināts, tiesnesis tajā neko mainīt nevar. Par kļūdu ziņo galvenajam tiesnesim.']],
+    ['8. Galvenajam tiesnesim', 'ul', [
+      '**Pieteikšanās.** Cilnē Reģistrācija ar pogu **Atvērt pieteikšanos** vai **Slēgt pieteikšanos** nosaki, vai dalībnieki izvēlētajam posmam var pieteikties tiešsaistē. Katram posmam tas jādara atsevišķi. Slēgšana neietekmē reģistrāciju uz vietas.',
+      '**Apstiprināšana.** Cilnē Rezultāti spied **Apstiprināt posmu**. Logā redzams pabeigto un nepabeigto startu skaits pa disciplīnām. Pēc apstiprināšanas posma reģistrāciju, startus, rezultātus un foto nevar mainīt neviens.',
+      '**Labojums pēc apstiprināšanas.** Spied **Atvērt labošanai**, izlabo un apstiprini vēlreiz.',
+      '**Tiesnešu konti.** Jaunu kontu izveido Firebase konsolē, pēc tam kontam datubāzē jāpiešķir tiesneša tiesības.']]]] };
+function helpText(t) { return t.split('**').map((x, i) => i % 2 ? h('b', { text: x }) : x); }
+function openHelp(k) {
+  const [title, lead, secs] = HELP[k], d = $('help');
+  $('help-title').textContent = title;
+  $('help-body').replaceChildren(h('p', { class: 'lead', text: lead }), ...secs.map(([t, kind, items, note], i) => { const el = h('details', null, h('summary', { text: t }), h(kind, null, items.map(x => h('li', null, helpText(x)))), note ? h('p', { class: 'note' }, helpText(note)) : null); if (!i) el.open = true; return el; }));
+  if (!d.open) d.showModal(); d.scrollTop = 0;
+}
+
 function initExtra() {
+  $('help-pub').addEventListener('click', () => openHelp('pub')); $('help-foot').addEventListener('click', () => openHelp('pub')); $('help-staff').addEventListener('click', () => openHelp('staff')); $('help-close').addEventListener('click', () => $('help').close());
   buildApply();
   $('sl-print').addEventListener('click', printMenu); $('reg-print').addEventListener('click', printMenu);
   $('ent-print').addEventListener('click', () => runPrint(ui.disc === 'BR25' ? 'labBR25' : groupOf(ui.disc) || 'SK10'));
