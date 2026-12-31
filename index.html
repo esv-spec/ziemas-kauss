@@ -162,7 +162,10 @@ dialog::backdrop{background:rgba(9,21,36,.6)}
 dialog h3{font-family:var(--display);font-weight:800;font-size:22px;text-transform:uppercase;margin-bottom:8px;text-wrap:balance}
 dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font-weight:500}
 .rg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.rg .chip{height:46px;border-radius:8px;white-space:normal;line-height:1.1}
+.rg .chip{height:48px;border-radius:8px;white-space:normal;line-height:1.1;display:flex;align-items:center;justify-content:center;gap:6px;padding:2px 8px}
+.rg .chip b{flex:none;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.04em;padding:2px 5px;border-radius:4px;background:var(--soft);color:var(--ink)}
+.rg .chip.on b{background:rgba(255,255,255,.18);color:inherit}
+.rg .chip.full{grid-column:1/-1}
 .fee{display:flex;justify-content:space-between;align-items:center;background:var(--soft);border-radius:8px;padding:8px 12px;font-weight:700}
 .fee b{font-family:var(--display);font-size:26px;font-weight:800}
 .toast{position:fixed;left:16px;right:16px;bottom:70px;margin:0 auto;max-width:420px;padding:12px 14px;border-radius:10px;background:#0f2a47;color:#fff;font-size:14px;text-align:center;z-index:5}
@@ -562,7 +565,7 @@ function feeOf(sid, stage) {
   return { fee: isFree(sid) ? 0 : f, free: isFree(sid), sil, n: list.length };
 }
 const eur = v => String(v).replace('.', ',') + ' €';
-const startLabel = s => DISC[s.disc].short + (DISC[s.disc].cls && s.kl === 'SP2' ? ' SP2' : '');
+const startLabel = s => DISC[s.disc].short + ((DISC[s.disc].cls || DISC[s.disc].kl) && s.kl === 'SP2' ? ' SP2' : '');
 
 /* ---------- Paziņojumi ---------- */
 let bannerKind = null, toastTimer = null;
@@ -631,25 +634,27 @@ function renderReg() {
   if (!people.length) e.textContent = allPeople().length ? 'Neviens dalībnieks neatbilst meklējumam.' : 'Dalībnieku saraksts ir tukšs. Pievieno pirmo dalībnieku ar pogu Jauns.';
   $('add-toggle').disabled = !w;
 }
-const REG = [['SP40', 'SP1'], ['SP40', 'SP2'], ['SPC40', 'SP1'], ['SPC40', 'SP2'], ['SPG', null], ['EZ', null], ['BR25', null], ['SK10', null]];
+const REG = [['SP40', 'SP1'], ['SP40', 'SP2'], ['SPC40', 'SP1'], ['SPC40', 'SP2'], ['SPG', null], ['EZ', 'SP1'], ['EZ', 'SP2'], ['BR25', 'SP1'], ['BR25', 'SP2'], ['SK10', 'SP1'], ['SK10', 'SP2']];
 let regOpen = null;
 function openReg(sid) { if (!person(sid)) return; regOpen = sid; renderRegDialog(); }
 function renderRegDialog() {
   const sid = regOpen, p = person(sid); if (!sid || !p || !$('dlg').open && regOpen === null) return;
   const stage = ui.stage, w = canWrite(), list = startsOf(sid, stage), have = new Map(list.map(s => [s.id, s]));
-  const other = list.filter(s => DISC[s.disc].kl), klass = other.some(s => s.kl === 'SP2') ? 'SP2' : 'SP1';
-  const toggle = (disc, kl) => { const id = startId(disc, stage, sid, kl || klass), st = have.get(id);
-    if (!st) { createStart(disc, stage, sid, kl || klass); render(); renderRegDialog(); return; }
-    const n = ZK.stats(DISC[disc].kind, st); if (!n.shots && !n.legacy) { removeStart(id); render(); renderRegDialog(); return; }
+  /* Siluetiem SP1 un SP2 ir divi atsevišķi starti. EZ, Snaiperim un SK10 ir viens starts, kuram klasi izvēlas katrai disciplīnai atsevišķi. */
+  const find = (disc, kl) => have.get(startId(disc, stage, sid, kl));
+  const isOn = (disc, kl) => { const st = find(disc, kl); return !!st && (DISC[disc].cls || !DISC[disc].kl || (st.kl || 'SP1') === kl); };
+  const drop = (disc, st) => { const n = ZK.stats(DISC[disc].kind, st); if (!n.shots && !n.legacy) { removeStart(st.id); render(); renderRegDialog(); return; }
     ask('Noņemt startu', [h('p', { text: p.name + ', ' + startLabel(st) + '. Šim startam jau ir ievadīts rezultāts (' + n.total + '). Tas tiks dzēsts.' })],
-      [{ label: 'Dzēst rezultātu', kind: 'danger', run: () => { removeStart(id); render(); setTimeout(() => openReg(sid), 0); } }, { label: 'Atcelt', run: () => { setTimeout(() => openReg(sid), 0); } }]); };
-  const grid = h('div', { class: 'rg' }, REG.map(([disc, kl]) => { const on = have.has(startId(disc, stage, sid, kl || klass));
-    return h('button', { class: 'chip' + (on ? ' on' : ''), type: 'button', 'aria-pressed': String(on), disabled: !w, text: DISC[disc].short + (kl ? ' · ' + kl : ''), onclick: () => toggle(disc, kl) }); }));
-  const seg = h('div', { class: 'seg' }, ['SP1', 'SP2'].map(k => h('button', { type: 'button', 'aria-pressed': String(k === klass), disabled: !w || !other.length, text: k === 'SP2' ? 'SP2 (Klasika)' : 'SP1', onclick: () => { for (const s of other) if (s.kl !== k) patchStart(s.id, { kl: k }); render(); renderRegDialog(); } })));
+      [{ label: 'Dzēst rezultātu', kind: 'danger', run: () => { removeStart(st.id); render(); setTimeout(() => openReg(sid), 0); } }, { label: 'Atcelt', run: () => { setTimeout(() => openReg(sid), 0); } }]); };
+  const toggle = (disc, kl) => { const st = find(disc, kl);
+    if (!st) { createStart(disc, stage, sid, kl); render(); renderRegDialog(); return; }
+    if (!DISC[disc].cls && DISC[disc].kl && (st.kl || 'SP1') !== kl) { patchStart(st.id, { kl }); render(); renderRegDialog(); return; }
+    drop(disc, st); };
+  const grid = h('div', { class: 'rg' }, REG.map(([disc, kl]) => { const on = isOn(disc, kl);
+    return h('button', { class: 'chip' + (on ? ' on' : '') + (kl ? '' : ' full'), type: 'button', 'aria-pressed': String(on), disabled: !w, onclick: () => toggle(disc, kl) }, DISC[disc].short, kl ? h('b', { text: kl }) : null); }));
   const f = feeOf(sid, stage), paid = isPaid(stage, sid);
   ask(p.name, [
     h('p', { class: 'note', text: stageName(stageInfo(stage)) + ' · ' + lvDate(stageInfo(stage).date) + (p.by ? ' · dz. ' + p.by : ' · nav dzimšanas gada') + (KATL[p.kat] ? ' · ' + (p.kat === 'SPG' ? 'bērns līdz 12 gadiem' : 'juniors') : '') }), grid,
-    h('p', { class: 'note', text: 'Klase Eiropas zvēriem, Snaiperim 25 un SK10' }), seg,
     f.sil > 2 ? h('p', { class: 'note', text: '⚠ Nolikums atļauj ne vairāk kā divas siluetu ieskaites sērijas dienā.' }) : null,
     h('div', { class: 'fee' }, h('span', { text: f.free ? 'Atbrīvots no dalības maksas' : 'Dalības maksa' }), h('b', { text: eur(f.fee) })),
     f.free || f.fee === 0 ? null : h('button', { class: 'chip paid' + (paid ? ' on' : ''), type: 'button', disabled: !w, 'aria-pressed': String(paid), text: paid ? 'Samaksāts' : 'Atzīmēt kā samaksātu', onclick: () => { deskSet('p' + stage, sid, { paid: !paid }); render(); renderRegDialog(); } })],
@@ -871,7 +876,7 @@ async function onUser(u) {
   document.querySelectorAll('.staff-link').forEach(b => { b.hidden = !!u; });
   if (u && !staff) showBanner('Konts ' + (u.email || '') + ' vēl nav tiesnešu sarakstā. Nosūti organizatoram šo kodu: ' + u.uid, 'auth');
   else if (bannerKind === 'auth') hideBanner();
-  if (staff && !staffSeen) { staffSeen = true; ui.stage = defaultStage(); if (!TABS.includes(location.hash.replace('#', ''))) ui.tab = 'registracija'; }
+  if (staff && !staffSeen) { staffSeen = true; ui.stage = defaultStage(); const t0 = location.hash.replace('#', ''); ui.tab = TABS.includes(t0) ? t0 : 'registracija'; }
   setSync(); render();
 }
 function initAuth() {
