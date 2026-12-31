@@ -37,7 +37,7 @@ button{touch-action:manipulation;cursor:pointer;border:0;background:none}
 .strip::-webkit-scrollbar{display:none}
 .discs{border-top:1px solid rgba(255,255,255,.16)}
 .disc{flex:1 0 auto;min-width:92px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:8px 8px 6px;color:#c9d8ea;border-bottom:4px solid transparent;font-family:var(--display);font-weight:800;font-size:15px;line-height:1;text-transform:uppercase;white-space:nowrap}
-.disc img{height:24px;width:auto;max-width:86px;opacity:.72}
+.disc img{height:24px;width:auto;max-width:86px;object-fit:contain;opacity:.72}
 .disc[aria-pressed="true"]{color:#fff;border-bottom-color:var(--accent);background:rgba(255,255,255,.07)}
 .disc[aria-pressed="true"] img{opacity:1}
 .stages{padding-top:8px;padding-bottom:10px}
@@ -60,7 +60,7 @@ body.focus .eyebrow{display:none}
 main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
 .view{width:100%;padding:14px 16px 22px;max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 .dh{display:flex;align-items:center;gap:12px;padding:9px 12px;color:#fff;background-color:var(--navy);background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:22px 22px;border-left:6px solid var(--accent)}
-.dh img{height:30px;width:auto;max-width:96px;flex:none}
+.dh img{height:30px;width:auto;max-width:118px;object-fit:contain;flex:none}
 .dh b{display:block;font-family:var(--display);font-weight:900;font-size:21px;line-height:1.02;text-transform:uppercase;text-wrap:balance}
 .dh span{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--sky);margin-top:3px}
 .sum-line{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -267,6 +267,10 @@ table.t{width:100%;border-collapse:collapse;font-size:15px}
 dialog{margin:auto;border:0;border-radius:12px;padding:18px;width:min(94vw,440px);max-height:92vh;overflow-y:auto;background:var(--surface);color:var(--ink)}
 dialog::backdrop{background:rgba(9,21,36,.6)}
 #help{width:min(96vw,720px)}
+#dlg.wide{width:min(96vw,720px)}
+.jr{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;text-align:left;background:var(--surface);width:100%}
+.jr b{font-size:15px}.jr small{font-size:12.5px;color:var(--muted);font-weight:500}.jr.late{border-color:var(--accent)}.jr.late small.d{color:var(--accent);font-weight:700}.jr.done{opacity:.7}
+#jr-open b{color:var(--accent)}
 .linkbtn{align-self:flex-start;text-align:left;color:var(--ink);text-decoration:underline;font-weight:700;font-size:13.5px;padding:2px 0}
 #help .lead{font-size:14.5px;font-weight:500;line-height:1.4;margin-bottom:10px}
 #help details{border:1.5px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--surface)}
@@ -314,7 +318,7 @@ dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font
   <div class="strip stages" id="stages" role="group" aria-label="Sacensību posms"></div>
 </header>
 <div class="banner" id="banner" hidden></div>
-<div class="staffbar" id="staffbar" hidden><span id="staff-who"></span><span class="sb-b"><button type="button" id="help-staff">Instrukcija</button><button type="button" id="signout">Iziet</button></span></div>
+<div class="staffbar" id="staffbar" hidden><span id="staff-who"></span><span class="sb-b"><button type="button" id="jr-open" hidden>Žurnāls</button><button type="button" id="help-staff">Instrukcija</button><button type="button" id="signout">Iziet</button></span></div>
 
 <main id="main">
 
@@ -637,7 +641,7 @@ const staffTab = t => t === 'registracija' || t === 'ievade';
 /* ---------- Stāvoklis ---------- */
 const q0 = new URLSearchParams(location.search);
 const ui = { tab: 'rezultati', disc: ORDER.includes(q0.get('d')) ? q0.get('d') : 'SP40', stage: publicStage(), entry: null, cur: null, q: '', cat: 'all', scat: 'all', open: null, more: {} };
-const data = { shooters: new Map(), starts: new Map(), desk: new Map(), entries: new Map(), locks: new Map(), regs: new Map() };
+const data = { shooters: new Map(), starts: new Map(), desk: new Map(), entries: new Map(), locks: new Map(), regs: new Map(), journal: new Map() };
 const loaded = { shooters: false, starts: false, desk: false, entries: false, locks: false, regs: false }, seen = { shooters: false, starts: false, desk: false, entries: false, locks: false, regs: false };
 /* Posma rezultātu apstiprināšana: dokuments locks/p{N}. Kamēr tas eksistē, posma startus un rezultātus mainīt nevar neviens. Apstiprina un atver tikai galvenais tiesnesis (staff loma "organizators"). */
 let owner = false, userEmail = '';
@@ -672,14 +676,14 @@ const startParts = id => { const [disc, stage, key] = id.split(':'); return { di
 function fbBackend(f) {
   const loc = p => { const i = p.indexOf('/'), c = p.slice(0, i), id = p.slice(i + 1);
     if (c === 'shooters') return { ref: f.doc(f.db, 'meta', 'shooters'), fld: 'm', key: id, top: {} };
-    if (c === 'entries' || c === 'locks' || c === 'regs') return { ref: f.doc(f.db, c, id), direct: true };
+    if (c === 'entries' || c === 'locks' || c === 'regs' || c === 'journal') return { ref: f.doc(f.db, c, id), direct: true };
     if (c === 'desk') { const j = id.indexOf('_'); return { ref: f.doc(f.db, 'desk', id.slice(0, j)), fld: 'm', key: id.slice(j + 1), top: {} }; }
     const s = startParts(id); return { ref: f.doc(f.db, 'stages', 'p' + s.stage + '_' + s.disc), fld: 's', key: s.key, top: { n: s.stage, disc: s.disc } }; };
   const opt = { includeMetadataChanges: true };
   return {
     subscribe(c, scope, next, err) {
       if (c === 'shooters') return f.onSnapshot(f.doc(f.db, 'meta', 'shooters'), opt, s => { const m = (s.exists() && s.data().m) || {}; next(Object.keys(m).map(id => ({ id, data: m[id] })), s.metadata); }, err);
-      if (c === 'entries' || c === 'locks' || c === 'regs') return f.onSnapshot(f.collection(f.db, c), opt, qs => { const out = []; qs.forEach(d => out.push({ id: d.id, data: d.data() })); next(out, qs.metadata); }, err);
+      if (c === 'entries' || c === 'locks' || c === 'regs' || c === 'journal') return f.onSnapshot(f.collection(f.db, c), opt, qs => { const out = []; qs.forEach(d => out.push({ id: d.id, data: d.data() })); next(out, qs.metadata); }, err);
       if (c === 'desk') return f.onSnapshot(f.collection(f.db, 'desk'), opt, qs => { const out = []; qs.forEach(d => { const m = d.data().m || {}; for (const k in m) out.push({ id: d.id + '_' + k, data: m[k] }); }); next(out, qs.metadata); }, err);
       const col = f.collection(f.db, 'stages'), ref = scope === '*' ? col : f.query(col, f.where('disc', '==', scope));
       return f.onSnapshot(ref, opt, qs => { const out = []; qs.forEach(d => { const v = d.data(); if (!v.disc || !v.n) return; const s = v.s || {}; for (const k in s) out.push({ id: v.disc + ':' + v.n + ':' + k, data: Object.assign({}, s[k], { disc: v.disc, stage: v.n, key: k, shooter: k.replace(/_2$/, '') }) }); }); next(out, qs.metadata); }, err);
@@ -932,7 +936,7 @@ function initReg() {
     const id = createShooter(v, $('new-kat').value, y);
     close(); ui.q = ''; $('reg-search').value = ''; render(); openReg(id);
   });
-  $('dlg').addEventListener('close', () => { regOpen = null; });
+  $('dlg').addEventListener('close', () => { regOpen = null; $('dlg').classList.remove('wide'); });
 }
 
 /* ---------- Ievade ---------- */
@@ -1115,7 +1119,7 @@ async function onUser(u) {
   if (user !== u) return;
   owner = own; userEmail = u ? (u.email || '') : '';
   setStaff(ok);
-  $('staffbar').hidden = !u;
+  $('staffbar').hidden = !u; subscribeJournal();
   $('staff-who').textContent = u ? (staff ? (owner ? 'Galvenais tiesnesis · ' : 'Tiesnesis · ') : 'Bez tiesībām · ') + (u.email || '') : '';
   document.querySelectorAll('.staff-link').forEach(b => { b.hidden = !!u; });
   if (u && !staff) showBanner('Konts ' + (u.email || '') + ' vēl nav tiesnešu sarakstā. Nosūti organizatoram šo kodu: ' + u.uid, 'auth');
@@ -1166,7 +1170,7 @@ function startDemo() {
   backend.subscribe('shooters', null, (d, m) => onDocs('shooters', d, m)); backend.subscribe('locks', null, (d, m) => onDocs('locks', d, m)); backend.subscribe('regs', null, (d, m) => onDocs('regs', d, m));
   if (q0.get('reg') !== '0') backend.set('regs/p' + defaultStage(), { t: Date.now() });
   if (q0.get('demo') === 'public') { subscribeStarts(); }
-  else { owner = q0.get('demo') !== 'judge'; userEmail = 'demo'; setStaff(true); ui.stage = defaultStage(); ui.tab = 'registracija'; }
+  else { owner = q0.get('demo') !== 'judge'; userEmail = 'demo'; setStaff(true); subscribeJournal(); ui.stage = defaultStage(); ui.tab = 'registracija'; }
   showBanner('Demo režīms. Ievadītais netiek saglabāts.', 'warn');
   setSync(); render();
 }
@@ -1683,6 +1687,71 @@ function renderPhotoBar() {
 }
 
 
+/* ---------- Personas datu žurnāls (redz un raksta tikai galvenais tiesnesis) ----------
+   journal/{id} = {k:'req'|'inc', d:'YYYY-MM-DD', tm:'HH:MM', who, kind, txt, st:'open'|'done', dd, act, dvi, t}
+   req = dalībnieka pieprasījums (atbilde 1 mēneša laikā), inc = datu aizsardzības pārkāpums (DVI 72 stundu laikā, ja ir risks). */
+let unsubJournal = null;
+function subscribeJournal() {
+  if (owner && backend && !unsubJournal) { unsubJournal = backend.subscribe('journal', null, (d, m) => { data.journal = new Map(d.map(x => [x.id, Object.assign({ id: x.id }, x.data)])); renderJrBtn(); }, () => {}); }
+  else if (!owner && unsubJournal) { try { unsubJournal(); } catch (_) {} unsubJournal = null; data.journal = new Map(); }
+  renderJrBtn();
+}
+const JR_KIND = ['Uzzināt savus datus', 'Labot datus', 'Dzēst datus', 'Iebilst pret publicēšanu', 'Atsaukt piekrišanu', 'Cits'];
+const JR_DVI = [['', 'Vēl nav izlemts'], ['yes', 'Paziņots Datu valsts inspekcijai'], ['no', 'Nav jāziņo, riska cilvēkiem nav']];
+const pad2 = n => String(n).padStart(2, '0');
+function jrDue(e) {
+  if (!e.d) return null;
+  if (e.k === 'req') { const [y, m, d] = e.d.split('-').map(Number), t = new Date(y, m, d); if (t.getDate() !== d) t.setDate(0); return t; }
+  const [y, m, d] = e.d.split('-').map(Number), [hh, mm] = (e.tm || '00:00').split(':').map(Number); return new Date(y, m - 1, d, hh + 72, mm);
+}
+const jrDueText = e => { const t = jrDue(e); if (!t) return ''; const ds = pad2(t.getDate()) + '.' + pad2(t.getMonth() + 1) + '.' + t.getFullYear(); return e.k === 'req' ? ds : ds + ' ' + pad2(t.getHours()) + ':' + pad2(t.getMinutes()); };
+const jrLate = e => e.st !== 'done' && jrDue(e) && Date.now() > jrDue(e).getTime() + (e.k === 'req' ? 86400000 : 0);
+const jrList = () => [...data.journal.values()].sort((a, b) => (a.st === 'done') - (b.st === 'done') || String(b.d + (b.tm || '')).localeCompare(String(a.d + (a.tm || ''))));
+function renderJrBtn() {
+  const b = $('jr-open'); b.hidden = !owner; if (!owner) return; const open = jrList().filter(e => e.st !== 'done'), late = open.some(jrLate);
+  b.replaceChildren('Žurnāls', open.length ? h('b', { text: ' · ' + open.length + (late ? ' !' : '') }) : '');
+}
+function openJournal() {
+  if (!owner) return; const list = jrList();
+  ask('Personas datu žurnāls', [h('p', { class: 'note', text: 'Šeit reģistrē dalībnieku pieprasījumus par viņu datiem un datu aizsardzības pārkāpumus. Žurnālu redz tikai galvenais tiesnesis. Uz pieprasījumu jāatbild viena mēneša laikā. Par pārkāpumu, kas var radīt risku cilvēkiem, Datu valsts inspekcijai jāpaziņo 72 stundu laikā.' }),
+    h('div', { class: 'tools' }, h('button', { class: 'btn', type: 'button', text: '+ Pieprasījums', onclick: () => editJr({ k: 'req', d: today(), st: 'open' }) }), h('button', { class: 'btn ghost', type: 'button', text: '+ Pārkāpums', onclick: () => { const n = new Date(); editJr({ k: 'inc', d: today(), tm: pad2(n.getHours()) + ':' + pad2(n.getMinutes()), st: 'open' }); } }),
+      list.length ? h('button', { class: 'btn ghost', type: 'button', text: 'Lejupielādēt CSV', onclick: jrCsv }) : null),
+    ...(list.length ? list.map(e => h('button', { class: 'jr' + (e.st === 'done' ? ' done' : jrLate(e) ? ' late' : ''), type: 'button', onclick: () => editJr(e) },
+      h('small', { text: (e.k === 'req' ? 'Pieprasījums' : 'Pārkāpums') + ' · ' + lvDate(e.d) + (e.k === 'inc' && e.tm ? ' ' + e.tm : '') }),
+      h('b', { text: e.k === 'req' ? (e.who || 'Bez vārda') + ' · ' + (e.kind || 'Cits') : (e.txt || '').slice(0, 90) }),
+      h('small', { class: 'd', text: e.st === 'done' ? 'Pabeigts' + (e.dd ? ' ' + lvDate(e.dd) : '') : (e.k === 'req' ? 'Jāatbild līdz ' : 'Inspekcijai jāpaziņo līdz ') + jrDueText(e) + (jrLate(e) ? ' · termiņš nokavēts' : '') })))
+      : [h('div', { class: 'empty', text: 'Žurnālā vēl nav ierakstu.' })])], [{ label: 'Aizvērt' }]);
+  $('dlg').classList.add('wide');
+}
+function editJr(e0) {
+  const e = Object.assign({}, e0), req = e.k === 'req', isNew = !e.id, err = h('p', { class: 'note', hidden: true, style: 'color:var(--accent);font-weight:700' });
+  const fld = (t, v, extra) => h('input', Object.assign({ class: 'field', type: t, value: v || '', style: 'flex:none' }, extra || {}));
+  const area = (v, ph) => { const a = h('textarea', { class: 'field', rows: '3', maxlength: '1500', placeholder: ph || '', style: 'flex:none;height:auto;padding:9px 12px;font:inherit' }); a.value = v || ''; return a; };
+  const sel = (opts, v) => { const s = h('select', { class: 'field', style: 'flex:none' }, opts.map(o => Array.isArray(o) ? h('option', { value: o[0], text: o[1] }) : h('option', { value: o, text: o }))); s.value = v == null ? '' : v; if (s.selectedIndex < 0) s.selectedIndex = 0; return s; };
+  const d = fld('date', e.d), tm = fld('time', e.tm), who = fld('text', e.who, { maxlength: '120', placeholder: 'Vārds, uzvārds un kā sazināties' }), kind = sel(JR_KIND, e.kind || JR_KIND[0]);
+  const txt = area(e.txt, req ? 'Ko dalībnieks lūdz' : 'Kas notika, kādi dati un cik cilvēku ir skarti'), act = area(e.act, req ? 'Ko izdarīji un ko atbildēji' : 'Kas izdarīts, lai pārkāpumu apturētu un novērstu');
+  const dvi = sel(JR_DVI, e.dvi || ''), st = sel([['open', 'Atvērts'], ['done', 'Pabeigts']], e.st || 'open'), dd = fld('date', e.dd);
+  const due = h('p', { class: 'note' }), upd = () => { const x = { k: e.k, d: d.value, tm: tm.value }; due.textContent = d.value ? (req ? 'Atbildes termiņš: ' : 'Termiņš paziņošanai inspekcijai: ') + jrDueText(x) : ''; }; d.addEventListener('input', upd); tm.addEventListener('input', upd); upd();
+  const body = req ? [h('label', { text: 'Saņemts' }), d, due, h('label', { text: 'Iesniedzējs' }), who, h('label', { text: 'Lūgums' }), kind, txt, h('label', { text: 'Izpilde' }), act, h('label', { text: 'Statuss' }), st, h('label', { text: 'Atbildes datums' }), dd, err]
+    : [h('label', { text: 'Atklāts (datums un laiks)' }), d, tm, due, h('label', { text: 'Kas notika' }), txt, h('label', { text: 'Kas izdarīts' }), act, h('label', { text: 'Datu valsts inspekcija' }), dvi, h('label', { text: 'Statuss' }), st, h('label', { text: 'Pabeigšanas datums' }), dd, err];
+  const acts = [{ label: 'Saglabāt', kind: '', run: () => {
+    if (!d.value) { err.textContent = 'Ieraksti datumu.'; err.hidden = false; return false; }
+    if (req && !who.value.trim()) { err.textContent = 'Ieraksti iesniedzēju.'; err.hidden = false; return false; }
+    if (!req && !txt.value.trim()) { err.textContent = 'Apraksti, kas notika.'; err.hidden = false; return false; }
+    if (st.value === 'done' && !act.value.trim()) { err.textContent = 'Pirms pabeigšanas ieraksti, kas izdarīts.'; err.hidden = false; return false; }
+    const v = { k: e.k, d: d.value, txt: txt.value.trim(), act: act.value.trim(), st: st.value, dd: st.value === 'done' ? (dd.value || today()) : '', t: e.t || Date.now() };
+    if (req) { v.who = who.value.replace(/\s+/g, ' ').trim(); v.kind = kind.value; } else { v.tm = tm.value || '00:00'; v.dvi = dvi.value; }
+    const id = e.id || backend.newId(); data.journal.set(id, Object.assign({ id }, v)); enqueue('journal/' + id, { type: 'set', data: v }); renderJrBtn(); toast('Saglabāts žurnālā.'); setTimeout(openJournal, 0); } }];
+  if (!isNew) acts.push({ label: 'Dzēst ierakstu', kind: 'danger', run: () => { setTimeout(() => { ask('Dzēst žurnāla ierakstu?', [h('p', { class: 'note', text: 'Ieraksts tiks izdzēsts neatgriezeniski. Pabeigtu pieprasījumu un pārkāpumu ierakstus labāk paturēt kā pierādījumu.' })], [{ label: 'Dzēst', kind: 'danger', run: () => { data.journal.delete(e.id); enqueue('journal/' + e.id, { type: 'delete' }); renderJrBtn(); setTimeout(openJournal, 0); } }, { label: 'Atcelt', run: () => { setTimeout(() => editJr(e0), 0); } }]); }, 0); } });
+  acts.push({ label: 'Atpakaļ', run: () => { setTimeout(openJournal, 0); } });
+  ask((isNew ? 'Jauns ' : '') + (req ? (isNew ? 'pieprasījums' : 'Pieprasījums') : (isNew ? 'pārkāpums' : 'Pārkāpums')), body, acts); $('dlg').classList.add('wide');
+}
+function jrCsv() {
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"', rows = [['Veids', 'Datums', 'Laiks', 'Iesniedzējs', 'Lūgums', 'Apraksts', 'Termiņš', 'Statuss', 'Pabeigts', 'Kas izdarīts', 'Datu valsts inspekcija']];
+  jrList().forEach(e => rows.push([e.k === 'req' ? 'Pieprasījums' : 'Pārkāpums', lvDate(e.d), e.tm || '', e.who || '', e.kind || '', e.txt || '', jrDueText(e), e.st === 'done' ? 'Pabeigts' : 'Atvērts', e.dd ? lvDate(e.dd) : '', e.act || '', e.k === 'inc' ? (JR_DVI.find(x => x[0] === (e.dvi || '')) || ['', ''])[1] : '']));
+  saveCsv('personas-datu-zurnals-' + today() + '.csv', rows.map(r => r.map(q).join(';')).join('\r\n'));
+}
+
 /* ---------- Lietošanas instrukcijas: dalībniekiem (cilne Pieteikties un kājene) un tiesnešiem (tiesneša josla) ----------
    Sadaļa = [virsraksts, 'ol' vai 'ul', [punkti], piezīme]. **teksts** punktā ir treknraksts. */
 const HELP = {
@@ -1770,7 +1839,8 @@ const HELP = {
       '**Pieteikšanās.** Cilnē Reģistrācija ar pogu **Atvērt pieteikšanos** vai **Slēgt pieteikšanos** nosaki, vai dalībnieki izvēlētajam posmam var pieteikties tiešsaistē. Katram posmam tas jādara atsevišķi. Slēgšana neietekmē reģistrāciju uz vietas.',
       '**Apstiprināšana.** Cilnē Rezultāti spied **Apstiprināt posmu**. Logā redzams pabeigto un nepabeigto startu skaits pa disciplīnām. Pēc apstiprināšanas posma reģistrāciju, startus, rezultātus un foto nevar mainīt neviens.',
       '**Labojums pēc apstiprināšanas.** Spied **Atvērt labošanai**, izlabo un apstiprini vēlreiz.',
-      '**Tiesnešu konti.** Jaunu kontu izveido Firebase konsolē, pēc tam kontam datubāzē jāpiešķir tiesneša tiesības.']],
+      '**Tiesnešu konti.** Jaunu kontu izveido Firebase konsolē, pēc tam kontam datubāzē jāpiešķir tiesneša tiesības.',
+      '**Personas datu žurnāls.** Poga **Žurnāls** augšējā joslā. Tajā ieraksti katru dalībnieka pieprasījumu par datiem un katru datu aizsardzības pārkāpumu. Žurnāls pats aprēķina termiņu un iezīmē nokavētos ierakstus. To redzi tikai Tu.']],
     ['9. Personas dati', 'ul', [
       'Dalībnieka lūgumu parādīt, labot vai dzēst viņa datus pats neizpildi. Pieraksti vārdu un lūgumu un tajā pašā dienā nodod galvenajam tiesnesim. Atbilde jāsniedz viena mēneša laikā.',
       'Acīmredzamu kļūdu vārdā vai dzimšanas gadā drīksti izlabot uzreiz ar pogu **Labot dalībnieku**.',
@@ -1789,13 +1859,14 @@ const HELP = {
       '**Protokolu un mērķu fotogrāfijas.** Tajās ir Tavs vārds un rezultāts, siluetu protokolos arī paraksts. Tās vajadzīgas, lai rezultātu var pārbaudīt un apstrīdēt.',
       '**Dalības maksa.** Atzīme, vai maksa par posmu ir samaksāta.',
       '**Drošības tehnikas lapa.** Vārds, uzvārds, dzimšanas gads un paraksts uz papīra.',
-      '**Sacensību foto un video.** Sacensībās uzņemtos attēlus organizatori izmanto sacensību atspoguļošanai (nolikuma 19.1. punkts).']],
+      '**Sacensību foto un video.** Sacensībās uzņemtos attēlus organizatori izmanto sacensību atspoguļošanai (nolikuma 19.1. punkts).',
+      '**Atskaites par sacensībām.** Ziņas par sacensībām, dalībniekiem un rezultātiem izmantojam atskaitēs Zemkopības ministrijas Medību saimniecības attīstības fondam un atskaitēs, ko Latvijas Šaušanas federācija sniedz Izglītības un zinātnes ministrijai.']],
     ['Kas ir publiski', 'ul', [
       'Visiem redzams ir vārds, uzvārds, dzimšanas gads, klase, starta vieta, rezultāti un protokolu un mērķu fotogrāfijas.',
       'Tikai tiesneši redz pieteikumus, samaksas atzīmes un iepriekšējo sezonu dalībnieku sarakstu.',
       'Dati netiek pārdoti un netiek izmantoti reklāmai. Automatizētu lēmumu par Tevi neviens nepieņem.']],
     ['Tiesiskais pamats', 'ul', [
-      'Datus apstrādājam, pamatojoties uz Tavu piekrišanu, ko dod, piesakoties vai reģistrējoties sacensībām (nolikuma 19.1. un 19.2. punkts), un uz organizatora leģitīmo interesi nodrošināt sacensību norisi, rezultātu pārbaudāmību un sacensību vēstures saglabāšanu.',
+      'Datus apstrādājam, pamatojoties uz Tavu piekrišanu, ko dod, piesakoties vai reģistrējoties sacensībām (nolikuma 19.1. un 19.2. punkts), un uz organizatora leģitīmo interesi nodrošināt sacensību norisi, rezultātu pārbaudāmību, sacensību vēstures saglabāšanu un atskaitīšanos finansētājiem un sporta pārvaldes iestādēm.',
       'Bez vārda, uzvārda un dzimšanas gada sacensībās piedalīties nevar.']],
     ['Cik ilgi glabājam', 'ul', [
       'Rezultātus, startus un fotogrāfijas glabājam bez termiņa ierobežojuma kā sacensību vēstures arhīvu.',
@@ -1805,6 +1876,7 @@ const HELP = {
       'Lapas failus piegādā GitHub. Dalībnieku datus tur neglabā, bet, atverot lapu, GitHub un Google apstrādā Tavas ierīces IP adresi.',
       'Abi ir ASV uzņēmumu pakalpojumi, tāpēc tehniskie dati var tikt apstrādāti arī ārpus Eiropas Ekonomikas zonas saskaņā ar šo uzņēmumu datu apstrādes noteikumiem.',
       'Skenēto mērķu un protokolu nolasīšanai organizators izmanto mākslīgā intelekta asistentu Claude (Anthropic). Katru rezultātu pirms publicēšanas apstiprina tiesnesis.',
+      'Atskaitēs ziņas par sacensībām un dalībniekiem saņem Zemkopības ministrijas Medību saimniecības attīstības fonds, Latvijas Šaušanas federācija un Izglītības un zinātnes ministrija.',
       'Rezultātus organizatori publicē arī savās vietnēs un sociālajos tīklos.']],
     ['Sīkdatnes', 'ul', [
       'Lapa neizmanto reklāmas un statistikas sīkdatnes.',
@@ -1828,6 +1900,7 @@ function openHelp(k) {
 }
 
 function initExtra() {
+  $('jr-open').addEventListener('click', openJournal);
   $('help-pub').addEventListener('click', () => openHelp('pub')); $('help-foot').addEventListener('click', () => openHelp('pub')); $('priv-foot').addEventListener('click', () => openHelp('priv')); $('priv-nol').addEventListener('click', () => openHelp('priv')); $('help-staff').addEventListener('click', () => openHelp('staff')); $('help-close').addEventListener('click', () => $('help').close());
   buildApply();
   $('sl-print').addEventListener('click', printMenu); $('reg-print').addEventListener('click', printMenu);

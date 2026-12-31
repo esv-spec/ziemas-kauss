@@ -33,6 +33,10 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isOwner();
     }
+    // Personas datu zurnals (pieprasijumi un parkapumi): lasa un raksta tikai galvenais tiesnesis.
+    match /journal/{id} {
+      allow read, write: if isOwner();
+    }
     // Tiessaistes pieteiksanas posmam ir atverta, ja eksiste dokuments regs/p{N}.
     // Redz visi, atver un sledz tikai galvenais tiesnesis.
     match /regs/{id} {
