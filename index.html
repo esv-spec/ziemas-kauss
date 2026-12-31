@@ -120,6 +120,8 @@ textarea.field{height:170px;padding:10px;font-family:var(--mono);font-size:12px;
   .pg:last-child{page-break-after:auto;break-after:auto}
   .ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5pt solid #000;padding-bottom:3mm;margin-bottom:4mm}
   .ph b{font-family:'Barlow Condensed',Arial,sans-serif;font-size:20pt;font-weight:800;text-transform:uppercase;line-height:1}
+  .pht{display:flex;align-items:flex-end;gap:4mm}.pht img{height:11mm;width:auto}
+  .pt th.an img{height:6.5mm;width:auto;vertical-align:middle;margin-right:2mm}
   .ph span{font-size:10pt;text-align:right}
   table.pt{width:100%;border-collapse:collapse}
   .pt th,.pt td{border:.8pt solid #000;padding:1.2mm 1mm;text-align:center;font-size:9.5pt;height:9.5mm}
@@ -134,18 +136,20 @@ textarea.field{height:170px;padding:10px;font-family:var(--mono);font-size:12px;
   .pair .pt td{height:17mm}.pair .pt td.a{text-align:left;font-weight:700;font-size:12pt;padding-left:2mm}
   .big{font-family:'Barlow Condensed',Arial,sans-serif;font-size:30pt;font-weight:800;text-transform:uppercase;line-height:1}
   .sp-pg{font-family:Arial,Helvetica,sans-serif;font-weight:400;color:#000}
-  .sp-t{font-size:13pt;margin-bottom:1.5mm}.sp-t b{font-size:17pt;font-weight:700;color:#1f4e79;margin-right:4mm}
-  .sp-m{display:flex;gap:10mm;align-items:baseline;font-size:14pt;margin-bottom:3mm}.sp-m i{font-size:9pt}
+  .sp-t{font-size:13pt;margin-bottom:1.5mm}.sp-t b{font-size:15pt;font-weight:700;color:#1f4e79;margin-right:4mm}.sp-t img{float:right;height:11mm;width:auto;margin-top:-1mm}
+  .sp-m{display:flex;gap:10mm;align-items:baseline;font-size:13pt;margin-bottom:2.5mm}.sp-m i{font-size:9pt}
   table.sp{width:100%;border-collapse:collapse;margin-bottom:3mm}
   .sp td,.sp th{border:.8pt solid #7f8c9a}
-  .sp-i td.v{font-size:15pt;font-weight:700;height:8.5mm;padding:0 2mm}
-  .sp-i tr.lb td{font-size:8.5pt;color:#555;background:#e9eff5;padding:.8mm 2mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sp-i td.v{font-size:18pt;font-weight:700;height:8.5mm;padding:0 2mm}.sp-i td.v:nth-child(2){font-size:16pt}.sp-i td.v:nth-child(3){font-size:14pt}
+  .sp-i tr.lb td{font-size:9pt;color:#555;background:#e9eff5;padding:.8mm 2mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .sp-i td:nth-child(1){width:46%}.sp-i td:nth-child(2){width:27%}
   .sp-r th{background:#e9eff5;font-size:9pt;font-weight:700;padding:1.2mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sp-r th.l{text-align:left}
-  table.sp-r{table-layout:fixed}.sp-r th:nth-child(1),.sp-r th:nth-child(2){width:15mm}.sp-r th:nth-child(3){width:28mm}.sp-r th:last-child{width:36mm}
-  .sp-r td{height:9.4mm;text-align:center;font-size:13pt}
-  .sp-r td.a{text-align:left;font-weight:700;padding-left:2mm;width:26mm}.sp-r td.c{width:15mm;font-weight:700}
-  .sp-r td.ps{text-align:left;font-size:8.5pt;color:#444;padding-left:2mm;height:7.5mm}.sp-r td.pk{text-align:right;font-weight:700;font-size:10.5pt;padding-right:2mm}
+  table.sp-r{table-layout:fixed}.sp-r th:nth-child(1),.sp-r th:nth-child(2){width:15mm}.sp-r th:nth-child(3){width:35mm}.sp-r th:last-child{width:36mm}
+  .sp-r td{height:8.8mm;text-align:center;font-size:13pt}
+  .sp-r td.a{text-align:left;font-weight:700;padding-left:1.5mm}.sp-r td.a .ic{display:inline-block;width:10mm;text-align:center;margin-right:1.5mm;vertical-align:middle}.sp-r td.a img{height:7.6mm;width:auto;max-width:10mm;vertical-align:middle}.sp-r td.c{width:15mm;font-weight:700}
+  .sp-r td.ps{text-align:left;padding:1mm 2mm;height:auto}.sp-r td.pk{text-align:right;font-weight:700;font-size:11pt;padding-right:2mm}
+  .ps1{display:flex;align-items:center;gap:3.5mm;font-size:13pt}.ps1 b{margin-right:1mm}.ps1 i{display:inline-block;width:6.2mm;height:6.2mm;border:1.1pt solid #000}
+  .ps2{font-size:8.5pt;color:#222;margin-top:.8mm;line-height:1.15}
   .sp-s{font-size:8.5pt;color:#333;white-space:pre-wrap}.sp-s b{font-size:12pt;color:#000}
   .sp-gap{height:4mm}
 }
@@ -1088,7 +1092,7 @@ function cellMenu(s) {
 
 /* ---------- Protokolu druka (papīra rezerve). Uz papīra nav dalībnieku numuru. ---------- */
 const stageLine = () => { const i = stageInfo(ui.stage); return 'XIV Latvijas Ziemas kauss · ' + stageName(i) + ' · ' + lvDate(i.date); };
-const pHead = (title, sub) => h('div', { class: 'ph' }, h('b', { text: title }), h('span', null, stageLine(), sub ? [h('br'), sub] : null));
+const pHead = (title, sub, icon) => h('div', { class: 'ph' }, h('div', { class: 'pht' }, icon ? h('img', { src: icon, alt: '' }) : null, h('b', { text: title })), h('span', null, stageLine(), sub ? [h('br'), sub] : null));
 const pFoot = () => h('div', { class: 'pf' }, h('span', { text: 'Tiesnesis: ______________________________' }), h('span', { text: 'Paraksts: ____________________' }));
 const boxes = (n, cls) => Array.from({ length: n }, () => h('td', { class: 'b' + (cls ? ' ' + cls : '') }));
 const nums = n => Array.from({ length: n }, (_, i) => h('th', { text: i + 1 }));
@@ -1099,20 +1103,23 @@ function printDoc(orient, pages) {
   if (!pages.length) { toast('Nav ko drukāt. Šajā posmā vēl nav reģistrētu dalībnieku.'); return; }
   let st = $('print-style'); if (!st) { st = h('style', { id: 'print-style' }); document.head.append(st); }
   st.textContent = '@page{size:A4 ' + orient + ';margin:10mm}';
-  $('print').replaceChildren(...pages); setTimeout(() => window.print(), 80);
+  $('print').replaceChildren(...pages);
+  /* Drukā tikai tad, kad ielādētas visas ilustrācijas, citādi pirmajā reizē tās var izpalikt. */
+  const imgs = [...$('print').querySelectorAll('img')];
+  Promise.all(imgs.map(i => i.complete ? null : new Promise(r => { i.onload = i.onerror = r; }))).then(() => setTimeout(() => window.print(), 80));
 }
 function pagesSK10() {
   const rows = discStarts('SK10').sort(byName); if (!rows.length) return [];
   const all = rows.concat(Array(6).fill(null));
-  return chunk(all, 12).map((part, pi) => h('div', { class: 'pg' }, pHead('Skrejošā mežacūka · SK10', '10 m · 2 sērijas × 10 šāvieni · zonas 10, 9, 8, 5, 3'),
+  return chunk(all, 12).map((part, pi) => h('div', { class: 'pg' }, pHead('Skrejošā mežacūka · SK10', '10 m · 2 sērijas × 10 šāvieni · zonas 10, 9, 8, 5, 3', 'img/k-ic-sk10.webp'),
     h('table', { class: 'pt' }, h('thead', null, h('tr', null, h('th', { text: 'Nr.' }), h('th', { text: 'Dalībnieks' }), h('th', { text: 'Kl.' }), nums(10), h('th', { text: 'Σ 1' }), nums(10), h('th', { text: 'Σ 2' }), h('th', { text: 'Kopā' }))),
       h('tbody', null, part.map((s, i) => h('tr', null, h('td', { text: pi * 12 + i + 1 }), h('td', { class: 'n', text: s ? nameOf(s) : '' }), h('td', { text: s ? (s.kl || 'SP1') : '' }), boxes(10), h('td', { class: 's' }), boxes(10), h('td', { class: 's' }), h('td', { class: 's' }))))), pFoot()));
 }
 function pagesEZ() {
   const rows = discStarts('EZ').sort(bySlot); if (!rows.length) return [];
-  const all = rows.concat(Array(4).fill(null)), an = ['Stirna', 'Lapsa', 'Ģemze', 'Mežacūka'];
+  const all = rows.concat(Array(4).fill(null)), an = ['Stirna', 'Lapsa', 'Ģemze', 'Mežacūka'], ai = ['stirna', 'lapsa', 'gemze', 'mezacuka'];
   return chunk(all, 12).map((part, pi) => h('div', { class: 'pg' }, pHead('Eiropas zvēri', '20 m · 4 mērķi × 5 šāvieni · X raksta kā 10'),
-    h('table', { class: 'pt' }, h('thead', null, h('tr', null, h('th', { rowspan: '2', text: 'Nr.' }), h('th', { rowspan: '2', text: 'Dalībnieks' }), h('th', { rowspan: '2', text: 'Kl.' }), h('th', { rowspan: '2', text: 'Maiņa / cel.' }), an.map(a => h('th', { colspan: '6', text: a })), h('th', { rowspan: '2', text: 'Kopā' })),
+    h('table', { class: 'pt' }, h('thead', null, h('tr', null, h('th', { rowspan: '2', text: 'Nr.' }), h('th', { rowspan: '2', text: 'Dalībnieks' }), h('th', { rowspan: '2', text: 'Kl.' }), h('th', { rowspan: '2', text: 'Maiņa / cel.' }), an.map((a, i) => h('th', { colspan: '6', class: 'an' }, h('img', { src: 'img/k-ez-' + ai[i] + '.webp', alt: '' }), a)), h('th', { rowspan: '2', text: 'Kopā' })),
         h('tr', null, an.map(() => [nums(5), h('th', { text: 'Σ' })]))),
       h('tbody', null, part.map((s, i) => { const x = s && slotOf(s); return h('tr', null, h('td', { text: pi * 12 + i + 1 }), h('td', { class: 'n', text: s ? nameOf(s) : '' }), h('td', { text: s ? (s.kl || 'SP1') : '' }), h('td', { text: x ? x[0] + ' / ' + x[1] : '' }),
         an.map(() => [boxes(5).map(b => { b.style.width = '6.3mm'; return b; }), h('td', { class: 's' })]), h('td', { class: 's' })); }))), pFoot()));
@@ -1120,7 +1127,7 @@ function pagesEZ() {
 function pagesBR25() {
   const rows = discStarts('BR25').sort(bySlot); if (!rows.length) return [];
   const all = rows.concat(Array(4).fill(null));
-  return chunk(all, 24).map(part => h('div', { class: 'pg' }, pHead('Snaiperis 25', '25 m · guļus · 25 šāvieni'),
+  return chunk(all, 24).map(part => h('div', { class: 'pg' }, pHead('Snaiperis 25', '25 m · guļus · 25 šāvieni', 'img/k-ic-br25.svg'),
     h('table', { class: 'pt' }, h('thead', null, h('tr', null, h('th', { text: 'Maiņa' }), h('th', { text: 'Celiņš' }), h('th', { text: 'Dalībnieks' }), h('th', { text: 'Kl.' }), h('th', { text: 'Kopā' }), h('th', { text: 'X' }), h('th', { text: 'Piezīmes' }))),
       h('tbody', null, part.map(s => { const x = s && slotOf(s); return h('tr', null, h('td', { style: 'width:16mm;font-weight:700;font-size:12pt', text: x ? x[0] : '' }), h('td', { style: 'width:16mm;font-weight:700;font-size:12pt', text: x ? x[1] : '' }),
         h('td', { class: 'n', text: s ? nameOf(s) : '' }), h('td', { style: 'width:14mm', text: s ? (s.kl || 'SP1') : '' }), h('td', { class: 's', style: 'width:20mm' }), h('td', { class: 's', style: 'width:14mm' }), h('td', { style: 'width:45mm' })); }))), pFoot()));
@@ -1129,17 +1136,17 @@ function pagesBR25() {
    augšā pirmais šāvējs, apakšā pārinieks, dzīvnieki nemainīgā secībā, kolonnā Sērija šaušanas kārtas numurs no sākuma loga. */
 function pagesSil() {
   const { occ } = slotMap('sil', ui.stage), cfg = SLOT.sil, pages = [], info = stageInfo(ui.stage);
-  const AN = [['Vista', [1, 2]], ['Cūka', [3, 4]], ['Tītars', [6, 7]], ['Auns', [8, 9]]];
+  const AN = [['Vista', [1, 2], 'vista'], ['Cūka', [3, 4], 'cuka'], ['Tītars', [6, 7], 'titars'], ['Auns', [8, 9], 'auns']];
   const block = (s, other, l) => { const right = [2, 4, 7, 9].includes(l) ? 1 : 0, first = AN.findIndex(a => a[1].includes(l));
     return [h('table', { class: 'sp sp-i' }, h('tbody', null,
         h('tr', null, h('td', { class: 'v', text: s ? nameOf(s) : '' }), h('td', { class: 'v', text: s ? DISC[s.disc].short : '' }), h('td', { class: 'v', text: s ? (s.disc === 'SPG' ? '' : s.kl || 'SP1') : '' })),
         h('tr', { class: 'lb' }, h('td', { text: 'Vārds, uzvārds' }), h('td', { text: 'Disciplīna' }), h('td', { text: 'Ieskaites klase' })))),
       h('table', { class: 'sp sp-r' }, h('thead', null, h('tr', null, h('th', { text: 'Sērija' }), h('th', { text: 'Celiņš' }), h('th', { class: 'l', text: 'Siluets' }), nums(10), h('th', { text: 'Kopā' }))),
-        h('tbody', null, AN.map((a, i) => h('tr', null, h('td', { class: 'c', text: (i - first + 4) % 4 + 1 }), h('td', { class: 'c', text: a[1][right] }), h('td', { class: 'a', text: a[0] }), Array.from({ length: 10 }, () => h('td')), h('td'))),
-          h('tr', null, h('td', { colspan: '8', class: 'ps', text: 'Piešaudes šāvieni (max 5): ☐ ☐ ☐ ☐ ☐' }), h('td', { colspan: '5', class: 'pk', text: 'PAVISAM KOPĀ' }), h('td')))),
+        h('tbody', null, AN.map((a, i) => h('tr', null, h('td', { class: 'c', text: (i - first + 4) % 4 + 1 }), h('td', { class: 'c', text: a[1][right] }), h('td', { class: 'a' }, h('span', { class: 'ic' }, h('img', { src: 'img/k-sil-' + a[2] + '.svg', alt: '' })), a[0]), Array.from({ length: 10 }, () => h('td')), h('td'))),
+          h('tr', null, h('td', { colspan: '8', class: 'ps' }, h('div', { class: 'ps1' }, h('b', { text: 'PIEŠAUDE (5 papildu šāvieni):' }), Array.from({ length: 5 }, () => h('i'))), h('div', { class: 'ps2', text: 'Atļauti 5 papildu šāvieni pa piešaudes mērķiem, nemainot šaušanas stāvokli un vietu, katru iepriekš piesakot protokolētājam.' })), h('td', { colspan: '5', class: 'pk', text: 'PAVISAM KOPĀ' }), h('td')))),
       h('p', { class: 'sp-s' }, 'Šāvēja paraksts: ______________________      Rezultātu pierakstīja (pārinieks): ', h('b', { text: other ? nameOf(other) : '______________________' }), '   paraksts: ______________________')]; };
   for (let m = 1; m <= cfg.shifts; m++) for (const l of cfg.lanes) { const a = occ.get(m + '-' + l + '-1'), b = occ.get(m + '-' + l + '-2'); if (!a && !b) continue;
-    pages.push(h('div', { class: 'pg sp-pg' }, h('div', { class: 'sp-t' }, h('b', { text: 'SILUETU ŠAUŠANAS PROTOKOLS' }), info.n + '. posms ' + lvDate(info.date)),
+    pages.push(h('div', { class: 'pg sp-pg' }, h('div', { class: 'sp-t' }, h('img', { src: 'img/k-ic-sil.svg', alt: '' }), h('b', { text: 'SILUETU ŠAUŠANAS PROTOKOLS' }), info.n + '. posms ' + lvDate(info.date)),
       h('div', { class: 'sp-m' }, h('span', null, h('b', { text: 'Maiņa Nr. ' }), m), h('span', null, h('b', { text: 'Logs (sākuma celiņš) Nr. ' }), l), h('i', { text: 'Nogāzts mērķis = X, nenogāzts = 0 (nolikuma 13.3.)' })),
       block(a, b, l), h('div', { class: 'sp-gap' }), block(b, a, l))); }
   return pages;
