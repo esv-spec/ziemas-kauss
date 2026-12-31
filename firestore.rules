@@ -9,11 +9,29 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/staff/$(request.auth.uid));
     }
 
+    // Galvenais tiesnesis: staff dokuments ar lomu "organizators".
+    function isOwner() {
+      return request.auth != null
+        && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.role == 'organizators';
+    }
+
+    // Posms ir apstiprinats, ja eksiste dokuments locks/p{N}.
+    function stageLocked(id) {
+      return exists(/databases/$(database)/documents/locks/$(id.split('_')[0]));
+    }
+
     // Posmu starti un rezultati (stages/p{N}_{DISC}) un dalibnieku saraksts (meta/shooters):
-    // lasa visi, raksta tikai tiesnesi.
+    // lasa visi, raksta tikai tiesnesi. Apstiprinata posma startus un rezultatus mainit nevar neviens,
+    // kamer galvenais tiesnesis posmu neatver (izdzes locks/p{N}).
     match /stages/{id} {
       allow read: if true;
-      allow write: if isStaff();
+      allow write: if isStaff() && !stageLocked(id);
+    }
+
+    // Posma rezultatu apstiprinajums: redz visi, apstiprina un atver tikai galvenais tiesnesis.
+    match /locks/{id} {
+      allow read: if true;
+      allow write: if isOwner();
     }
     match /meta/{id} {
       allow read: if true;
