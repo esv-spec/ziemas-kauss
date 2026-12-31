@@ -133,6 +133,21 @@ textarea.field{height:170px;padding:10px;font-family:var(--mono);font-size:12px;
   .pair .dc{font-size:13pt;font-weight:700;margin-bottom:3mm}
   .pair .pt td{height:17mm}.pair .pt td.a{text-align:left;font-weight:700;font-size:12pt;padding-left:2mm}
   .big{font-family:'Barlow Condensed',Arial,sans-serif;font-size:30pt;font-weight:800;text-transform:uppercase;line-height:1}
+  .sp-pg{font-family:Arial,Helvetica,sans-serif;font-weight:400;color:#000}
+  .sp-t{font-size:13pt;margin-bottom:1.5mm}.sp-t b{font-size:17pt;font-weight:700;color:#1f4e79;margin-right:4mm}
+  .sp-m{display:flex;gap:10mm;align-items:baseline;font-size:14pt;margin-bottom:3mm}.sp-m i{font-size:9pt}
+  table.sp{width:100%;border-collapse:collapse;margin-bottom:3mm}
+  .sp td,.sp th{border:.8pt solid #7f8c9a}
+  .sp-i td.v{font-size:15pt;font-weight:700;height:8.5mm;padding:0 2mm}
+  .sp-i tr.lb td{font-size:8.5pt;color:#555;background:#e9eff5;padding:.8mm 2mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sp-i td:nth-child(1){width:46%}.sp-i td:nth-child(2){width:27%}
+  .sp-r th{background:#e9eff5;font-size:9pt;font-weight:700;padding:1.2mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sp-r th.l{text-align:left}
+  table.sp-r{table-layout:fixed}.sp-r th:nth-child(1),.sp-r th:nth-child(2){width:15mm}.sp-r th:nth-child(3){width:28mm}.sp-r th:last-child{width:36mm}
+  .sp-r td{height:9.4mm;text-align:center;font-size:13pt}
+  .sp-r td.a{text-align:left;font-weight:700;padding-left:2mm;width:26mm}.sp-r td.c{width:15mm;font-weight:700}
+  .sp-r td.ps{text-align:left;font-size:8.5pt;color:#444;padding-left:2mm;height:7.5mm}.sp-r td.pk{text-align:right;font-weight:700;font-size:10.5pt;padding-right:2mm}
+  .sp-s{font-size:8.5pt;color:#333;white-space:pre-wrap}.sp-s b{font-size:12pt;color:#000}
+  .sp-gap{height:4mm}
 }
 .pill{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:4px;background:var(--soft);color:var(--muted);white-space:nowrap}
 .pill.live{background:var(--warn);color:#fff}.pill.done{background:var(--ok);color:#fff}
@@ -1110,17 +1125,23 @@ function pagesBR25() {
       h('tbody', null, part.map(s => { const x = s && slotOf(s); return h('tr', null, h('td', { style: 'width:16mm;font-weight:700;font-size:12pt', text: x ? x[0] : '' }), h('td', { style: 'width:16mm;font-weight:700;font-size:12pt', text: x ? x[1] : '' }),
         h('td', { class: 'n', text: s ? nameOf(s) : '' }), h('td', { style: 'width:14mm', text: s ? (s.kl || 'SP1') : '' }), h('td', { class: 's', style: 'width:20mm' }), h('td', { class: 's', style: 'width:14mm' }), h('td', { style: 'width:45mm' })); }))), pFoot()));
 }
+/* Siluetu pāra protokols tādā pašā formā kā 2. posmā (Mainas_protokols_merge.docx): viena ainavas lapa uz logu,
+   augšā pirmais šāvējs, apakšā pārinieks, dzīvnieki nemainīgā secībā, kolonnā Sērija šaušanas kārtas numurs no sākuma loga. */
 function pagesSil() {
-  const { occ } = slotMap('sil', ui.stage), cfg = SLOT.sil, pages = [];
-  const block = (s, label, l) => { const side = [1, 3, 6, 8].includes(l) ? [1, 3, 6, 8] : [2, 4, 7, 9], i = side.indexOf(l), order = side.slice(i).concat(side.slice(0, i));
-    return h('div', null, h('h5', { text: label }), h('div', { class: 'nm', text: s ? nameOf(s) : '' }), h('div', { class: 'dc', text: s ? (discTag(s) || 'SPG40') : 'Disciplīna: ____________  Klase: ______' }),
-      h('table', { class: 'pt' }, h('thead', null, h('tr', null, h('th', { text: 'Secība' }), h('th', { text: 'Mērķis' }), h('th', { text: 'Celiņš' }), nums(10), h('th', { text: 'Trāpīti' }))),
-        h('tbody', null, order.map((ln, k) => h('tr', null, h('td', { text: k + 1 }), h('td', { class: 'a', text: ANIMAL[ln] }), h('td', { style: 'font-weight:700;font-size:13pt', text: ln }), boxes(10), h('td', { class: 's' }))),
-          h('tr', null, h('td', { colspan: '13', style: 'text-align:right;font-weight:700;padding-right:3mm', text: 'Kopā' }), h('td', { class: 's' })))),
-      h('div', { class: 'pf' }, h('span', { text: 'Pierakstīja: ____________________' }), h('span', { text: 'Paraksts: ______________' }))); };
+  const { occ } = slotMap('sil', ui.stage), cfg = SLOT.sil, pages = [], info = stageInfo(ui.stage);
+  const AN = [['Vista', [1, 2]], ['Cūka', [3, 4]], ['Tītars', [6, 7]], ['Auns', [8, 9]]];
+  const block = (s, other, l) => { const right = [2, 4, 7, 9].includes(l) ? 1 : 0, first = AN.findIndex(a => a[1].includes(l));
+    return [h('table', { class: 'sp sp-i' }, h('tbody', null,
+        h('tr', null, h('td', { class: 'v', text: s ? nameOf(s) : '' }), h('td', { class: 'v', text: s ? DISC[s.disc].short : '' }), h('td', { class: 'v', text: s ? (s.disc === 'SPG' ? '' : s.kl || 'SP1') : '' })),
+        h('tr', { class: 'lb' }, h('td', { text: 'Vārds, uzvārds' }), h('td', { text: 'Disciplīna' }), h('td', { text: 'Ieskaites klase' })))),
+      h('table', { class: 'sp sp-r' }, h('thead', null, h('tr', null, h('th', { text: 'Sērija' }), h('th', { text: 'Celiņš' }), h('th', { class: 'l', text: 'Siluets' }), nums(10), h('th', { text: 'Kopā' }))),
+        h('tbody', null, AN.map((a, i) => h('tr', null, h('td', { class: 'c', text: (i - first + 4) % 4 + 1 }), h('td', { class: 'c', text: a[1][right] }), h('td', { class: 'a', text: a[0] }), Array.from({ length: 10 }, () => h('td')), h('td'))),
+          h('tr', null, h('td', { colspan: '8', class: 'ps', text: 'Piešaudes šāvieni (max 5): ☐ ☐ ☐ ☐ ☐' }), h('td', { colspan: '5', class: 'pk', text: 'PAVISAM KOPĀ' }), h('td')))),
+      h('p', { class: 'sp-s' }, 'Šāvēja paraksts: ______________________      Rezultātu pierakstīja (pārinieks): ', h('b', { text: other ? nameOf(other) : '______________________' }), '   paraksts: ______________________')]; };
   for (let m = 1; m <= cfg.shifts; m++) for (const l of cfg.lanes) { const a = occ.get(m + '-' + l + '-1'), b = occ.get(m + '-' + l + '-2'); if (!a && !b) continue;
-    pages.push(h('div', { class: 'pg' }, pHead('Siluetu šaušana', 'Atzīmē katru nogāzto siluetu ar X, netrāpīto ar –'), h('div', { class: 'big', style: 'margin-bottom:5mm', text: m + '. maiņa · ' + l + '. logs · sāk ar: ' + ANIMAL[l] }),
-      h('div', { class: 'pair' }, block(a, 'Dalībnieks 1 · šauj pirmais', l), block(b, 'Dalībnieks 2', l)))); }
+    pages.push(h('div', { class: 'pg sp-pg' }, h('div', { class: 'sp-t' }, h('b', { text: 'SILUETU ŠAUŠANAS PROTOKOLS' }), info.n + '. posms ' + lvDate(info.date)),
+      h('div', { class: 'sp-m' }, h('span', null, h('b', { text: 'Maiņa Nr. ' }), m), h('span', null, h('b', { text: 'Logs (sākuma celiņš) Nr. ' }), l), h('i', { text: 'Nogāzts mērķis = X, nenogāzts = 0 (nolikuma 13.3.)' })),
+      block(a, b, l), h('div', { class: 'sp-gap' }), block(b, a, l))); }
   return pages;
 }
 const PRINTS = { sil: ['Siluetu pāru protokoli', 'landscape', pagesSil], EZ: ['Eiropas zvēru protokols', 'landscape', pagesEZ], BR25: ['Snaipera 25 saraksts', 'portrait', pagesBR25], SK10: ['SK10 protokols', 'landscape', pagesSK10] };
@@ -1242,6 +1263,7 @@ async function sendApply(ev) {
   const name = e.name.value.replace(/\s+/g, ' ').trim(), by = yearOf(e.by.value), d = APPLY.map(([a, b]) => apKey(a, b)).filter(k => ap.sel.has(k));
   if (e.hp.value) return;
   if (name.length < 5 || !name.includes(' ')) return fail('Ieraksti vārdu un uzvārdu.');
+  if (/[0-9\/:<>@#$%&*=_+{}|~^;!?"]/.test(name)) return fail('Vārdā un uzvārdā drīkst būt tikai burti.');
   if (!by) return fail('Ieraksti dzimšanas gadu ar četriem cipariem.');
   if (!d.length) return fail('Izvēlies vismaz vienu disciplīnu.');
   if (d.filter(k => k.startsWith('SP40') || k.startsWith('SPC40')).length > 2) return fail('Siluetos dienā var šaut ne vairāk kā divas ieskaites sērijas.');
@@ -1260,21 +1282,50 @@ function renderApps() {
   box.hidden = !all.length; if (!all.length) return;
   const people = allPeople(), w = canWrite(), other = all.length - list.length;
   box.replaceChildren(...[h('b', { text: 'Tiešsaistes pieteikumi · ' + list.length }), list.map(e => { const p = people.find(o => fold(o.name) === fold(e.name));
-    const info = !p ? 'jauns dalībnieks' : p.by && e.by && p.by !== e.by ? 'sarakstā cits dzimšanas gads (' + p.by + ')' : 'ir sarakstā';
+    const sim = p ? [] : similarPeople(e.name, people);
+    const info = !p ? (sim.length ? 'līdzīgs sarakstā: ' + sim[0].name + (sim[0].by ? ' ' + sim[0].by : '') : 'jauns dalībnieks') : p.by && e.by && p.by !== e.by ? 'sarakstā cits dzimšanas gads (' + p.by + ')' : 'ir sarakstā';
     return h('div', { class: 'app' }, h('div', null, e.name, h('span', { class: 'yr', text: e.by || '' }), h('small', { text: e.d.map(apLabel).join(' · ') + ' · ' + info })),
       h('button', { class: 'chip on', type: 'button', disabled: !w, text: 'Apstiprināt', onclick: () => approveEntry(e, p) }), h('button', { class: 'chip', type: 'button', disabled: !w, text: 'Dzēst', onclick: () => dropEntry(e) })); }),
     other ? h('p', { class: 'note', text: 'Citos posmos: ' + other + '. Izvēlies posmu augšā, lai tos redzētu.' }) : null].flat().filter(Boolean));
 }
 function dropEntry(e) { data.entries.delete(e.id); enqueue('entries/' + e.id, { type: 'delete' }); render(); }
+/* Pārrakstīšanās kļūdas pieteikumā: līdzīgu vārdu piedāvā izvēlei, atšķirīgu dzimšanas gadu izšķir tiesnesis. Sarakstā esošais vārds paliek. */
+function lev(a, b) {
+  const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 9;
+  let prev = Array.from({ length: n + 1 }, (_, i) => i);
+  for (let i = 1; i <= m; i++) { const cur = [i]; for (let k = 1; k <= n; k++) cur[k] = Math.min(prev[k] + 1, cur[k - 1] + 1, prev[k - 1] + (a[i - 1] === b[k - 1] ? 0 : 1)); prev = cur; }
+  return prev[n];
+}
+function similarPeople(name, people) {
+  const f = fold(name), t = f.split(' '), key = t.slice().sort().join(' ');
+  return people.map(p => { const g = fold(p.name), u = g.split(' '); let sc = lev(f, g);
+    if (u.slice().sort().join(' ') === key) sc = Math.min(sc, 1);
+    if (t.length > 1 && u.length > 1) { if (t[t.length - 1] === u[u.length - 1]) sc = Math.min(sc, lev(t[0], u[0])); if (t[0] === u[0]) sc = Math.min(sc, lev(t[t.length - 1], u[u.length - 1])); }
+    return { p, sc }; }).filter(x => x.sc > 0 && x.sc <= 2).sort((a, b) => a.sc - b.sc).slice(0, 4).map(x => x.p);
+}
 function approveEntry(e, p) {
   if (!canWrite()) return;
+  if (p) return checkYear(e, p);
+  const sim = similarPeople(e.name, allPeople());
+  if (!sim.length) return finishApprove(e, null, null);
+  ask('Vai dalībnieks jau ir sarakstā?', [h('p', { class: 'note', text: 'Pieteikumā rakstīts: ' + e.name + (e.by ? ', ' + e.by : '') + '. Sarakstā ir līdzīgi vārdi. Ja tas ir tas pats cilvēks, izvēlies viņu, un starti tiks pierakstīti viņam.' }),
+    h('div', { class: 'pick' }, sim.map(c => h('button', { class: 'chip', type: 'button', onclick: () => { $('dlg').close(); setTimeout(() => checkYear(e, c), 0); } }, 'Tas ir ' + c.name, h('small', { text: c.by ? ' ' + c.by : '' }))),
+      h('button', { class: 'chip', type: 'button', text: 'Nē, tas ir jauns dalībnieks', onclick: () => { $('dlg').close(); finishApprove(e, null, null); } }))], [{ label: 'Atcelt' }]);
+}
+function checkYear(e, p) {
+  const by = Number.isInteger(e.by) ? e.by : null;
+  if (!p.by || !by || p.by === by) return finishApprove(e, p, !p.by ? by : null);
+  ask('Dzimšanas gads atšķiras', [h('p', { text: p.name + '. Sarakstā ir ' + p.by + ', pieteikumā ' + by + '.' }), h('p', { class: 'note', text: 'Ja neesi drošs, paturi saraksta gadu un pajautā dalībniekam pie reģistrācijas galda. Gadu vēlāk var labot ar pogu Labot dalībnieku.' })],
+    [{ label: 'Paturēt ' + p.by, kind: '', run: () => { finishApprove(e, p, null); } }, { label: 'Labot uz ' + by, run: () => { finishApprove(e, p, by); } }, { label: 'Atcelt' }]);
+}
+function finishApprove(e, p, setBy) {
   const by = Number.isInteger(e.by) ? e.by : null, name = String(e.name).replace(/\s+/g, ' ').trim().slice(0, 80);
   const sid = p ? p.id : createShooter(name, e.d.includes('SPG') && !e.d.some(k => k !== 'SPG') ? 'SPG' : by && by >= 2009 ? 'Jun' : 'Sen', by);
-  if (p && by && !p.by) patchPerson(sid, { by });
+  if (p && setBy) patchPerson(sid, { by: setBy });
   for (const k of e.d) { const [disc, kl] = String(k).split(':'); if (!DISC[disc]) continue;
     const id = createStart(disc, e.st, sid, kl || 'SP1'), st = data.starts.get(id);
     if (kl && DISC[disc].kl && !DISC[disc].cls && st && (st.kl || 'SP1') !== kl) patchStart(id, { kl }); }
-  dropEntry(e); toast(name + ' reģistrēts. Atzīmē samaksu, kad dalībnieks norēķinās.');
+  dropEntry(e); toast((p ? p.name : name) + ' reģistrēts. Atzīmē samaksu, kad dalībnieks norēķinās.');
 }
 
 function initExtra() {

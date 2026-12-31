@@ -31,6 +31,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasAll(['st', 'name', 'by', 'd', 'ok', 't'])
         && request.resource.data.st is int && request.resource.data.st >= 1 && request.resource.data.st <= 8
         && request.resource.data.name is string && request.resource.data.name.size() >= 5 && request.resource.data.name.size() <= 80
+        && !request.resource.data.name.matches('.*[0-9/:<>@#$%&*=_+{}|~^;!?].*')
         && request.resource.data.by is int && request.resource.data.by >= 1920 && request.resource.data.by <= request.time.year()
         && request.resource.data.d is list && request.resource.data.d.size() >= 1 && request.resource.data.d.size() <= 8
         && request.resource.data.d.hasOnly(['SP40:SP1', 'SP40:SP2', 'SPC40:SP1', 'SPC40:SP2', 'SPG', 'EZ:SP1', 'EZ:SP2', 'BR25:SP1', 'BR25:SP2', 'SK10:SP1', 'SK10:SP2'])
