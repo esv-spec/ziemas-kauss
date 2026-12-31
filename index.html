@@ -146,11 +146,11 @@ table.t{width:100%;border-collapse:collapse;font-size:15px}
 
 /* ---------- Kājene, cilnes, logi ---------- */
 .foot{margin-top:auto;flex:none;background:var(--band);color:#12233a;border-top:1px solid var(--line);border-bottom:6px solid #d7263d}
-.foot-in{max-width:980px;margin:0 auto;padding:12px 16px 10px;display:flex;gap:14px 28px;flex-wrap:wrap;align-items:flex-end}
-.lg{display:flex;flex-direction:column;gap:6px}
+.foot-in{max-width:980px;margin:0 auto;padding:14px 16px 10px;display:flex;gap:14px 44px;flex-wrap:wrap;align-items:flex-end;justify-content:center;text-align:center}
+.lg{display:flex;flex-direction:column;gap:8px;align-items:center}
 .lg small{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#5c7ea6}
-.lg div{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.lg img{height:38px;width:auto}
+.lg div{display:flex;gap:14px 22px;align-items:center;justify-content:center;flex-wrap:wrap}
+.lg img{height:44px;width:auto}
 .foot p{flex-basis:100%;font-size:12px;font-weight:500;color:#5b6b80}
 .foot p button{color:#5b6b80;text-decoration:underline;font-weight:500}
 .tabs{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface);border-top:1px solid var(--line)}
@@ -247,8 +247,8 @@ dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font
 
 <footer class="foot" id="foot">
   <div class="foot-in">
-    <div class="lg"><small>Organizē</small><div><img src="img/logo-lms.webp" alt="Latvijas Mednieku savienība" width="169" height="120"><img src="img/logo-lsf.webp" alt="Latvijas Šaušanas federācija" width="119" height="120"></div></div>
-    <div class="lg"><small>Atbalsta</small><div><img src="img/logo-sporting.webp" alt="Sporting" width="250" height="120"><img src="img/logo-msaf.webp" alt="Medību saimniecības attīstības fonds" width="120" height="120"><img src="img/logo-angelarms.webp" alt="Angelarms" width="151" height="120"><img src="img/logo-purnavu.webp" alt="Purnavu muiža" width="270" height="120"></div></div>
+    <div class="lg"><small>Organizē</small><div><img src="img/logo-lms.webp?v=2" alt="Latvijas Mednieku savienība" width="203" height="144"><img src="img/logo-lsf.webp?v=2" alt="Latvijas Šaušanas federācija" width="143" height="144"></div></div>
+    <div class="lg"><small>Atbalsta</small><div><img src="img/logo-sporting.webp?v=2" alt="Sporting" width="299" height="144"><img src="img/logo-msaf.webp?v=2" alt="Medību saimniecības attīstības fonds" width="144" height="144"><img src="img/logo-angelarms.webp?v=2" alt="Angelarms" width="181" height="144"><img src="img/logo-purnavu.webp?v=2" alt="Purnavu muiža" width="325" height="144"></div></div>
     <p>Dobeles sporta skolas šautuve · Īles iela 1, Dobele · reģistrācija 8:30 · sākums 9:00 · <button type="button" class="staff-link">Tiesnešiem</button></p>
   </div>
 </footer>
@@ -769,7 +769,7 @@ function renderResults() {
   fillHead('res'); $('res-meta').textContent = stageName(info) + ' · ' + lvDate(info.date) + ' · ' + D().meta;
   renderCats('res-cats', D().cats, ui.cat, c => { ui.cat = c; ui.open = null; render(); });
   const award = ui.cat === 'all' || ranked.length >= SEASON.minAward;
-  $('res-sum').textContent = 'Startēja ' + ranked.length + (ui.cat !== 'all' ? (award ? ' · apbalvo' : ' · neapbalvo, mazāk par 4 dalībniekiem') : '');
+  $('res-sum').textContent = !(seen.shooters && seen.starts) ? 'Ielādē' : 'Startēja ' + ranked.length + (ui.cat !== 'all' ? (award ? ' · apbalvo' : ' · neapbalvo, mazāk par 4 dalībniekiem') : '');
   $('res-head').replaceChildren(h('th', { text: 'Vieta' }), h('th', { class: 'l', text: 'Dalībnieks' }), ...cols.map(c => h('th', { text: c[0] })));
   const rows = [];
   for (const r of ranked) {
@@ -804,7 +804,7 @@ function renderSeason() {
     ...r.res.map((v, i) => h('td', { class: 'mono' + (v !== null && !r.counted.has(i) ? ' dim' : ''), style: v !== null && r.counted.has(i) ? 'font-weight:600' : null, text: v === null ? '' : v })),
     h('td', { class: 'k', text: r.sum }))));
   const done = new Set(); for (const r of rows) r.res.forEach((v, i) => { if (v !== null) done.add(i); });
-  $('sea-sum').textContent = 'Dalībnieki ' + rows.length + ' · posmi ar rezultātiem ' + done.size + ' no ' + SEASON.stages.length;
+  $('sea-sum').textContent = !(seen.shooters && seen.starts) ? 'Ielādē' : 'Dalībnieki ' + rows.length + ' · posmi ar rezultātiem ' + done.size + ' no ' + SEASON.stages.length;
   $('sea-scroll').hidden = !rows.length; $('sea-empty').hidden = !!rows.length;
 }
 function seasonExport(sep) {
