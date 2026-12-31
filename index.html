@@ -424,6 +424,11 @@ dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font
       <li>Aizpildīto protokolu un mērķu fotogrāfijas pievieno dalībnieka rezultātam, un tās ir publiski pieejamas sacensību rezultātu vietnē ziemaskauss.sk10.lv.</li>
     </ol>
     <p class="note">5. sadaļa pievienota 31.12.2026.</p>
+
+    <h4>6. Personas datu apstrāde</h4>
+    <p>Nolikuma 19. punkts tiek papildināts ar 19.3. apakšpunktu, kas nosaka, pēc kāda dokumenta apstrādā dalībnieku personas datus un kas ir datu pārzinis.</p>
+    <p>19.3. Dalībnieku personas datus apstrādā saskaņā ar Latvijas Ziemas kausa <button type="button" class="linkbtn" id="priv-nol6">privātuma paziņojumu</button>, kas publicēts vietnē ziemaskauss.sk10.lv. Personas datu pārzinis ir biedrība “Latvijas Mednieku savienība”.</p>
+    <p class="note">6. sadaļa pievienota 31.12.2026.</p>
   </div>
 </section>
 
@@ -1911,7 +1916,7 @@ function openHelp(k) {
 
 function initExtra() {
   $('jr-open').addEventListener('click', openJournal);
-  $('help-pub').addEventListener('click', () => openHelp('pub')); $('help-foot').addEventListener('click', () => openHelp('pub')); $('priv-foot').addEventListener('click', () => openHelp('priv')); $('priv-nol').addEventListener('click', () => openHelp('priv')); $('help-staff').addEventListener('click', () => openHelp('staff')); $('help-close').addEventListener('click', () => $('help').close());
+  $('help-pub').addEventListener('click', () => openHelp('pub')); $('help-foot').addEventListener('click', () => openHelp('pub')); $('priv-foot').addEventListener('click', () => openHelp('priv')); $('priv-nol').addEventListener('click', () => openHelp('priv')); $('priv-nol6').addEventListener('click', () => openHelp('priv')); $('help-staff').addEventListener('click', () => openHelp('staff')); $('help-close').addEventListener('click', () => $('help').close());
   buildApply();
   $('sl-print').addEventListener('click', printMenu); $('reg-print').addEventListener('click', printMenu);
   $('ent-print').addEventListener('click', () => runPrint(ui.disc === 'BR25' ? 'labBR25' : groupOf(ui.disc) || 'SK10'));
