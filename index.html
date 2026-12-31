@@ -369,6 +369,7 @@ dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font
     <div><div class="e-ctx" id="e-ctx"></div><div class="e-name" id="e-name"></div></div>
     <div class="groups" id="e-groups"></div>
     <div class="total"><span id="e-state">Kopā</span><b id="e-total">0</b></div>
+    <div class="card" id="e-photos" hidden style="flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px"></div>
     <div class="pad w" id="pad"></div>
     <label class="so card w" id="so-wrap" hidden><span>Pāršaudes rezultāts</span><input class="field" id="so-input" type="number" inputmode="numeric" min="0" max="100"></label>
     <button class="btn w" id="e-next" type="button" hidden>Nākamais dalībnieks ›</button>
@@ -616,6 +617,9 @@ function fbBackend(f) {
     update(p, d) { const l = loc(p), u = {}; for (const k in d) u[l.fld + '.' + l.key + '.' + k] = d[k]; return f.updateDoc(l.ref, u); },
     del(p) { const l = loc(p); if (l.direct) return f.deleteDoc(l.ref); return f.updateDoc(l.ref, { [l.fld + '.' + l.key]: f.deleteField() }); },
     addEntry(d) { return f.addDoc(f.collection(f.db, 'entries'), Object.assign({}, d, { t: f.serverTimestamp() })); },
+    addPhoto(d) { return f.addDoc(f.collection(f.db, 'photos'), Object.assign({}, d, { t: f.serverTimestamp() })); },
+    async getPhoto(id) { const s = await f.getDoc(f.doc(f.db, 'photos', id)); return s.exists() ? s.data() : null; },
+    delPhoto(id) { return f.deleteDoc(f.doc(f.db, 'photos', id)); },
     newId: () => 'k' + Array.from(crypto.getRandomValues(new Uint8Array(9)), b => (b % 36).toString(36)).join(''),
     async get(p) { const l = loc(p); if (l.direct) { const s0 = await f.getDoc(l.ref); return s0.exists() ? s0.data() : null; } const s = await f.getDoc(l.ref), v = s.exists() && s.data()[l.fld] && s.data()[l.fld][l.key]; if (!v) return null; return l.fld === 's' ? Object.assign({}, v, startParts(p.slice(p.indexOf('/') + 1))) : v; },
     async importDocs(list) { for (const d of list) { const ref = f.doc(f.db, d.path[0], d.path[1]); if (d.del) await f.deleteDoc(ref); else await f.setDoc(ref, d.data, { merge: true }); } return list.length; } };
@@ -706,7 +710,7 @@ function createStart(disc, stage, sid, kl) {
   data.starts.set(id, Object.assign({ id, sh: null, so: null }, startParts(id), d)); enqueue('starts/' + id, { type: 'set', data: d }); return id;
 }
 function patchStart(id, patch) { const cur = data.starts.get(id); if (!cur) return; data.starts.set(id, Object.assign({}, cur, patch)); enqueue('starts/' + id, { type: 'update', data: Object.assign({}, patch) }); }
-function removeStart(id) { data.starts.delete(id); enqueue('starts/' + id, { type: 'delete' }); }
+function removeStart(id) { dropPhotos(data.starts.get(id)); data.starts.delete(id); enqueue('starts/' + id, { type: 'delete' }); }
 const deskGet = (doc, sid) => data.desk.get(doc + '_' + sid) || {};
 function deskSet(doc, sid, patch) { const id = doc + '_' + sid; data.desk.set(id, Object.assign({ id }, deskGet(doc, sid), patch)); enqueue('desk/' + id, { type: 'set', data: Object.assign({}, patch) }); }
 const isFree = sid => !!deskGet('config', sid).free;
@@ -960,7 +964,7 @@ function renderResults() {
     const flag = r.shared ? h('span', { class: 'flag', text: info.shootoff && r.place <= 3 ? 'Vajadzīga pāršaude' : 'Dalīta vieta' }) : null, det = detail(kind, r);
     rows.push(h('tr', { class: 'r' + (det ? ' x' : ''), onclick: det ? () => { ui.open = ui.open === r.id ? null : r.id; renderResults(); } : null }, placeCell(r, award),
       h('td', { class: 'l' }, r.name, r.by ? h('span', { class: 'yr', text: r.by }) : null, nameTags(r, ui.cat), flag), ...cols.map(c => h('td', { class: c[2] === 'k' ? 'k' : 'mono' + (c[2] === 'd' ? ' dim' : ''), text: c[1](r) }))));
-    if (det && ui.open === r.id) rows.push(h('tr', { class: 'shots' }, h('td', { colspan: String(cols.length + 2) }, det)));
+    if (det && ui.open === r.id) rows.push(h('tr', { class: 'shots' }, h('td', { colspan: String(cols.length + 2) }, det, photoLink(r.id))));
   }
   $('res-body').replaceChildren(...rows);
   const ready = seen.shooters && seen.starts;
@@ -1019,7 +1023,7 @@ function render() {
   renderHeader();
   document.body.classList.toggle('apply-tab', ui.tab === 'pieteikties' || ui.tab === 'nolikums');
   renderLock();
-  if (ui.tab === 'registracija') { renderReg(); renderApps(); } else if (ui.tab === 'pieteikties') renderApply(); else if (ui.tab === 'starti') renderStarts(); else if (ui.tab === 'ievade') renderEntry(); else if (ui.tab === 'rezultati') renderResults(); else if (ui.tab === 'kopvertejums') renderSeason();
+  if (ui.tab === 'registracija') { renderReg(); renderApps(); } else if (ui.tab === 'pieteikties') renderApply(); else if (ui.tab === 'starti') renderStarts(); else if (ui.tab === 'ievade') { renderEntry(); renderPhotoBar(); } else if (ui.tab === 'rezultati') renderResults(); else if (ui.tab === 'kopvertejums') renderSeason();
 }
 /* Apmeklētājam, kurš pats posmu nav izvēlējies, starti rāda nākamo posmu, rezultāti pēdējo notikušo. */
 function route() { const t = location.hash.replace('#', ''); if (TABS.includes(t)) ui.tab = t; if (!staff && !ui.touched) ui.stage = ui.tab === 'starti' ? defaultStage() : publicStage(); render(); }
@@ -1435,6 +1439,67 @@ function unlockStage(n) {
   if (!staff || !owner) return;
   ask('Atvērt posmu labošanai', [h('p', { text: stageName(stageInfo(n)) + ' · ' + lvDate(stageInfo(n).date) }), h('p', { class: 'note', text: 'Rezultāti atkal būs labojami visiem tiesnešiem un publiski tiks rādīti kā provizoriski, līdz tos apstiprināsi vēlreiz.' })],
     [{ label: 'Atvērt labošanai', kind: 'danger', run: () => { data.locks.delete('p' + n); enqueue('locks/p' + n, { type: 'delete' }); render(); } }, { label: 'Atcelt' }]);
+}
+
+/* ---------- Fotogrāfijas pie rezultāta (aizpildīts protokols vai mērķis) ----------
+   photos/{id} = {pk:'p3', disc, sid, w, h, img (JPEG kā base64), t}. Lasa un raksta tikai tiesneši.
+   Pie starta glabājas tikai saraksts ph = [foto id], tāpēc rezultātu ielāde nekļūst smagāka.
+   Attēlu pirms saglabāšanas samazina pārlūkā (garākā mala līdz 1800 px, līdz apmēram 0,5 MB).      */
+const PHOTO_MAX = 520000, photoWord = disc => DISC[disc].kind === 'sil' || disc === 'EZ' ? 'Protokola foto' : 'Mērķa foto';
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('image')); i.src = url; });
+    let scale = Math.min(1, 1800 / Math.max(im.naturalWidth, im.naturalHeight)), q = 0.76, blob = null, c = null;
+    for (let k = 0; k < 9; k++) {
+      c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * scale)); c.height = Math.max(1, Math.round(im.naturalHeight * scale));
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
+      if (blob && blob.size <= PHOTO_MAX) break; if (q > 0.5) q -= 0.1; else scale *= 0.82;
+    }
+    if (!blob || blob.size > PHOTO_MAX) throw new Error('size');
+    const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); });
+    return { img: b64, w: c.width, h: c.height };
+  } finally { URL.revokeObjectURL(url); }
+}
+let photoBusy = false;
+async function addPhotos(startId, files) {
+  if (!canWrite() || photoBusy || !backend) return; const st = data.starts.get(startId); if (!st) return;
+  photoBusy = true; renderPhotoBar(); let ok = 0;
+  for (const f of files) {
+    try { const p = await shrink(f);
+      const ref = await Promise.race([backend.addPhoto({ pk: 'p' + st.stage, disc: st.disc, sid: st.id, w: p.w, h: p.h, img: p.img }), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 45000))]);
+      const cur = (data.starts.get(startId) || {}).ph || []; patchStart(startId, { ph: cur.concat(ref.id) }); ok++;
+    } catch (x) { console.error(x); toast(x && x.message === 'image' ? 'Šo failu neizdevās atvērt kā attēlu.' : 'Foto neizdevās saglabāt. Pārbaudi interneta savienojumu un mēģini vēlreiz.'); }
+  }
+  photoBusy = false; if (ok) toast(ok === 1 ? 'Foto pievienots.' : 'Pievienoti ' + ok + ' foto.'); render();
+}
+function dropPhotos(st) { if (st && Array.isArray(st.ph) && backend) st.ph.forEach(id => { backend.delPhoto(id).catch(() => {}); }); }
+function viewPhotos(startId, at) {
+  const st = data.starts.get(startId); if (!st || !staff) return; const ids = st.ph || [], id = ids[at]; if (!id) return;
+  const box = h('div', { style: 'min-height:120px;display:flex;flex-direction:column;gap:8px;align-items:center' }, h('p', { class: 'note', text: 'Ielādē' }));
+  const acts = [];
+  if (ids.length > 1) acts.push({ label: 'Nākamais (' + ((at + 1) % ids.length + 1) + ' no ' + ids.length + ')', kind: '', run: () => { setTimeout(() => viewPhotos(startId, (at + 1) % ids.length), 0); } });
+  if (canWrite()) acts.push({ label: 'Dzēst foto', kind: 'danger', run: () => { backend.delPhoto(id).catch(() => {}); patchStart(startId, { ph: ids.filter(x => x !== id) }); render(); } });
+  acts.push({ label: 'Aizvērt' });
+  ask(nameOf(st) + ' · ' + photoWord(st.disc).toLowerCase() + (ids.length > 1 ? ' ' + (at + 1) + ' no ' + ids.length : ''), [box], acts);
+  backend.getPhoto(id).then(d => { if (!d || !d.img) { box.replaceChildren(h('p', { class: 'note', text: 'Foto nav atrasts.' })); return; }
+    const bin = atob(d.img), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([u8], { type: 'image/jpeg' }));
+    box.replaceChildren(h('img', { src: url, alt: photoWord(st.disc), style: 'max-width:100%;max-height:58vh;border-radius:6px;border:1px solid var(--line)' }), h('a', { href: url, target: '_blank', rel: 'noopener', class: 'note', text: 'Atvērt pilnā izmērā' }));
+  }).catch(() => { box.replaceChildren(h('p', { class: 'note', text: 'Foto neizdevās ielādēt.' })); });
+}
+function photoLink(startId) {
+  const st = data.starts.get(startId), n = st && Array.isArray(st.ph) ? st.ph.length : 0; if (!staff || !n) return null;
+  return h('div', { class: 'tools', style: 'margin-top:8px' }, st.ph.map((_, i) => h('button', { class: 'chip', type: 'button', text: photoWord(st.disc) + (n > 1 ? ' ' + (i + 1) : ''), onclick: ev => { ev.stopPropagation(); viewPhotos(startId, i); } })));
+}
+function renderPhotoBar() {
+  const bar = $('e-photos'), st = ui.entry && data.starts.get(ui.entry); if (!st || !staff) { bar.hidden = true; return; }
+  const ids = st.ph || [], w = canWrite(), inp = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true, onchange: () => { const f = [...inp.files]; inp.value = ''; if (f.length) addPhotos(st.id, f); } });
+  bar.hidden = false;
+  bar.replaceChildren(h('span', { class: 'note', style: 'flex:1;min-width:120px', text: (DISC[st.disc].kind === 'sil' || st.disc === 'EZ' ? 'Aizpildītā protokola foto' : 'Mērķa foto') + ' · ' + ids.length }),
+    ...ids.map((_, i) => h('button', { class: 'chip', type: 'button', text: 'Foto ' + (i + 1), onclick: () => viewPhotos(st.id, i) })),
+    h('button', { class: 'chip on', type: 'button', disabled: !w || photoBusy || ids.length >= 6, text: photoBusy ? 'Saglabā…' : 'Pievienot foto', onclick: () => inp.click() }), inp);
 }
 
 function initExtra() {

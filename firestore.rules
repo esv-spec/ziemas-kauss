@@ -58,6 +58,21 @@ service cloud.firestore {
       allow read, update, delete: if isStaff();
     }
 
+    // Protokolu un merku fotografijas pie rezultata: lasa un raksta tikai tiesnesi.
+    // Apstiprinata posma foto nevar ne pievienot, ne dzest.
+    function keyLocked(k) {
+      return exists(/databases/$(database)/documents/locks/$(k));
+    }
+    match /photos/{id} {
+      allow read: if isStaff();
+      allow create: if isStaff()
+        && request.resource.data.keys().hasOnly(['pk', 'disc', 'sid', 'w', 'h', 'img', 't'])
+        && request.resource.data.pk is string && request.resource.data.pk.matches('p[1-8]')
+        && request.resource.data.img is string && request.resource.data.img.size() < 900000
+        && !keyLocked(request.resource.data.pk);
+      allow delete: if isStaff() && !keyLocked(resource.data.pk);
+    }
+
     // Katrs redz tikai savu staff ierakstu. No lapas to mainit nevar.
     match /staff/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
