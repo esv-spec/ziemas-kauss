@@ -2267,6 +2267,12 @@ async function rsGo(plan, del) {
     h('p', { class: 'note', text: 'Pašreizējā stāvokļa kopija pirms atjaunošanas ir lejupielāžu mapē.' })],
     [{ label: 'Pārlādēt lapu', kind: 'go', run: () => { location.reload(); } }]);
 }
+/* Pārbaudes āķi galvenajam tiesnesim: stāvokļa momentuzņēmums lapas atmiņā, plāns un atjaunošana no tā. Datus neatgriež, tikai nosaukumus un skaitus. */
+const rsSnaps = {}, rsNeedOwner = () => { if (!owner || !backend) throw new Error('Vajag galvenā tiesneša pieslēgšanos'); };
+window.zkSnapshot = async name => { rsNeedOwner(); const docs = await backend.dump(BK_COLS, ''); rsSnaps[name || 'a'] = { what: 'Latvijas Ziemas kauss, rezerves kopija', site: 'ziemaskauss.sk10.lv', made: new Date().toISOString(), by: userEmail, docs }; return docs.length; };
+window.zkRestorePlan = async (name, del) => { rsNeedOwner(); const p = await rsPlan(rsSnaps[name || 'a']), pub = ['stages', 'regs', 'locks', 'archive', 'gallery', 'desk'];
+  return { put: p.put.map(x => rsLabel(x.path) + (x.isNew ? ' +' : ' ≠')), lockPut: p.lockPut, extra: p.extra.map(x => x.path[0] + (pub.includes(x.path[0]) ? '/' + x.path[1] : '')), lockExtra: p.lockExtra, rel: p.rel.map(x => x.slot), relExtra: p.relExtra.map(x => x.slot || x.strayPath.join('/')), stray: p.stray.map(x => x.join('/')), claim: p.claim.map(x => x.slot), skipped: p.skipped.length, opened: p.touched(!!del) }; };
+window.zkRestoreRun = async (name, del) => { rsNeedOwner(); return rsRun(await rsPlan(rsSnaps[name || 'a']), !!del); };
 /* Pārbaude bez lejupielādes: tikai skaits un izmērs, bez datiem. */
 window.zkBackupCheck = async () => { if (!owner || !backend) throw new Error('Vajag galvenā tiesneša pieslēgšanos'); const docs = await backend.dump(BK_COLS, ''), c = {}, js = JSON.stringify(docs); docs.forEach(x => { c[x.path[0]] = (c[x.path[0]] || 0) + 1; }); return { counts: c, bytes: js.length, ts: (js.match(/"__ts"/g) || []).length, rawTs: /"seconds":\d+,"nanoseconds"/.test(js) }; };
 function jrCsv() {
