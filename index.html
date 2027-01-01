@@ -140,7 +140,7 @@ table.sl{width:100%;border-collapse:collapse;table-layout:fixed}
 .me-h{font-family:var(--display);font-size:19px;font-weight:800;letter-spacing:.02em}
 .me-row{display:flex;gap:8px}.me-row input{flex:1;min-width:0;height:46px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;font-size:17px;font-weight:700;letter-spacing:.06em;background:var(--surface);color:var(--ink)}
 .me-list li{flex-wrap:wrap;padding:8px 12px}.me-list li.todo{border-left:5px solid var(--warn);padding-left:7px}
-.me-list .who{flex:1 1 100%;padding:0}.me-at{flex:1;min-width:0;font-weight:700;font-size:15px}.me-list li.todo .me-at{color:var(--warn)}
+.me-list .who{flex:1 1 100%;padding:0}.me-at{flex:1;min-width:0;font-weight:700;font-size:15px}.me-list li.todo .me-at{color:var(--warn)}.me-at small{display:block;margin-top:3px;font-size:13px;font-weight:500;color:var(--muted)}
 .sl-state{font-weight:700;font-size:14px;padding:9px 12px;border-radius:8px;background:var(--soft);border-left:5px solid var(--muted)}
 .sl-state.open{border-left-color:var(--warn)}.sl-state.ok{border-left-color:var(--ok)}
 .issbox{background:var(--surface);border:1px solid var(--line);border-radius:10px}.issbox.bad{border-color:var(--accent)}
@@ -1522,7 +1522,8 @@ function renderMe() {
   const who = person(me.sid), list = meStarts(), here = me.n === ui.stage, rows = [];
   if (here) for (const s of list) { const g = groupOf(s.disc), at = g && slotOf(s), can = g && !at && meCanPick(g);
     rows.push(h('li', { class: g && !at ? 'todo' : '' }, h('span', { class: 'who' }, DISC[s.disc].name || DISC[s.disc].short, s.disc === 'SPG' ? null : h('small', { text: s.kl || 'SP1' })),
-      h('span', { class: 'me-at' }, !g ? 'Brīvā secībā no plkst. 11:00, vieta nav jāizvēlas' : at ? slotText(g, at) : 'Vieta vēl nav izvēlēta'),
+      h('span', { class: 'me-at' }, !g ? 'Brīvā secībā no plkst. 11:00, vieta nav jāizvēlas' : at ? slotText(g, at) : 'Vieta vēl nav izvēlēta',
+        g && !at && !can && okAt(ui.stage, g) ? h('small', { text: 'Šīs disciplīnas startu saraksts jau ir apstiprināts. Vietu piešķir galvenais tiesnesis pie reģistrācijas galda.' }) : null),
       can ? h('button', { class: 'btn', type: 'button', text: 'Izvēlēties vietu', onclick: () => meAim(s.disc) }) : null)); }
   const missing = here ? ORDER.filter(k => !list.some(s => s.disc === k)).map(k => DISC[k].short) : [];
   const anyTodo = here && list.some(s => groupOf(s.disc) && !slotOf(s));
