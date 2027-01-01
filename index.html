@@ -1244,8 +1244,8 @@ function initAuth() {
 
 /* Datu ielāde no organizatora puses (iepriekšējo posmu rezultāti). Strādā tikai pieslēgtam tiesnesim, tiesības pārbauda datubāzes noteikumi. */
 /* Nesašķiroto foto saraksts un posma starti (tiesnesim), lai skenētus mērķus un protokolus varētu piesaistīt dalībniekam. */
-window.zkInbox = () => staff ? inboxList(null, null).map(x => ({ id: x.pid, pk: x.pk, disc: x.disc })) : [];
-window.zkStarts = (stage, disc) => [...data.starts.values()].filter(x => x.stage === stage && x.disc === disc).map(x => ({ key: x.key, name: (person(x.shooter) || {}).name, by: (person(x.shooter) || {}).by, kl: x.kl, sl: slotOf(x), sh: x.sh || [], ph: x.ph || [] }));
+window.zkInbox = () => staff ? inboxList(null, null).map(x => ({ id: x.pid, pk: x.pk, disc: x.disc, r: x.r })) : [];
+window.zkStarts = (stage, disc) => [...data.starts.values()].filter(x => x.stage === stage && x.disc === disc).map(x => ({ key: x.key, name: (person(x.shooter) || {}).name, by: (person(x.shooter) || {}).by, kl: x.kl, sl: slotOf(x), sh: x.sh || [], ph: x.ph || [], pr: x.pr || {} }));
 window.zkImport = async payload => { if (!staff || !backend) throw new Error('Vajag tiesneša pieslēgšanos'); return 'ok ' + await backend.importDocs(payload.docs); };
 
 async function connect() {
@@ -1938,27 +1938,42 @@ async function addPhotos(startId, files) {
   photoBusy = false; if (ok) toast(ok === 1 ? 'Foto pievienots.' : 'Pievienoti ' + ok + ' foto.'); render();
 }
 function dropPhotos(st) { if (st && Array.isArray(st.ph) && backend) st.ph.forEach(id => { backend.delPhoto(id).catch(() => {}); }); }
-function showPhoto(id, title, acts) {
+/* Foto pagriešana. Pats attēls datubāzē nemainās: pie starta glabājas pr = {foto id: 90|180|270} (grādi pulksteņrādītāja virzienā),
+   nesašķirotam foto desk/inbox m.{id}.r. Tiesneša pagriezienu redz visi, apmeklētājs var pagriezt tikai savā ekrānā. */
+const photoRot = (st, id) => (st && st.pr && st.pr[id]) || 0;
+function setPhotoRot(startId, id, deg) { const st = data.starts.get(startId); if (!st) return; const pr = Object.assign({}, st.pr || {}); if (deg) pr[id] = deg; else delete pr[id]; patchStart(startId, { pr }); }
+function showPhoto(id, title, acts, rot, save) {
+  rot = rot || 0;
   const box = h('div', { style: 'min-height:120px;display:flex;flex-direction:column;gap:8px;align-items:center' }, h('p', { class: 'note', text: 'Ielādē' }));
   ask(title, [box], acts.concat([{ label: 'Aizvērt' }]));
-  backend.getPhoto(id).then(d => { if (!d || !d.img) { box.replaceChildren(h('p', { class: 'note', text: 'Foto nav atrasts.' })); return; }
+  backend.getPhoto(id).then(async d => { if (!d || !d.img) { box.replaceChildren(h('p', { class: 'note', text: 'Foto nav atrasts.' })); return; }
     const bin = atob(d.img), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-    const url = URL.createObjectURL(new Blob([u8], { type: 'image/jpeg' }));
-    box.replaceChildren(h('img', { src: url, alt: title, style: 'max-width:100%;max-height:58vh;border-radius:6px;border:1px solid var(--line)' }), h('a', { href: url, target: '_blank', rel: 'noopener', class: 'note', text: 'Atvērt pilnā izmērā' }));
+    const url0 = URL.createObjectURL(new Blob([u8], { type: 'image/jpeg' }));
+    const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('image')); i.src = url0; });
+    const img = h('img', { alt: title, 'data-rot': '0', style: 'max-width:100%;max-height:58vh;border-radius:6px;border:1px solid var(--line)' }), link = h('a', { target: '_blank', rel: 'noopener', class: 'note', text: 'Atvērt pilnā izmērā' });
+    let seq = 0;
+    const draw = async () => { const my = ++seq; let url = url0;
+      if (rot) { const side = rot % 180 !== 0, c = document.createElement('canvas'); c.width = side ? im.naturalHeight : im.naturalWidth; c.height = side ? im.naturalWidth : im.naturalHeight;
+        const x = c.getContext('2d'); x.translate(c.width / 2, c.height / 2); x.rotate(rot * Math.PI / 180); x.drawImage(im, -im.naturalWidth / 2, -im.naturalHeight / 2);
+        const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9)); if (my !== seq || !blob) return; url = URL.createObjectURL(blob); }
+      img.src = url; link.href = url; img.setAttribute('data-rot', String(rot)); };
+    const turn = h('button', { class: 'chip', type: 'button', text: 'Pagriezt', onclick: () => { rot = (rot + 90) % 360; draw(); if (save) save(rot); } });
+    await draw();
+    box.replaceChildren(...[img, h('div', { class: 'tools', style: 'justify-content:center;align-items:center' }, turn, link), save ? h('p', { class: 'note', style: 'margin:0', text: 'Pagriezienu saglabā, un tā foto redz visi.' }) : null].filter(Boolean));
   }).catch(() => { box.replaceChildren(h('p', { class: 'note', text: 'Foto neizdevās ielādēt.' })); });
 }
 function viewPhotos(startId, at) {
   const st = data.starts.get(startId); if (!st || !backend) return; const ids = st.ph || [], id = ids[at]; if (!id) return;
   const acts = [];
   if (ids.length > 1) acts.push({ label: 'Nākamais (' + ((at + 1) % ids.length + 1) + ' no ' + ids.length + ')', kind: '', run: () => { setTimeout(() => viewPhotos(startId, (at + 1) % ids.length), 0); } });
-  if (canWrite()) acts.push({ label: 'Dzēst foto', kind: 'danger', run: () => { backend.delPhoto(id).catch(() => {}); patchStart(startId, { ph: ids.filter(x => x !== id) }); render(); } });
-  showPhoto(id, nameOf(st) + ' · ' + photoWord(st.disc).toLowerCase() + (ids.length > 1 ? ' ' + (at + 1) + ' no ' + ids.length : ''), acts);
+  if (canWrite()) acts.push({ label: 'Dzēst foto', kind: 'danger', run: () => { backend.delPhoto(id).catch(() => {}); const p = { ph: ids.filter(x => x !== id) }; if (st.pr && st.pr[id]) { p.pr = Object.assign({}, st.pr); delete p.pr[id]; } patchStart(startId, p); render(); } });
+  showPhoto(id, nameOf(st) + ' · ' + photoWord(st.disc).toLowerCase() + (ids.length > 1 ? ' ' + (at + 1) + ' no ' + ids.length : ''), acts, photoRot(st, id), canWrite() ? deg => setPhotoRot(startId, id, deg) : null);
 }
 /* Nesašķirotie foto: skenēti mērķi vai protokoli, kas ielādēti kaudzē un vēl nav piesaistīti dalībniekam.
    desk/inbox  m.{foto id} = {pk, disc, t}  (redz tikai tiesneši). Foto pazūd no saraksta, kad tā id ir kāda starta ph sarakstā. */
 function inboxList(stage, disc) {
   const used = new Set(); for (const s of data.starts.values()) (s.ph || []).forEach(id => used.add(id));
-  const out = []; for (const [k, v] of data.desk) if (k.startsWith('inbox_') && v && v.pk && !used.has(k.slice(6)) && (stage === null || v.pk === 'p' + stage) && (disc === null || v.disc === disc)) out.push({ pid: k.slice(6), pk: v.pk, disc: v.disc, t: v.t || 0 });
+  const out = []; for (const [k, v] of data.desk) if (k.startsWith('inbox_') && v && v.pk && !used.has(k.slice(6)) && (stage === null || v.pk === 'p' + stage) && (disc === null || v.disc === disc)) out.push({ pid: k.slice(6), pk: v.pk, disc: v.disc, t: v.t || 0, r: v.r || 0 });
   return out.sort((a, b) => a.t - b.t);
 }
 let bulkBusy = false;
@@ -1977,7 +1992,7 @@ function renderInbox() {
   const box = $('inbox-box'); $('bulk-open').hidden = !staff; $('bulk-open').disabled = bulkBusy; $('bulk-open').textContent = bulkBusy ? 'Ielādē…' : 'Ielādēt skenētos foto';
   const list = staff ? inboxList(ui.stage, ui.disc) : []; box.hidden = !list.length; if (!list.length) return;
   const w = canWrite();
-  box.replaceChildren(h('b', { text: 'Nesašķiroti foto · ' + list.length }), h('div', { class: 'tools' }, list.map((x, i) => h('button', { class: 'chip', type: 'button', text: 'Foto ' + (i + 1), onclick: () => showPhoto(x.pid, 'Nesašķirots foto ' + (i + 1) + ' no ' + list.length, w ? [{ label: 'Dzēst foto', kind: 'danger', run: () => { backend.delPhoto(x.pid).catch(() => {}); data.desk.delete('inbox_' + x.pid); enqueue('desk/inbox_' + x.pid, { type: 'delete' }); render(); } }] : []) }))),
+  box.replaceChildren(h('b', { text: 'Nesašķiroti foto · ' + list.length }), h('div', { class: 'tools' }, list.map((x, i) => h('button', { class: 'chip', type: 'button', text: 'Foto ' + (i + 1), onclick: () => showPhoto(x.pid, 'Nesašķirots foto ' + (i + 1) + ' no ' + list.length, w ? [{ label: 'Dzēst foto', kind: 'danger', run: () => { backend.delPhoto(x.pid).catch(() => {}); data.desk.delete('inbox_' + x.pid); enqueue('desk/inbox_' + x.pid, { type: 'delete' }); render(); } }] : [], x.r, w ? deg => { const k = 'inbox_' + x.pid; data.desk.set(k, Object.assign({ id: k }, data.desk.get(k), { r: deg })); enqueue('desk/' + k, { type: 'set', data: { r: deg } }); renderInbox(); } : null) }))),
     h('p', { class: 'note', text: 'Šie foto vēl nav piesaistīti dalībniekam. Claude tos sašķiro pēc uzlīmes vai protokola, nolasa rezultātu un pēc Tava apstiprinājuma pievieno pie dalībnieka.' }));
 }
 function photoLink(startId) {
@@ -2311,7 +2326,7 @@ const HELP = {
     ['4. Rezultāti', 'ul', [
       'Atver cilni **Rezultāti** un augšā izvēlies **disciplīnu** un **posmu** (datuma flīzi).',
       'Ieskaites **Kopējā**, **SP2 (Klasika)** un **Juniori** pārslēdz ar pogām virs tabulas.',
-      'Pieskaries dalībnieka rindai, lai redzētu katra šāviena vērtību. Ja pie vārda ir atzīme **FOTO**, turpat atveras aizpildītā protokola vai mērķa fotogrāfija.',
+      'Pieskaries dalībnieka rindai, lai redzētu katra šāviena vērtību. Ja pie vārda ir atzīme **FOTO**, turpat atveras aizpildītā protokola vai mērķa fotogrāfija. Ja tā ir sāniski, spied **Pagriezt**.',
       'Uzraksts **Provizoriski rezultāti** nozīmē, ka galvenais tiesnesis posmu vēl nav apstiprinājis. Pēc apstiprināšanas tur rakstīts **Rezultāti apstiprināti**.',
       'Cilnē **Kopvērtējums** ir sezonas vērtējums. Tajā skaita četrus labākos posmus no astoņiem.',
       'Tabulu var nokopēt vai lejupielādēt ar pogām zem tās.']],
@@ -2365,6 +2380,7 @@ const HELP = {
       'Atvērtam dalībniekam spied **Pievienot foto**, vienam rezultātam līdz 6 foto. Siluetos fotografē aizpildīto protokolu, Eiropas zvēros, Snaiperī 25 un Skrejošajā mežacūkā mērķi.',
       'Siluetu pāra protokola foto pievieno abiem pāra dalībniekiem.',
       'Daudzus skenētus mērķus uzreiz ielādē ar **Ielādēt skenētos foto**. Tie parādās sarakstā "Nesašķiroti foto", un galvenais tiesnesis tos piesaista dalībniekiem. Skenē kā JPG vai PNG, PDF neder.',
+      'Mērķi drīkst fotografēt ar telefonu stāvus, lai tas aizpilda visu kadru. Pēc tam atver foto un spied **Pagriezt**, līdz mērķis ir lasāms. Pagriezienu saglabā, un tā foto redz arī apmeklētāji. Apstiprinātā posmā pagriezienu vairs nesaglabā.',
       'Foto ir publiski redzami pie rezultāta, tāpēc kadrā neliec neko lieku.',
       'Pogu **Ielīmēt rezultātus** lieto tikai ar galvenā tiesneša sagatavotu bloku.']],
     ['7. Apstrīdēšana un labojumi', 'ul', [
