@@ -1831,7 +1831,7 @@ function renderNolikums() {
     const d = h('details', { class: 'nolp', 'data-p': part.id }, h('summary', null, h('span', null, h('b', { text: part.title }), h('small', { text: fq ? 'Atrasts: ' + n : part.meta })), h('i')), body);
     d.open = fq ? true : openIds.has(part.id); return d;
   }).filter(Boolean));
-  const hb = $('nol-hits'); hb.hidden = !fq; if (fq) hb.textContent = hits ? 'Atrastas ' + hits + ' vietas ar "' + q + '".' : 'Nolikumā nav atrasts "' + q + '".';
+  const hb = $('nol-hits'); hb.hidden = !fq; if (fq) hb.textContent = hits ? 'Meklējot "' + q + '", atrasto vietu skaits: ' + hits + '.' : 'Nolikumā nav atrasts "' + q + '".';
   nolState.built = true;
 }
 function nolGoto(ref) {
