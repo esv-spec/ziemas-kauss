@@ -343,6 +343,14 @@ dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font
 .nolb figcaption{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:4px}
 .nolb mark{background:#ffe27a;color:inherit;border-radius:2px}
 #nol-q{margin:10px 0 8px}
+.gal{margin:10px 0 12px}
+.gal-h{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.gal-h button{margin-left:auto;height:30px;padding:0 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);font-family:var(--body);font-weight:700;font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink)}
+.gal-s{display:flex;gap:8px;overflow-x:auto;padding:3px 2px 9px;scroll-snap-type:x proximity}
+.gal-s button{flex:none;height:96px;padding:0;border:2px solid #fff;border-radius:6px;overflow:hidden;background:#dfe6ee;box-shadow:0 1px 5px rgba(12,27,46,.28);cursor:pointer;scroll-snap-align:start}
+.gal-s button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.gal-s img{display:block;height:100%;width:auto}
+.gal-cap{font-weight:700;text-align:center}
 </style>
 </head>
 <body>
@@ -451,6 +459,7 @@ dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font
 
 <section class="view" id="v-rezultati" hidden>
   <div class="dh"><img id="res-icon" alt=""><div><b id="res-title"></b><span id="res-meta"></span></div></div>
+  <div class="gal" id="gal-res" hidden></div>
   <div class="seg" id="res-cats" role="group" aria-label="Ieskaite"></div>
   <p class="sum-line" id="res-sum"></p>
   <div class="scroll" id="res-scroll"><table class="t"><thead><tr id="res-head"></tr></thead><tbody id="res-body"></tbody></table></div>
@@ -462,6 +471,7 @@ dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font
 
 <section class="view" id="v-kopvertejums" hidden>
   <div class="dh"><img id="sea-icon" alt=""><div><b id="sea-title"></b><span>Sezonas kopvērtējums · 4 labākie rezultāti no 8</span></div></div>
+  <div class="gal" id="gal-sea" hidden></div>
   <div class="seg" id="sea-cats" role="group" aria-label="Ieskaite"></div>
   <p class="sum-line" id="sea-sum"></p>
   <div class="scroll" id="sea-scroll"><table class="t"><thead><tr id="sea-head"></tr></thead><tbody id="sea-body"></tbody></table></div>
@@ -476,6 +486,7 @@ dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font
   <div class="seg ar-d" id="ar-discs" role="group" aria-label="Disciplīna"></div>
   <div class="seg" id="ar-cats" role="group" aria-label="Ieskaite"></div>
   <p class="sum-line" id="ar-sum"></p>
+  <div class="gal" id="gal-ar" hidden></div>
   <div class="ar-top" id="ar-top" hidden></div>
   <div class="scroll" id="ar-scroll" hidden><table class="t"><thead><tr id="ar-head"></tr></thead><tbody id="ar-body"></tbody></table></div>
   <div class="empty" id="ar-empty" hidden></div>
@@ -726,6 +737,12 @@ function fbBackend(f) {
     /* Rezerves kopija: visi kolekcijas dokumenti zkImport formā. Laika zīmogi kļūst par {__ts: ms}. */
     async dump(cols, pk) { const out = [], plainTs = v => v && typeof v.toMillis === 'function' ? { __ts: v.toMillis() } : Array.isArray(v) ? v.map(plainTs) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plainTs(x)])) : v;
       for (const c of cols) { const col = f.collection(f.db, c), qs = await f.getDocs(c === 'photos' ? f.query(col, f.where('pk', '==', pk)) : col); qs.forEach(d => out.push({ path: [c, d.id], data: plainTs(d.data()) })); } return out; },
+    /* Galerija: gallery/{pk} = {items:[{id, cap, th, w, h}]} (sīktēli vienā dokumentā), gphotos/{id} = {pk, w, h, img} (pilnais attēls). */
+    async galGet(pk) { const s = await f.getDoc(f.doc(f.db, 'gallery', pk)); return s.exists() ? s.data() : null; },
+    galSet(pk, d) { return f.setDoc(f.doc(f.db, 'gallery', pk), d); },
+    gphotoAdd(d) { return f.addDoc(f.collection(f.db, 'gphotos'), Object.assign({}, d, { t: f.serverTimestamp() })); },
+    async gphotoGet(id) { const s = await f.getDoc(f.doc(f.db, 'gphotos', id)); return s.exists() ? s.data() : null; },
+    gphotoDel(id) { return f.deleteDoc(f.doc(f.db, 'gphotos', id)); },
     async archive() { const qs = await f.getDocs(f.collection(f.db, 'archive')), out = []; qs.forEach(d => out.push(Object.assign({ id: d.id }, d.data()))); return out; },
     newId: () => 'k' + Array.from(crypto.getRandomValues(new Uint8Array(9)), b => (b % 36).toString(36)).join(''),
     async get(p) { const l = loc(p); if (l.direct) { const s0 = await f.getDoc(l.ref); return s0.exists() ? s0.data() : null; } const s = await f.getDoc(l.ref), v = s.exists() && s.data()[l.fld] && s.data()[l.fld][l.key]; if (!v) return null; return l.fld === 's' ? Object.assign({}, v, startParts(p.slice(p.indexOf('/') + 1))) : v; },
@@ -1137,6 +1154,7 @@ function render() {
   renderLock();
   $('ent-print').textContent = ui.disc === 'BR25' ? 'Drukāt mērķu uzlīmes' : 'Drukāt protokolu';
   if (ui.tab === 'registracija') { renderReg(); renderRegBar(); renderApps(); } else if (ui.tab === 'pieteikties') renderApply(); else if (ui.tab === 'starti') renderStarts(); else if (ui.tab === 'ievade') { renderEntry(); renderPhotoBar(); renderInbox(); } else if (ui.tab === 'rezultati') renderResults(); else if (ui.tab === 'kopvertejums') renderSeason(); else if (ui.tab === 'arhivs') renderArchive();
+  renderGalleries();
 }
 /* Apmeklētājam, kurš pats posmu nav izvēlējies, starti rāda nākamo posmu, rezultāti pēdējo notikušo. */
 function route() { const t = location.hash.replace('#', ''), prev = ui.tab; if (TABS.includes(t)) ui.tab = t; if (ui.tab !== prev) { const m = $('main'); if (m) m.scrollTop = 0; scrollTo(0, 0); } if (!staff && !ui.touched) ui.stage = ui.tab === 'starti' ? defaultStage() : publicStage(); render(); }
@@ -1822,8 +1840,54 @@ function nolGoto(ref) {
   const d = $('nol-body').querySelector('details[data-p="' + part.id + '"]'); if (d) d.open = true;
   const el = document.getElementById('n-' + m[1] + '-' + m[2]); if (!el) return; el.classList.add('hit'); setTimeout(() => el.scrollIntoView({ block: 'center' }), 500);
 }
+/* ---------- Foto galerija: posma, sezonas un arhīva sezonu bildes. Pievieno un dzēš tikai galvenais tiesnesis. ---------- */
+const GAL_MAX = 24, gal = { cache: new Map(), wait: new Set(), busy: false, sig: {} };
+function galLoad(pk) { if (gal.cache.has(pk) || gal.wait.has(pk) || !backend) return; gal.wait.add(pk);
+  backend.galGet(pk).then(d => { gal.cache.set(pk, d && Array.isArray(d.items) ? d.items : []); }, () => { gal.cache.set(pk, []); }).then(() => { gal.wait.delete(pk); renderGalleries(); }); }
+function galBox(id, pk, label) {
+  const el = $(id); if (!el) return; if (!pk || !backend) { el.hidden = true; return; }
+  if (!gal.cache.has(pk)) { galLoad(pk); el.hidden = true; return; }
+  const items = gal.cache.get(pk), sig = pk + '|' + items.map(x => x.id).join(',') + '|' + owner + '|' + gal.busy;
+  el.hidden = !items.length && !owner; if (el.hidden || gal.sig[id] === sig) return; gal.sig[id] = sig;
+  const inp = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true, onchange: ev => { const fs = [...ev.target.files]; ev.target.value = ''; galAdd(pk, fs); } });
+  el.replaceChildren(h('div', { class: 'gal-h' }, h('span', { text: label + (items.length ? ' · ' + items.length : '') }),
+      owner ? h('button', { type: 'button', text: gal.busy ? 'Saglabā…' : 'Pievienot foto', disabled: gal.busy, onclick: () => inp.click() }) : null, owner ? inp : null),
+    items.length ? h('div', { class: 'gal-s' }, ...items.map((x, i) => h('button', { type: 'button', 'aria-label': x.cap || 'Foto ' + (i + 1), onclick: () => galView(pk, i) }, h('img', { src: 'data:image/jpeg;base64,' + x.th, alt: x.cap || '', width: Math.round(96 * x.w / x.h), height: 96, loading: 'lazy' }))))
+      : h('p', { class: 'note', text: 'Galerijā vēl nav nevienas bildes. Apmeklētāji šo joslu neredz, kamēr tā ir tukša.' }));
+}
+async function galAdd(pk, files) {
+  if (!owner || gal.busy || !files.length) return; const items = (gal.cache.get(pk) || []).slice(), room = GAL_MAX - items.length;
+  if (room <= 0) { toast('Galerijā var būt līdz ' + GAL_MAX + ' bildēm.'); return; }
+  gal.busy = true; renderGalleries(); let ok = 0;
+  for (const f of files.slice(0, room)) {
+    try { const full = await shrink(f, 1600, 330000), th = await shrink(f, 360, 20000), ref = await backend.gphotoAdd({ pk, w: full.w, h: full.h, img: full.img });
+      items.push({ id: ref.id, cap: '', th: th.img, w: th.w, h: th.h }); await backend.galSet(pk, { items, t: Date.now() }); gal.cache.set(pk, items.slice()); ok++;
+    } catch (x) { console.error(x); toast(x && x.message === 'image' ? 'Šo failu neizdevās atvērt kā attēlu.' : 'Bildi neizdevās saglabāt. Pārbaudi internetu un mēģini vēlreiz.'); }
+  }
+  gal.busy = false; if (ok) toast((ok === 1 ? 'Pievienota 1 bilde' : 'Pievienotas ' + ok + ' bildes') + (files.length > room ? '. Pārējās neietilpa, galerijā var būt līdz ' + GAL_MAX + '.' : '.')); renderGalleries();
+}
+async function galSave(pk, items) { await backend.galSet(pk, { items, t: Date.now() }); gal.cache.set(pk, items); renderGalleries(); }
+function galView(pk, at) {
+  const items = gal.cache.get(pk) || [], x = items[at]; if (!x) return; const n = items.length, go = d => () => { setTimeout(() => galView(pk, (at + d + n) % n), 0); };
+  const box = h('div', { style: 'min-height:120px;display:flex;flex-direction:column;gap:8px;align-items:center' }, h('img', { src: 'data:image/jpeg;base64,' + x.th, alt: '', style: 'max-width:100%;max-height:58vh;border-radius:6px;filter:blur(2px)' }));
+  const acts = []; if (n > 1) acts.push({ label: 'Iepriekšējā', run: go(-1) }, { label: 'Nākamā', kind: '', run: go(1) });
+  if (owner) acts.push({ label: 'Mainīt parakstu', run: () => { setTimeout(() => galCaption(pk, at), 0); } }, { label: 'Dzēst bildi', kind: 'danger', run: () => { backend.gphotoDel(x.id).catch(() => {}); galSave(pk, items.filter(y => y.id !== x.id)).then(() => toast('Bilde izdzēsta.'), () => toast('Neizdevās izdzēst.')); } });
+  ask('Foto ' + (at + 1) + ' no ' + n, [box, x.cap ? h('p', { class: 'gal-cap', text: x.cap }) : null], acts.concat([{ label: 'Aizvērt' }]));
+  backend.gphotoGet(x.id).then(d => { if (!d || !d.img) return; const bin = atob(d.img), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([u8], { type: 'image/jpeg' })); box.replaceChildren(h('img', { src: url, alt: x.cap || 'Sacensību foto', style: 'max-width:100%;max-height:58vh;border-radius:6px;border:1px solid var(--line)' }), h('a', { href: url, target: '_blank', rel: 'noopener', class: 'note', text: 'Atvērt pilnā izmērā' })); }).catch(() => {});
+}
+function galCaption(pk, at) {
+  const items = (gal.cache.get(pk) || []).slice(), x = items[at]; if (!x) return; const inp = h('input', { class: 'field', type: 'text', maxlength: '120', value: x.cap || '', placeholder: 'piemēram, SP40 uzvarētāji' });
+  ask('Bildes paraksts', [h('p', { class: 'note', text: 'Paraksts ir redzams visiem. Nevajag rakstīt vairāk, kā ir rezultātu tabulā.' }), inp], [{ label: 'Saglabāt', kind: '', run: () => { items[at] = Object.assign({}, x, { cap: inp.value.replace(/\s+/g, ' ').trim() }); galSave(pk, items).then(() => toast('Paraksts saglabāts.'), () => toast('Neizdevās saglabāt.')); } }, { label: 'Atcelt' }]);
+  setTimeout(() => inp.focus(), 50);
+}
+function renderGalleries() {
+  if (ui.tab === 'rezultati') galBox('gal-res', 'p' + ui.stage, ui.stage + '. posma foto');
+  else if (ui.tab === 'kopvertejums') galBox('gal-sea', 'sea14', 'Sezonas foto');
+  else if (ui.tab === 'arhivs') { const s = arSeason(); galBox('gal-ar', s && ar.d === 'top' ? 's' + s.n : '', s ? ROMAN(s.n) + ' sezonas foto' : ''); }
+}
 /* ---------- Rezerves kopija (tikai galvenajam tiesnesim) ---------- */
-const BK_COLS = ['meta', 'stages', 'desk', 'entries', 'locks', 'regs', 'journal', 'archive'];
+const BK_COLS = ['meta', 'stages', 'desk', 'entries', 'locks', 'regs', 'journal', 'archive', 'gallery'];
 function saveJson(name, obj) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj)], { type: 'application/json' })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 async function bkRun(photos) {
   const n = ui.stage, d = new Date(), z = x => String(x).padStart(2, '0'), stamp = today() + '-' + z(d.getHours()) + z(d.getMinutes());
@@ -1939,6 +2003,7 @@ const HELP = {
       '**Apstiprināšana.** Cilnē Rezultāti spied **Apstiprināt posmu**. Logā redzams pabeigto un nepabeigto startu skaits pa disciplīnām. Pēc apstiprināšanas posma reģistrāciju, startus, rezultātus un foto nevar mainīt neviens.',
       '**Labojums pēc apstiprināšanas.** Spied **Atvērt labošanai**, izlabo un apstiprini vēlreiz.',
       '**Tiesnešu konti.** Jaunu kontu izveido Firebase konsolē, pēc tam kontam datubāzē jāpiešķir tiesneša tiesības.',
+      '**Foto galerija.** Cilnē Rezultāti, Kopvērtējums un Arhīvā pie sezonas uzvarētājiem ir josla ar pogu **Pievienot foto**. Vienā galerijā var būt līdz 24 bildēm, tās redz visi. Pieskaroties bildei, vari mainīt parakstu vai bildi dzēst. Nepublicē bildes, par kurām dalībnieks vai bērna vecāki ir lūguši tās nerādīt.',
       '**Rezerves kopija.** Poga **Rezerves kopija** augšējā joslā lejupielādē visus sezonas datus vienā failā. Dari to pēc katra posma apstiprināšanas. Fotogrāfijas lejupielādē atsevišķi katram posmam. Failā ir personas dati, glabā to tikai savā datorā vai LMS krātuvē.',
       '**Personas datu žurnāls.** Poga **Žurnāls** augšējā joslā. Tajā ieraksti katru dalībnieka pieprasījumu par datiem un katru datu aizsardzības pārkāpumu. Žurnāls pats aprēķina termiņu un iezīmē nokavētos ierakstus. To redzi tikai Tu.']],
     ['9. Personas dati', 'ul', [
@@ -1957,6 +2022,7 @@ const HELP = {
       '**Pieteikums un reģistrācija.** Vārds, uzvārds, dzimšanas gads, izvēlētās disciplīnas un klases. Tie vajadzīgi, lai Tevi reģistrētu un noteiktu vecuma grupu un dalības maksu.',
       '**Starti un rezultāti.** Maiņa, logs vai celiņš, katra šāviena vērtība, summa, vieta posmā un kopvērtējumā. Tie vajadzīgi, lai noteiktu un paziņotu sacensību rezultātus.',
       '**Protokolu un mērķu fotogrāfijas.** Tajās ir Tavs vārds un rezultāts, siluetu protokolos arī paraksts. Tās vajadzīgas, lai rezultātu var pārbaudīt un apstrīdēt.',
+      '**Sacensību un apbalvošanas fotogrāfijas.** Sacensībās uzņemtās bildes publicējam vietnes galerijā pie posma rezultātiem, kopvērtējuma un arhīva (nolikuma 19.1. punkts). Ja nevēlies, lai bilde ar Tevi vai Tavu bērnu būtu publicēta, uzraksti mums, un mēs to izņemsim.',
       '**Dalības maksa.** Atzīme, vai maksa par posmu ir samaksāta.',
       '**Drošības tehnikas lapa.** Vārds, uzvārds, dzimšanas gads un paraksts uz papīra.',
       '**Sacensību foto un video.** Sacensībās uzņemtos attēlus organizatori izmanto sacensību atspoguļošanai (nolikuma 19.1. punkts).',
@@ -2028,7 +2094,8 @@ function arRows(s, d) {
     .sort((a, b) => (a.place || 999) - (b.place || 999) || b.sum - a.sum || a.name.localeCompare(b.name, 'lv'));
 }
 function arSeg(boxId, items, cur, pick) { const box = $(boxId); box.hidden = items.length < 2; box.replaceChildren(...items.map(([k, label]) => h('button', { type: 'button', 'aria-pressed': String(k === cur), text: label, onclick: () => pick(k) }))); }
-function renderArchive() {
+function renderArchive() { renderArchive0(); renderGalleries(); }
+function renderArchive0() {
   const hide = (...ids) => ids.forEach(id => { $(id).hidden = true; });
   if (!ar.list) { hide('ar-seasons', 'ar-discs', 'ar-cats', 'ar-top', 'ar-scroll', 'ar-csv'); $('ar-sum').textContent = ''; $('ar-note').textContent = '';
     const e = $('ar-empty'); e.hidden = false;

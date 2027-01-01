@@ -97,6 +97,17 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Foto galerija: siktelu saraksts katram posmam vai sezonai. Lasa visi, raksta tikai galvenais tiesnesis.
+    match /gallery/{id} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+    // Galerijas pilnie atteli. Pec id atver visi, sarakstu redz un raksta tikai galvenais tiesnesis.
+    match /gphotos/{id} {
+      allow get: if true;
+      allow list, create, delete: if isOwner();
+    }
+
     // Viss parejais ir slegts.
     match /{document=**} {
       allow read, write: if false;
