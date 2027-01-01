@@ -156,6 +156,7 @@ table.sl{width:100%;border-collapse:collapse;table-layout:fixed}
 .pin-code{font-family:var(--mono);font-size:30px;font-weight:700;letter-spacing:.14em;text-align:center}
 .pin-at{font-family:var(--display);font-size:20px;font-weight:800;text-align:center;padding:8px;background:var(--soft);border-radius:8px}
 .chip.full{width:100%}
+.rs-del{display:flex;align-items:center;gap:10px;font-weight:700;padding:8px 0}.rs-del input{width:22px;height:22px;flex:none}
 textarea.field{height:170px;padding:10px;font-family:var(--mono);font-size:12px;line-height:1.35;resize:vertical}
 .app{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:8px}
 .app:first-of-type{border-top:0;padding-top:0}
@@ -769,6 +770,10 @@ function fbBackend(f) {
     /* Rezerves kopija: visi kolekcijas dokumenti zkImport formā. Laika zīmogi kļūst par {__ts: ms}. */
     async dump(cols, pk) { const out = [], plainTs = v => v && typeof v.toMillis === 'function' ? { __ts: v.toMillis() } : Array.isArray(v) ? v.map(plainTs) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plainTs(x)])) : v;
       for (const c of cols) { const col = f.collection(f.db, c), qs = await f.getDocs(c === 'photos' ? f.query(col, f.where('pk', '==', pk)) : col); qs.forEach(d => out.push({ path: [c, d.id], data: plainTs(d.data()) })); } return out; },
+    /* Atjaunošana no kopijas: dokuments tieši tāds kā kopijā (bez apvienošanas), {__ts: ms} atkal kļūst par laika zīmogu. Pieteikumu var izveidot tikai ar servera laiku. */
+    putDoc(p, d) { const rev = v => Array.isArray(v) ? v.map(rev) : v && typeof v === 'object' ? (Object.keys(v).length === 1 && typeof v.__ts === 'number' ? (f.Timestamp ? f.Timestamp.fromMillis(v.__ts) : v.__ts) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, rev(x)]))) : v; return f.setDoc(f.doc(f.db, p[0], p[1]), rev(d)); },
+    dropDoc(p) { return f.deleteDoc(f.doc(f.db, p[0], p[1])); },
+    entryPut(id, d) { return f.setDoc(f.doc(f.db, 'entries', id), Object.assign({}, d, { t: f.serverTimestamp() })); },
     /* Galerija: gallery/{pk} = {items:[{id, cap, th, w, h}]} (sīktēli vienā dokumentā), gphotos/{id} = {pk, w, h, img} (pilnais attēls). */
     async galGet(pk) { const s = await f.getDoc(f.doc(f.db, 'gallery', pk)); return s.exists() ? s.data() : null; },
     galSet(pk, d) { return f.setDoc(f.doc(f.db, 'gallery', pk), d); },
@@ -1270,7 +1275,7 @@ function startDemo() {
   if (q0.get('demo') === 'public') { subscribeStarts(); }
   else { owner = q0.get('demo') !== 'judge'; userEmail = 'demo'; setStaff(true); subscribeJournal(); ui.stage = defaultStage(); ui.tab = 'registracija'; }
   /* Tikai demo režīmā: lomas maiņa vienā lapā, lai var pārbaudīt tiesneša un dalībnieka soļus ar vieniem datiem. */
-  window.__zkDemoRole = r => { owner = r === 'owner'; setStaff(r !== 'public'); render(); };
+  window.__zkDemoRole = r => { owner = r === 'owner'; setStaff(r !== 'public'); renderJrBtn(); render(); };
   showBanner('Demo režīms. Ievadītais netiek saglabāts.', 'warn');
   setSync(); render();
 }
@@ -2152,8 +2157,115 @@ function openBackup() {
   ask('Rezerves kopija', [
     h('p', { text: 'Lejupielādē visu sezonas datu kopiju vienā failā: dalībnieki, reģistrācija, samaksas atzīmes, startu sadalījums, rezultāti, pieteikumi, apstiprinājumi, personas datu žurnāls un arhīvs.' }),
     h('p', { text: 'Ieteicams pēc katra posma apstiprināšanas. Fotogrāfijas ir atsevišķā failā katram posmam, jo tās ir lielas.' }),
+    h('p', { text: 'Ar pogu Atjaunot no kopijas izvēlies agrāk saglabātu failu. Lapa vispirms parāda, kas atšķiras, un neko nemaina, kamēr neapstiprini.' }),
     h('p', { class: 'note', text: 'Failā ir personas dati. Glabā to tikai savā datorā vai LMS krātuvē un nesūti tālāk.' })],
-    [{ label: 'Lejupielādēt datus', kind: '', run: () => bkRun(false) }, { label: 'Lejupielādēt ' + n + '. posma foto', run: () => bkRun(true) }, { label: 'Aizvērt' }]);
+    [{ label: 'Lejupielādēt datus', kind: '', run: () => bkRun(false) }, { label: 'Lejupielādēt ' + n + '. posma foto', run: () => bkRun(true) }, { label: 'Atjaunot no kopijas', run: () => { setTimeout(rsOpen, 0); } }, { label: 'Aizvērt' }]);
+}
+/* ---------- Atjaunošana no rezerves kopijas (tikai galvenajam tiesnesim) ----------
+   Salīdzina failu ar pašreizējo datubāzi un raksta tikai to, kas atšķiras vai trūkst. Dokuments pēc atjaunošanas ir tieši tāds kā kopijā.
+   Startu vietas nevar ierakstīt kā parastu dokumentu (noteikumi ļauj tikai vietas un izvēles pāra izveidi), tāpēc tās atbrīvo un piešķir no jauna.
+   Apstiprinātu posmu uz atjaunošanas laiku atver un beigās apstiprinājumu noliek atpakaļ. Pirms rakstīšanas lapa saglabā pašreizējā stāvokļa kopiju. */
+const RS_COLS = BK_COLS.concat(['photos']);
+const RS_NAME = { meta: 'dalībnieku saraksts', stages: 'starti un rezultāti', desk: 'reģistrācijas un samaksas dati', entries: 'tiešsaistes pieteikumi', locks: 'posmu apstiprinājumi', regs: 'pieteikšanās un vietu izvēles stāvoklis', journal: 'personas datu žurnāls', archive: 'arhīvs', gallery: 'foto galerija', pins: 'dalībnieku kodi', photos: 'rezultātu foto', places: 'startu vietas' };
+const canon = v => v && typeof v === 'object' ? (Array.isArray(v) ? '[' + v.map(canon).join(',') + ']' : '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}') : JSON.stringify(v === undefined ? null : v);
+const rsStage = p => p[0] === 'stages' || p[0] === 'slots' ? Number((/^p(\d+)_/.exec(p[1]) || [])[1]) || 0 : p[0] === 'picks' ? Number(p[1].split(':')[1]) || 0 : 0;
+const rsLabel = p => { if (p[0] === 'stages') { const m = /^p(\d+)_(.+)$/.exec(p[1]); return m ? m[1] + '. posms · ' + (DISC[m[2]] ? DISC[m[2]].short : m[2]) : p[1]; } if (p[0] === 'locks') return p[1].slice(1) + '. posma apstiprinājums'; if (p[0] === 'archive') { const n = Number(p[1].slice(1)); return 'arhīvs · ' + (n >= 1 && n <= 39 ? ROMAN(n) + ' sezona' : p[1]); } return RS_NAME[p[0]] + (p[0] === 'desk' || p[0] === 'regs' || p[0] === 'gallery' ? ' · ' + p[1] : ''); };
+async function rsPlan(file) {
+  const bad = m => { throw new Error(m); };
+  if (!file || typeof file !== 'object' || !Array.isArray(file.docs) || file.site !== 'ziemaskauss.sk10.lv' || !/^Latvijas Ziemas kauss, rezerves kopija/.test(file.what || '')) bad('Šis nav Ziemas kausa rezerves kopijas fails.');
+  for (const d of file.docs) if (!d || !Array.isArray(d.path) || d.path.length !== 2 || !RS_COLS.includes(d.path[0]) || typeof d.path[1] !== 'string' || !d.path[1] || d.path[1].includes('/') || !d.data || typeof d.data !== 'object' || Array.isArray(d.data)) bad('Failā ir ieraksts, ko lapa neatpazīst. Nekas nav mainīts.');
+  const isPhotos = file.docs.length > 0 && file.docs.every(d => d.path[0] === 'photos');
+  if (!isPhotos && file.docs.some(d => d.path[0] === 'photos')) bad('Failā ir gan dati, gan foto. Nekas nav mainīts.');
+  const want = new Map(file.docs.map(d => [d.path.join('/'), d])), curDocs = [];
+  if (isPhotos) { for (const pk of new Set(file.docs.map(d => d.data.pk))) { if (!/^p[1-8]$/.test(pk || '')) bad('Foto failā ir nederīgs posms. Nekas nav mainīts.'); curDocs.push(...await backend.dump(['photos'], pk)); } }
+  else curDocs.push(...await backend.dump(BK_COLS, ''));
+  const cur = new Map(curDocs.map(d => [d.path.join('/'), d])), plain = c => c !== 'slots' && c !== 'picks' && c !== 'locks';
+  const put = [], extra = [];
+  for (const [k, d] of want) if (plain(d.path[0]) && (!cur.has(k) || canon(cur.get(k).data) !== canon(d.data))) put.push({ path: d.path, data: d.data, isNew: !cur.has(k) });
+  for (const [k, d] of cur) if (plain(d.path[0]) && !want.has(k)) extra.push({ path: d.path });
+  /* Vietas: D = kopijas izvēles (starts → vieta). */
+  const D = new Map(), skipped = [];
+  for (const d of file.docs) if (d.path[0] === 'picks') { const s = want.get('slots/' + d.data.slot); if (s && s.data.s === d.path[1] && parseSlot(d.data.slot)) D.set(d.path[1], { slot: d.data.slot, n: d.data.n, g: d.data.g, k: d.data.k || '' }); else skipped.push(d.path[1]); }
+  const needSlot = new Set([...D.values()].map(x => x.slot)), cSlot = new Map(), cPick = new Map();
+  for (const d of curDocs) { if (d.path[0] === 'slots') cSlot.set(d.path[1], d.data.s); if (d.path[0] === 'picks') cPick.set(d.path[1], d.data.slot); }
+  const rel = [], relExtra = [], stray = [], keep = new Set();
+  for (const [slot, a] of cSlot) { const paired = cPick.get(a) === slot, w = D.get(a);
+    if (paired && w && w.slot === slot) { keep.add(a); continue; }
+    const must = needSlot.has(slot) || !!w;
+    if (paired) (must ? rel : relExtra).push({ slot, start: a }); else if (must) stray.push(['slots', slot]); else relExtra.push({ strayPath: ['slots', slot] }); }
+  for (const [a, slot] of cPick) if (cSlot.get(slot) !== a) { if (D.has(a)) stray.push(['picks', a]); else relExtra.push({ strayPath: ['picks', a] }); }
+  const claim = [...D].filter(([a]) => !keep.has(a)).map(([a, x]) => Object.assign({ start: a }, x));
+  /* Apstiprinājumi un posmi, kas uz laiku jāatver. */
+  const lockCur = new Map(curDocs.filter(d => d.path[0] === 'locks').map(d => [d.path[1], d.data])), lockWant = new Map(file.docs.filter(d => d.path[0] === 'locks').map(d => [d.path[1], d.data]));
+  const touched = del => { const st = new Set(); const add = n => { if (n) st.add('p' + n); };
+    put.forEach(x => { if (x.path[0] === 'stages') add(rsStage(x.path)); if (x.path[0] === 'photos') st.add(x.data.pk); });
+    if (del) extra.forEach(x => { if (x.path[0] === 'stages') add(rsStage(x.path)); if (x.path[0] === 'photos') st.add((cur.get(x.path.join('/')).data || {}).pk); });
+    rel.forEach(x => add(rsStage(['slots', x.slot]))); stray.forEach(x => add(rsStage(x))); claim.forEach(x => add(x.n));
+    if (del) relExtra.forEach(x => add(rsStage(x.strayPath || ['slots', x.slot])));
+    return [...st].filter(k => lockCur.has(k)); };
+  const lockPut = isPhotos ? [] : [...lockWant].filter(([k, v]) => !lockCur.has(k) || canon(lockCur.get(k)) !== canon(v)).map(([k]) => k), lockExtra = isPhotos ? [] : [...lockCur.keys()].filter(k => !lockWant.has(k));
+  return { file, isPhotos, put, extra, rel, relExtra, stray, claim, skipped, lockCur, lockWant, lockPut, lockExtra, touched, curCount: curDocs.length };
+}
+async function rsRun(plan, del) {
+  const log = { put: 0, del: 0, rel: 0, claim: 0, fail: [] }, step = async (label, fn) => { try { await fn(); return true; } catch (e) { console.error(label, e); log.fail.push(label); return false; } };
+  const ord = ['meta', 'desk', 'stages', 'regs', 'archive', 'journal', 'gallery', 'entries', 'pins', 'photos'], byOrd = (a, b) => ord.indexOf(a.path[0]) - ord.indexOf(b.path[0]);
+  const opened = plan.touched(del);
+  for (const k of opened) await step(rsLabel(['locks', k]) + ' (atvēršana)', () => backend.dropDoc(['locks', k]));
+  for (const x of plan.rel.concat(del ? plan.relExtra.filter(y => !y.strayPath) : [])) { if (await step('vieta ' + x.slot + ' (atbrīvošana)', () => backend.release(x.slot, x.start))) log.rel++; }
+  for (const p of plan.stray.concat(del ? plan.relExtra.filter(y => y.strayPath).map(y => y.strayPath) : [])) { if (await step('vieta ' + p[1] + ' (atbrīvošana)', () => backend.dropDoc(p))) log.rel++; }
+  for (const x of plan.put.slice().sort(byOrd)) { const c = x.path[0];
+    const ok = await step(rsLabel(x.path), async () => { if (c === 'entries' && x.isNew) { await backend.entryPut(x.path[1], x.data); await backend.putDoc(x.path, x.data); } else { if (c === 'pins' && !x.isNew) await backend.dropDoc(x.path); await backend.putDoc(x.path, x.data); } });
+    if (ok) log.put++; }
+  if (del) for (const x of plan.extra.slice().sort(byOrd).reverse()) { if (await step(rsLabel(x.path) + ' (dzēšana)', () => backend.dropDoc(x.path))) log.del++; }
+  for (const x of plan.claim) { if (await step('vieta ' + x.slot + ' · ' + x.start, () => backend.claim(x.slot, x.start, { n: x.n, g: x.g, k: x.k }))) log.claim++; }
+  /* Apstiprinājumi: kā kopijā. Uz laiku atvērtu posmu, kura kopijā nav, noliek atpakaļ, ja nav izvēlēta dzēšana. */
+  const back = new Set(plan.lockPut); opened.forEach(k => { if (plan.lockWant.has(k)) back.add(k); });
+  for (const k of back) { if (await step(rsLabel(['locks', k]), () => backend.putDoc(['locks', k], plan.lockWant.get(k)))) log.put++; }
+  for (const k of opened) if (!plan.lockWant.has(k) && !del) await step(rsLabel(['locks', k]), () => backend.putDoc(['locks', k], plan.lockCur.get(k)));
+  if (del) for (const k of plan.lockExtra) if (!opened.includes(k)) { if (await step(rsLabel(['locks', k]) + ' (dzēšana)', () => backend.dropDoc(['locks', k]))) log.del++; }
+  return log;
+}
+function rsOpen() {
+  if (!owner || !backend) return;
+  if (queues.size) { toast('Vēl notiek saglabāšana. Pēc brīža mēģini vēlreiz.'); return; }
+  const inp = h('input', { type: 'file', accept: 'application/json,.json', hidden: true, onchange: async () => { const f = inp.files[0]; inp.remove(); if (!f) return;
+    if (f.size > 80e6) { toast('Fails ir par lielu.'); return; }
+    toast('Salīdzina kopiju ar datubāzi…');
+    let plan; try { plan = await rsPlan(JSON.parse(await f.text())); } catch (e) { console.error(e); ask('Atjaunot no kopijas', [h('p', { text: e instanceof SyntaxError ? 'Failu neizdevās nolasīt. Tas nav derīgs kopijas fails.' : (e && e.message && !e.code ? e.message : 'Neizdevās salīdzināt ar datubāzi. Pārbaudi internetu un mēģini vēlreiz.') })], [{ label: 'Aizvērt' }]); return; }
+    rsPreview(plan, f.name); } });
+  document.body.append(inp); inp.click();
+}
+function rsPreview(plan, fname) {
+  const f = plan.file, when = f.made ? lvStamp(Date.parse(f.made)) : '?', nPlace = plan.rel.length + plan.stray.length + plan.claim.length, nLock = plan.lockPut.length;
+  const nothing = !plan.put.length && !nPlace && !nLock, nExtra = plan.extra.length + plan.relExtra.length + plan.lockExtra.length;
+  const list = items => h('ul', { class: 'iss' }, items.map(t => h('li', { class: 'warn' }, h('span', { text: t }))));
+  const putItems = plan.put.map(x => rsLabel(x.path) + (x.isNew ? ' · trūkst datubāzē' : ' · atšķiras')).concat(plan.lockPut.map(k => rsLabel(['locks', k])));
+  const group = arr => { const m = new Map(); arr.forEach(t => m.set(t, (m.get(t) || 0) + 1)); return [...m].map(([t, n]) => n > 1 ? t + ' · ' + n : t); };
+  const extraItems = group(plan.extra.map(x => rsLabel(x.path)).concat(plan.relExtra.map(() => 'startu vieta, kuras kopijā nav'), plan.lockExtra.map(k => rsLabel(['locks', k]))));
+  const chk = h('input', { type: 'checkbox', id: 'rs-del' }), opened = plan.touched(false);
+  ask('Atjaunot no kopijas', [
+    h('p', { class: 'note', text: fname + ' · saglabāta ' + when + (f.by ? ' · ' + f.by : '') + ' · ' + f.docs.length + ' ieraksti' }),
+    nothing ? h('p', { text: 'Viss, kas ir kopijā, datubāzē jau ir tieši tāds pats. Atjaunot nav ko.' }) : h('p', { text: 'Atjaunošana aizstās šos ierakstus ar kopijas versiju. Viss, kas tajos mainīts pēc kopijas izveides, tiks zaudēts.' }),
+    putItems.length ? list(group(putItems)) : null,
+    nPlace ? h('p', { class: 'note', text: 'Startu vietas: piešķirs ' + plan.claim.length + ', pirms tam atbrīvos ' + (plan.rel.length + plan.stray.length) + '.' }) : null,
+    opened.length ? h('p', { class: 'note', text: 'Apstiprinātais ' + opened.map(k => k.slice(1) + '.').join(', ') + ' posms uz atjaunošanas laiku tiks atvērts un pēc tam apstiprināts atpakaļ.' }) : null,
+    plan.skipped.length ? h('p', { class: 'note', text: '⚠ ' + plan.skipped.length + ' vietas kopijā ir nepilnīgas un netiks atjaunotas.' }) : null,
+    nExtra ? h('label', { class: 'rs-del' }, chk, h('span', { text: 'Dzēst arī to, kā kopijā nav (' + nExtra + ')' })) : null,
+    nExtra ? list(extraItems) : null,
+    nothing && !nExtra ? null : h('p', { class: 'note', text: 'Pirms atjaunošanas lapa lejupielādēs pašreizējā stāvokļa kopiju, lai šo darbību var atsaukt.' + (plan.isPhotos ? '' : ' Rezultātu foto un galerijas pilnās bildes šajā failā nav.') })],
+    nothing && !nExtra ? [{ label: 'Aizvērt' }] : [{ label: 'Atjaunot', kind: 'danger', run: () => { const del = !!(chk && chk.checked); if (nothing && !del) { toast('Atzīmē, ko dzēst, vai aizver logu.'); return false; } setTimeout(() => rsGo(plan, del), 0); } }, { label: 'Atcelt' }]);
+}
+async function rsGo(plan, del) {
+  ask('Atjauno…', [h('p', { text: 'Neaizver lapu, līdz parādās rezultāts.' })], []);
+  if (!plan.isPhotos && plan.curCount) await bkRun(false);
+  let log; try { log = await rsRun(plan, del); } catch (e) { console.error(e); log = { put: 0, del: 0, rel: 0, claim: 0, fail: ['atjaunošana pārtrūka'] }; }
+  ar.list = null; ar.busy = false;
+  ask(log.fail.length ? 'Atjaunots daļēji' : 'Atjaunots', [
+    h('p', { text: 'Aizstāti vai izveidoti ieraksti: ' + log.put + '. Dzēsti: ' + log.del + '. Vietas: atbrīvotas ' + log.rel + ', piešķirtas ' + log.claim + '.' }),
+    log.fail.length ? h('p', { class: 'note', text: '⚠ Neizdevās (' + log.fail.length + '):' }) : null,
+    log.fail.length ? h('ul', { class: 'iss' }, log.fail.slice(0, 40).map(t => h('li', { class: 'err' }, h('span', { text: t })))) : null,
+    h('p', { class: 'note', text: 'Pašreizējā stāvokļa kopija pirms atjaunošanas ir lejupielāžu mapē.' })],
+    [{ label: 'Pārlādēt lapu', kind: 'go', run: () => { location.reload(); } }]);
 }
 /* Pārbaude bez lejupielādes: tikai skaits un izmērs, bez datiem. */
 window.zkBackupCheck = async () => { if (!owner || !backend) throw new Error('Vajag galvenā tiesneša pieslēgšanos'); const docs = await backend.dump(BK_COLS, ''), c = {}, js = JSON.stringify(docs); docs.forEach(x => { c[x.path[0]] = (c[x.path[0]] || 0) + 1; }); return { counts: c, bytes: js.length, ts: (js.match(/"__ts"/g) || []).length, rawTs: /"seconds":\d+,"nanoseconds"/.test(js) }; };
@@ -2262,6 +2374,7 @@ const HELP = {
       '**Tiesnešu konti.** Jaunu kontu izveido Firebase konsolē, pēc tam kontam datubāzē jāpiešķir tiesneša tiesības.',
       '**Foto galerija.** Cilnē Rezultāti, Kopvērtējums un Arhīvā pie sezonas uzvarētājiem ir josla ar pogu **Pievienot foto**. Vienā galerijā var būt līdz 24 bildēm, tās redz visi. Pieskaroties bildei, vari mainīt parakstu vai bildi dzēst. Nepublicē bildes, par kurām dalībnieks vai bērna vecāki ir lūguši tās nerādīt.',
       '**Rezerves kopija.** Poga **Rezerves kopija** augšējā joslā lejupielādē visus sezonas datus vienā failā. Dari to pēc katra posma apstiprināšanas. Fotogrāfijas lejupielādē atsevišķi katram posmam. Failā ir personas dati, glabā to tikai savā datorā vai LMS krātuvē.',
+      '**Atjaunošana no kopijas.** Tajā pašā logā spied **Atjaunot no kopijas** un izvēlies failu. Lapa parāda, kuri ieraksti atšķiras no kopijas, un neko nemaina, kamēr nenospied **Atjaunot**. Atjaunošana aizstāj tikai atšķirīgos un trūkstošos ierakstus, startu vietas piešķir no jauna, apstiprinātu posmu uz brīdi atver un apstiprina atpakaļ. Ar atzīmi **Dzēst arī to, kā kopijā nav** datubāze kļūst tieši tāda kā kopijā. Pirms atjaunošanas lapa pati lejupielādē pašreizējā stāvokļa kopiju. Foto failu atjauno tāpat, katram posmam atsevišķi.',
       '**Personas datu žurnāls.** Poga **Žurnāls** augšējā joslā. Tajā ieraksti katru dalībnieka pieprasījumu par datiem un katru datu aizsardzības pārkāpumu. Žurnāls pats aprēķina termiņu un iezīmē nokavētos ierakstus. To redzi tikai Tu.']],
     ['9. Personas dati', 'ul', [
       'Dalībnieka lūgumu parādīt, labot vai dzēst viņa datus pats neizpildi. Pieraksti vārdu un lūgumu un tajā pašā dienā nodod galvenajam tiesnesim. Atbilde jāsniedz viena mēneša laikā.',
