@@ -218,7 +218,7 @@ textarea.field{height:170px;padding:10px;font-family:var(--mono);font-size:12px;
   .pair .pt td{height:17mm}.pair .pt td.a{text-align:left;font-weight:700;font-size:12pt;padding-left:2mm}
   .big{font-family:'Barlow Condensed',Arial,sans-serif;font-size:30pt;font-weight:800;text-transform:uppercase;line-height:1}
   .sp-pg{font-family:Arial,Helvetica,sans-serif;font-weight:400;color:#000}
-  .sp-t{font-size:13pt;margin-bottom:1.5mm}.sp-t b{font-size:15pt;font-weight:700;color:#1f4e79;margin-right:4mm}.sp-t img{float:right;height:11mm;width:auto;margin-top:-1mm}
+  .sp-t{font-size:13pt;margin-bottom:1.5mm}.sp-t b{font-size:15pt;font-weight:700;color:#1f4e79;margin-right:4mm}.sp-t img{float:right;height:11mm;width:auto;margin:0 0 0 4mm}
   .sp-m{display:flex;gap:10mm;align-items:baseline;font-size:13pt;margin-bottom:2.5mm}.sp-m i{font-size:9pt}
   table.sp{width:100%;border-collapse:collapse;margin-bottom:3mm}
   .sp td,.sp th{border:.8pt solid #7f8c9a}
@@ -1562,10 +1562,11 @@ const nums = n => Array.from({ length: n }, (_, i) => h('th', { text: i + 1 }));
 const chunk = (a, n) => { const out = []; for (let i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out; };
 const bySlot = (a, b) => { const x = slotOf(a), y = slotOf(b); if (x && y) return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; if (x) return -1; if (y) return 1; return byName(a, b); };
 const discStarts = disc => [...data.starts.values()].filter(s => s.stage === ui.stage && s.disc === disc);
-function printDoc(orient, pages) {
+/* margin: lapas malas. Siluetu protokolam kreisajā malā ir 38 mm josla bez teksta (Jāņa prasība 02.01.2027). */
+function printDoc(orient, pages, margin) {
   if (!pages.length) { toast('Nav ko drukāt. Šajā posmā vēl nav reģistrētu dalībnieku.'); return; }
   let st = $('print-style'); if (!st) { st = h('style', { id: 'print-style' }); document.head.append(st); }
-  st.textContent = '@page{size:A4 ' + orient + ';margin:10mm}';
+  st.textContent = '@page{size:A4 ' + orient + ';margin:' + (margin || '10mm') + '}';
   $('print').replaceChildren(...pages);
   /* Drukā tikai tad, kad ielādētas visas ilustrācijas, citādi pirmajā reizē tās var izpalikt. */
   const imgs = [...$('print').querySelectorAll('img')];
@@ -1658,12 +1659,12 @@ function pagesLabels() {
 }
 /* Snaiperim 25 protokola nav: rezultātu pieraksta uz mērķa un ievada sistēmā. */
 const PRINTS = { safety: ['Drošības tehnikas parakstu lapa', 'portrait', pagesSafety, 0], signSil: ['Siluetu pieraksts maiņās', 'portrait', pagesSignSil, 0], signEZ: ['Eiropas zvēru pieraksts maiņās', 'landscape', () => pagesSign('EZ'), 0], signBR25: ['Snaipera 25 pieraksts maiņās', 'landscape', () => pagesSign('BR25'), 0], labBR25: ['Snaipera 25 mērķu uzlīmes', 'portrait', pagesLabels, 0],
-  sil: ['Siluetu pāru protokoli', 'landscape', pagesSil, 1], EZ: ['Eiropas zvēru protokols', 'landscape', pagesEZ, 1], SK10: ['SK10 protokols', 'landscape', pagesSK10, 1] };
+  sil: ['Siluetu pāru protokoli', 'landscape', pagesSil, 1, '10mm 10mm 10mm 38mm'], EZ: ['Eiropas zvēru protokols', 'landscape', pagesEZ, 1], SK10: ['SK10 protokols', 'landscape', pagesSK10, 1] };
 function runPrint(key) {
   if (!PRINTS[key]) return;
-  const [, orient, make] = PRINTS[key], pages = make();
+  const [, orient, make, , margin] = PRINTS[key], pages = make();
   if (key === 'sil') { const { free } = slotMap('sil', ui.stage); if (free.length) toast(free.length + ' siluetu starti vēl ir bez vietas un protokolos nav iekļauti.'); if (!pages.length && free.length) return; }
-  printDoc(orient, pages);
+  printDoc(orient, pages, margin);
 }
 function printMenu() {
   const btn = k => h('button', { class: 'chip', type: 'button', text: PRINTS[k][0], onclick: () => { $('dlg').close(); setTimeout(() => runPrint(k), 60); } }), keys = Object.keys(PRINTS);
