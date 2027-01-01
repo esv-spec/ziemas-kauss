@@ -1653,7 +1653,7 @@ function unlockStage(n) {
    photos/{id} = {pk:'p3', disc, sid, w, h, img (JPEG kā base64), t}. Skatīt var visi, pievieno un dzēš tikai tiesneši.
    Pie starta glabājas tikai saraksts ph = [foto id], tāpēc rezultātu ielāde nekļūst smagāka.
    Attēlu pirms saglabāšanas samazina pārlūkā (garākā mala līdz 1800 px, līdz apmēram 0,5 MB).      */
-const PHOTO_MAX = 520000, photoWord = disc => DISC[disc].kind === 'sil' || disc === 'EZ' ? 'Protokola foto' : 'Mērķa foto';
+const PHOTO_MAX = 520000, photoWord = disc => DISC[disc].kind === 'sil' ? 'Protokola foto' : 'Mērķa foto';
 async function shrink(file, side, cap) {
   side = side || 1800; cap = cap || PHOTO_MAX;
   const url = URL.createObjectURL(file);
@@ -1734,7 +1734,7 @@ function renderPhotoBar() {
   const bar = $('e-photos'), st = ui.entry && data.starts.get(ui.entry); if (!st || !staff) { bar.hidden = true; return; }
   const ids = st.ph || [], w = canWrite(), inp = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true, onchange: () => { const f = [...inp.files]; inp.value = ''; if (f.length) addPhotos(st.id, f); } });
   bar.hidden = false;
-  bar.replaceChildren(h('span', { class: 'note', style: 'flex:1;min-width:120px', text: (DISC[st.disc].kind === 'sil' || st.disc === 'EZ' ? 'Aizpildītā protokola foto' : 'Mērķa foto') + ' · ' + ids.length }),
+  bar.replaceChildren(h('span', { class: 'note', style: 'flex:1;min-width:120px', text: (DISC[st.disc].kind === 'sil' ? 'Aizpildītā protokola foto' : 'Mērķa foto') + ' · ' + ids.length }),
     ...ids.map((_, i) => h('button', { class: 'chip', type: 'button', text: 'Foto ' + (i + 1), onclick: () => viewPhotos(st.id, i) })),
     h('button', { class: 'chip on', type: 'button', disabled: !w || photoBusy || ids.length >= 6, text: photoBusy ? 'Saglabā…' : 'Pievienot foto', onclick: () => inp.click() }), inp);
 }
@@ -1879,7 +1879,7 @@ const HELP = {
       'Latvijas čempionātā un Finālā pēc pabeigta rezultāta parādās lauks **Pāršaudes rezultāts**.'],
       'Ja pazūd internets, turpini ievadīt un lapu neaizver. Dati nosūtīsies, kad savienojums atjaunosies. Papīra protokols paliek kā rezerve un pierādījums.'],
     ['6. Fotogrāfijas', 'ul', [
-      'Atvērtam dalībniekam spied **Pievienot foto**, vienam rezultātam līdz 6 foto. Siluetos un Eiropas zvēros fotografē aizpildīto protokolu, Snaiperī 25 un Skrejošajā mežacūkā mērķi.',
+      'Atvērtam dalībniekam spied **Pievienot foto**, vienam rezultātam līdz 6 foto. Siluetos fotografē aizpildīto protokolu, Eiropas zvēros, Snaiperī 25 un Skrejošajā mežacūkā mērķi.',
       'Siluetu pāra protokola foto pievieno abiem pāra dalībniekiem.',
       'Daudzus skenētus mērķus uzreiz ielādē ar **Ielādēt skenētos foto**. Tie parādās sarakstā "Nesašķiroti foto", un galvenais tiesnesis tos piesaista dalībniekiem. Skenē kā JPG vai PNG, PDF neder.',
       'Foto ir publiski redzami pie rezultāta, tāpēc kadrā neliec neko lieku.',
