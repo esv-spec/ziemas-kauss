@@ -348,7 +348,7 @@ dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font
   <div class="strip stages" id="stages" role="group" aria-label="Sacensību posms"></div>
 </header>
 <div class="banner" id="banner" hidden></div>
-<div class="staffbar" id="staffbar" hidden><span id="staff-who"></span><span class="sb-b"><button type="button" id="jr-open" hidden>Žurnāls</button><button type="button" id="help-staff">Instrukcija</button><button type="button" id="signout">Iziet</button></span></div>
+<div class="staffbar" id="staffbar" hidden><span id="staff-who"></span><span class="sb-b"><button type="button" id="jr-open" hidden>Žurnāls</button><button type="button" id="bk-open" hidden>Rezerves kopija</button><button type="button" id="help-staff">Instrukcija</button><button type="button" id="signout">Iziet</button></span></div>
 
 <main id="main">
 
@@ -714,7 +714,7 @@ function memFirestore() {
     onSnapshot(ref, opt, next) { const run = () => { if (ref.p) return next(snap(ref.p)); const list = [...docs.keys()].filter(p => p.startsWith(ref.c + '/')).map(snap).filter(d => !ref.w || d.data()[ref.w.f] === ref.w.v); next({ forEach: f => list.forEach(f), metadata: { fromCache: false } }); }; subs.add(run); setTimeout(run, 0); return () => subs.delete(run); },
     async setDoc(ref, d, o) { docs.set(ref.p, merge(o && o.merge && docs.has(ref.p) ? docs.get(ref.p) : {}, JSON.parse(JSON.stringify(d)))); fire(); },
     async updateDoc(ref, u) { if (!docs.has(ref.p)) throw { code: 'not-found' }; const d = docs.get(ref.p); for (const k in u) { const seg = k.split('.'); let o = d; for (let i = 0; i < seg.length - 1; i++) o = o[seg[i]] = plain(o[seg[i]]) ? o[seg[i]] : {}; if (u[k] === DEL) delete o[seg[seg.length - 1]]; else o[seg[seg.length - 1]] = u[k]; } fire(); },
-    deleteField: () => DEL, serverTimestamp: () => Date.now(), async addDoc(col, d) { const p = col.c + '/e' + (docs.size + 1) + Math.random().toString(36).slice(2, 6); docs.set(p, JSON.parse(JSON.stringify(d))); fire(); return { id: p.split('/')[1] }; }, async getDoc(ref) { return snap(ref.p); }, async getDocs(col) { const list = [...docs.keys()].filter(p => p.startsWith(col.c + '/')).map(snap); return { forEach: f => list.forEach(f) }; }, async deleteDoc(ref) { docs.delete(ref.p); fire(); } };
+    deleteField: () => DEL, serverTimestamp: () => Date.now(), async addDoc(col, d) { const p = col.c + '/e' + (docs.size + 1) + Math.random().toString(36).slice(2, 6); docs.set(p, JSON.parse(JSON.stringify(d))); fire(); return { id: p.split('/')[1] }; }, async getDoc(ref) { return snap(ref.p); }, async getDocs(col) { const list = [...docs.keys()].filter(p => p.startsWith(col.c + '/')).map(snap).filter(d => !col.w || d.data()[col.w.f] === col.w.v); return { forEach: f => list.forEach(f) }; }, async deleteDoc(ref) { docs.delete(ref.p); fire(); } };
 }
 
 /* ---------- Datu slānis ----------
@@ -746,6 +746,9 @@ function fbBackend(f) {
     addPhoto(d) { return f.addDoc(f.collection(f.db, 'photos'), Object.assign({}, d, { t: f.serverTimestamp() })); },
     async getPhoto(id) { const s = await f.getDoc(f.doc(f.db, 'photos', id)); return s.exists() ? s.data() : null; },
     delPhoto(id) { return f.deleteDoc(f.doc(f.db, 'photos', id)); },
+    /* Rezerves kopija: visi kolekcijas dokumenti zkImport formā. Laika zīmogi kļūst par {__ts: ms}. */
+    async dump(cols, pk) { const out = [], plainTs = v => v && typeof v.toMillis === 'function' ? { __ts: v.toMillis() } : Array.isArray(v) ? v.map(plainTs) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plainTs(x)])) : v;
+      for (const c of cols) { const col = f.collection(f.db, c), qs = await f.getDocs(c === 'photos' ? f.query(col, f.where('pk', '==', pk)) : col); qs.forEach(d => out.push({ path: [c, d.id], data: plainTs(d.data()) })); } return out; },
     async archive() { const qs = await f.getDocs(f.collection(f.db, 'archive')), out = []; qs.forEach(d => out.push(Object.assign({ id: d.id }, d.data()))); return out; },
     newId: () => 'k' + Array.from(crypto.getRandomValues(new Uint8Array(9)), b => (b % 36).toString(36)).join(''),
     async get(p) { const l = loc(p); if (l.direct) { const s0 = await f.getDoc(l.ref); return s0.exists() ? s0.data() : null; } const s = await f.getDoc(l.ref), v = s.exists() && s.data()[l.fld] && s.data()[l.fld][l.key]; if (!v) return null; return l.fld === 's' ? Object.assign({}, v, startParts(p.slice(p.indexOf('/') + 1))) : v; },
@@ -1761,7 +1764,7 @@ const jrDueText = e => { const t = jrDue(e); if (!t) return ''; const ds = pad2(
 const jrLate = e => e.st !== 'done' && jrDue(e) && Date.now() > jrDue(e).getTime() + (e.k === 'req' ? 86400000 : 0);
 const jrList = () => [...data.journal.values()].sort((a, b) => (a.st === 'done') - (b.st === 'done') || String(b.d + (b.tm || '')).localeCompare(String(a.d + (a.tm || ''))));
 function renderJrBtn() {
-  const b = $('jr-open'); b.hidden = !owner; if (!owner) return; const open = jrList().filter(e => e.st !== 'done'), late = open.some(jrLate);
+  const b = $('jr-open'); b.hidden = !owner; $('bk-open').hidden = !owner; if (!owner) return; const open = jrList().filter(e => e.st !== 'done'), late = open.some(jrLate);
   b.replaceChildren('Žurnāls', open.length ? h('b', { text: ' · ' + open.length + (late ? ' !' : '') }) : '');
 }
 function openJournal() {
@@ -1799,6 +1802,29 @@ function editJr(e0) {
   acts.push({ label: 'Atpakaļ', run: () => { setTimeout(openJournal, 0); } });
   ask((isNew ? 'Jauns ' : '') + (req ? (isNew ? 'pieprasījums' : 'Pieprasījums') : (isNew ? 'pārkāpums' : 'Pārkāpums')), body, acts); $('dlg').classList.add('wide');
 }
+/* ---------- Rezerves kopija (tikai galvenajam tiesnesim) ---------- */
+const BK_COLS = ['meta', 'stages', 'desk', 'entries', 'locks', 'regs', 'journal', 'archive'];
+function saveJson(name, obj) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj)], { type: 'application/json' })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+async function bkRun(photos) {
+  const n = ui.stage, d = new Date(), z = x => String(x).padStart(2, '0'), stamp = today() + '-' + z(d.getHours()) + z(d.getMinutes());
+  toast(photos ? 'Nolasa ' + n + '. posma foto…' : 'Nolasa datus…');
+  try {
+    const docs = await backend.dump(photos ? ['photos'] : BK_COLS, 'p' + n), counts = {}; docs.forEach(x => { counts[x.path[0]] = (counts[x.path[0]] || 0) + 1; });
+    if (photos && !docs.length) { toast(n + '. posmam foto nav'); return; }
+    saveJson('ziemaskauss-' + (photos ? 'foto-p' + n : 'kopija') + '-' + stamp + '.json', { what: 'Latvijas Ziemas kauss, rezerves kopija' + (photos ? ', ' + n + '. posma foto' : ''), site: 'ziemaskauss.sk10.lv', made: d.toISOString(), by: userEmail, counts, docs });
+    toast('Lejupielādēts: ' + Object.entries(counts).map(([k, v]) => k + ' ' + v).join(', '));
+  } catch (e) { console.error(e); toast('Kopiju neizdevās izveidot. Pārbaudi internetu un mēģini vēlreiz.'); }
+}
+function openBackup() {
+  if (!owner) return; const n = ui.stage;
+  ask('Rezerves kopija', [
+    h('p', { text: 'Lejupielādē visu sezonas datu kopiju vienā failā: dalībnieki, reģistrācija, samaksas atzīmes, startu sadalījums, rezultāti, pieteikumi, apstiprinājumi, personas datu žurnāls un arhīvs.' }),
+    h('p', { text: 'Ieteicams pēc katra posma apstiprināšanas. Fotogrāfijas ir atsevišķā failā katram posmam, jo tās ir lielas.' }),
+    h('p', { class: 'note', text: 'Failā ir personas dati. Glabā to tikai savā datorā vai LMS krātuvē un nesūti tālāk.' })],
+    [{ label: 'Lejupielādēt datus', kind: '', run: () => bkRun(false) }, { label: 'Lejupielādēt ' + n + '. posma foto', run: () => bkRun(true) }, { label: 'Aizvērt' }]);
+}
+/* Pārbaude bez lejupielādes: tikai skaits un izmērs, bez datiem. */
+window.zkBackupCheck = async () => { if (!owner || !backend) throw new Error('Vajag galvenā tiesneša pieslēgšanos'); const docs = await backend.dump(BK_COLS, ''), c = {}, js = JSON.stringify(docs); docs.forEach(x => { c[x.path[0]] = (c[x.path[0]] || 0) + 1; }); return { counts: c, bytes: js.length, ts: (js.match(/"__ts"/g) || []).length, rawTs: /"seconds":\d+,"nanoseconds"/.test(js) }; };
 function jrCsv() {
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"', rows = [['Veids', 'Datums', 'Laiks', 'Iesniedzējs', 'Lūgums', 'Apraksts', 'Termiņš', 'Statuss', 'Pabeigts', 'Kas izdarīts', 'Datu valsts inspekcija']];
   jrList().forEach(e => rows.push([e.k === 'req' ? 'Pieprasījums' : 'Pārkāpums', lvDate(e.d), e.tm || '', e.who || '', e.kind || '', e.txt || '', jrDueText(e), e.st === 'done' ? 'Pabeigts' : 'Atvērts', e.dd ? lvDate(e.dd) : '', e.act || '', e.k === 'inc' ? (JR_DVI.find(x => x[0] === (e.dvi || '')) || ['', ''])[1] : '']));
@@ -1893,6 +1919,7 @@ const HELP = {
       '**Apstiprināšana.** Cilnē Rezultāti spied **Apstiprināt posmu**. Logā redzams pabeigto un nepabeigto startu skaits pa disciplīnām. Pēc apstiprināšanas posma reģistrāciju, startus, rezultātus un foto nevar mainīt neviens.',
       '**Labojums pēc apstiprināšanas.** Spied **Atvērt labošanai**, izlabo un apstiprini vēlreiz.',
       '**Tiesnešu konti.** Jaunu kontu izveido Firebase konsolē, pēc tam kontam datubāzē jāpiešķir tiesneša tiesības.',
+      '**Rezerves kopija.** Poga **Rezerves kopija** augšējā joslā lejupielādē visus sezonas datus vienā failā. Dari to pēc katra posma apstiprināšanas. Fotogrāfijas lejupielādē atsevišķi katram posmam. Failā ir personas dati, glabā to tikai savā datorā vai LMS krātuvē.',
       '**Personas datu žurnāls.** Poga **Žurnāls** augšējā joslā. Tajā ieraksti katru dalībnieka pieprasījumu par datiem un katru datu aizsardzības pārkāpumu. Žurnāls pats aprēķina termiņu un iezīmē nokavētos ierakstus. To redzi tikai Tu.']],
     ['9. Personas dati', 'ul', [
       'Dalībnieka lūgumu parādīt, labot vai dzēst viņa datus pats neizpildi. Pieraksti vārdu un lūgumu un tajā pašā dienā nodod galvenajam tiesnesim. Atbilde jāsniedz viena mēneša laikā.',
@@ -1913,7 +1940,7 @@ const HELP = {
       '**Dalības maksa.** Atzīme, vai maksa par posmu ir samaksāta.',
       '**Drošības tehnikas lapa.** Vārds, uzvārds, dzimšanas gads un paraksts uz papīra.',
       '**Sacensību foto un video.** Sacensībās uzņemtos attēlus organizatori izmanto sacensību atspoguļošanai (nolikuma 19.1. punkts).',
-      '**Atskaites par sacensībām.** Ziņas par sacensībām, dalībniekiem un rezultātiem izmantojam atskaitēs Zemkopības ministrijas Medību saimniecības attīstības fondam un atskaitēs, ko Latvijas Šaušanas federācija sniedz Izglītības un zinātnes ministrijai. Federācijas Sportistu reģistrā norāda dalībnieka vārdu, uzvārdu, dzimšanas gadu, sporta veidu, organizāciju un sacensības, kurās viņš piedalījies.']],
+      '**Atskaites par sacensībām.** Zemkopības ministrijas Medību saimniecības attīstības fondam, kas sacensības atbalsta, nododam sacensību dienas reģistrācijas lapu kopijas, kuras apliecina dalībnieku apmeklējumu. Tajās ir dalībnieka vārds, uzvārds, dzimšanas gads un paraksts. Ziņas par sacensībām, dalībniekiem un rezultātiem izmantojam arī atskaitēs, ko Latvijas Šaušanas federācija sniedz Izglītības un zinātnes ministrijai. Federācijas Sportistu reģistrā norāda dalībnieka vārdu, uzvārdu, dzimšanas gadu, sporta veidu, organizāciju un sacensības, kurās viņš piedalījies.']],
     ['Kas ir publiski', 'ul', [
       'Visiem redzams ir vārds, uzvārds, dzimšanas gads, klase, starta vieta, rezultāti un protokolu un mērķu fotogrāfijas.',
       'Tikai tiesneši redz pieteikumus, samaksas atzīmes un iepriekšējo sezonu dalībnieku sarakstu.',
@@ -1929,7 +1956,7 @@ const HELP = {
       'Lapas failus piegādā GitHub. Dalībnieku datus tur neglabā, bet, atverot lapu, GitHub un Google apstrādā Tavas ierīces IP adresi.',
       'Abi ir ASV uzņēmumu pakalpojumi, tāpēc tehniskie dati var tikt apstrādāti arī ārpus Eiropas Ekonomikas zonas saskaņā ar šo uzņēmumu datu apstrādes noteikumiem.',
       'Skenēto mērķu un protokolu nolasīšanai organizators izmanto mākslīgā intelekta asistentu Claude (Anthropic). Katru rezultātu pirms publicēšanas apstiprina tiesnesis.',
-      'Atskaitēs ziņas par sacensībām un dalībniekiem saņem Zemkopības ministrijas Medību saimniecības attīstības fonds, Latvijas Šaušanas federācija un Izglītības un zinātnes ministrija.',
+      'Reģistrācijas lapu kopijas saņem Zemkopības ministrijas Medību saimniecības attīstības fonds. Atskaitēs ziņas par sacensībām un dalībniekiem saņem Latvijas Šaušanas federācija un Izglītības un zinātnes ministrija.',
       'Rezultātus organizatori publicē arī savās vietnēs un sociālajos tīklos.']],
     ['Sīkdatnes', 'ul', [
       'Lapa neizmanto reklāmas un statistikas sīkdatnes.',
@@ -2025,6 +2052,7 @@ function arCsv() {
 function initExtra() {
   $('ar-csv').addEventListener('click', arCsv);
   $('jr-open').addEventListener('click', openJournal);
+  $('bk-open').addEventListener('click', openBackup);
   $('help-pub').addEventListener('click', () => openHelp('pub')); $('help-foot').addEventListener('click', () => openHelp('pub')); $('priv-foot').addEventListener('click', () => openHelp('priv')); $('priv-nol').addEventListener('click', () => openHelp('priv')); $('priv-nol6').addEventListener('click', () => openHelp('priv')); $('help-staff').addEventListener('click', () => openHelp('staff')); $('help-close').addEventListener('click', () => $('help').close());
   buildApply();
   $('sl-print').addEventListener('click', printMenu); $('reg-print').addEventListener('click', printMenu);
