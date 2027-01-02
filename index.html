@@ -818,6 +818,8 @@ function fbBackend(f) {
     pinSet(code, d) { return f.setDoc(f.doc(f.db, 'pins', code), d); },
     addEntry(d) { return f.addDoc(f.collection(f.db, 'entries'), Object.assign({}, d, { t: f.serverTimestamp() })); },
     addPhoto(d) { return f.addDoc(f.collection(f.db, 'photos'), Object.assign({}, d, { t: f.serverTimestamp() })); },
+    /* Balss komandu ieraksti: media/{key}_{i} = {k, i, n, d: base64 daļa}. Lasa tikai tiesneši, raksta tikai galvenais tiesnesis. */
+    async mediaGet(key, n) { let out = ''; for (let i = 0; i < n; i++) { const s = await f.getDoc(f.doc(f.db, 'media', key + '_' + i)); if (!s.exists() || typeof s.data().d !== 'string') return null; out += s.data().d; } return out; },
     async getPhoto(id) { const s = await f.getDoc(f.doc(f.db, 'photos', id)); return s.exists() ? s.data() : null; },
     delPhoto(id) { return f.deleteDoc(f.doc(f.db, 'photos', id)); },
     /* Rezerves kopija: visi kolekcijas dokumenti zkImport formā. Laika zīmogi kļūst par {__ts: ms}. */
@@ -2623,13 +2625,13 @@ function arCsv() {
 
 
 /* ---------- Tiesneša rīks: balss komandas ar laika atskaiti ----------
-   Ieraksti ir repozitorija mapē media/ (tikai skaņa). Atskaiti zīmē lapa un tā ir piesaistīta balss komandām:
+   Ieraksti (tikai skaņa, AAC) glabājas datubāzē media/{key}_{i} kā base64 daļas un ir pieejami tikai tiesnešiem. Atskaiti zīmē lapa un tā ir piesaistīta balss komandām:
    t0 = "Sākt šaušanu", t1 = "Pārtraukt šaušanu" (sekundes no ieraksta sākuma, nolasītas no ieraksta 02.01.2027).
    Ierakstu pirms atskaņošanas ielādē pilnībā, lai tīkla pārrāvums komandas nepārtrauc. */
 const CMD = {
-  sil: { name: 'Silueti · 5 minūtes', src: 'media/komandas-silueti-5min.m4a', bytes: 388995, t0: 37, t1: 337, len: 353,
+  sil: { name: 'Silueti · 5 minūtes', parts: 1, t0: 37, t1: 337, len: 353,
     ph: [[0, 'Ieņemt vietas'], [24.5, 'Pielādēt ieročus'], [36, 'Sākt šaušanu'], [39, 'Šaušana'], [337, 'Pārtraukt šaušanu'], [341, 'Pārbaudi ieroci']] },
-  ez: { name: 'Eiropas zvēri un Snaiperis 25 · 20 minūtes', src: 'media/komandas-ez-br25-20min.m4a', bytes: 1107951, t0: 37, t1: 1237, len: 1256,
+  ez: { name: 'Eiropas zvēri un Snaiperis 25 · 20 minūtes', parts: 2, t0: 37, t1: 1237, len: 1256,
     ph: [[0, 'Ieņemt vietas'], [30.7, 'Pielādēt ieročus'], [35.7, 'Sākt šaušanu'], [39, 'Šaušana'], [1237, 'Pārtraukt šaušanu'], [1241.5, 'Pārbaudi ieroci']] } };
 const cmd = { key: '', a: null, urls: {}, st: 'idle', raf: 0, lock: null, seq: 0 };
 const mmss = s => { s = Math.max(0, Math.ceil(s - 1e-6)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
@@ -2654,10 +2656,9 @@ async function cmdPick(key) {
   if (!CMD[key] || cmd.st === 'play' || cmd.st === 'pause') return;
   const c = CMD[key], my = ++cmd.seq; cmd.key = key; if (cmd.a) { cmd.a.pause(); cmd.a = null; }
   if (!cmd.urls[key]) { cmd.st = 'load'; cmdView(0); $('cmd-foot').textContent = 'Ielādē ierakstu';
-    try { const r = await fetch(c.src); if (!r.ok) throw new Error('http ' + r.status);
-      if (r.body && r.body.getReader) { const rd = r.body.getReader(), parts = []; let got = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; if (my === cmd.seq) $('cmd-foot').textContent = 'Ielādē ierakstu ' + Math.min(100, Math.round(got / c.bytes * 100)) + ' %'; } cmd.urls[key] = URL.createObjectURL(new Blob(parts, { type: 'audio/mp4' })); }
-      else cmd.urls[key] = URL.createObjectURL(await r.blob());
-    } catch (e) { if (my !== cmd.seq) return; if (location.protocol === 'file:') cmd.urls[key] = c.src; else { cmd.st = 'error'; cmdView(0); $('cmd-foot').textContent = 'Pārbaudi interneta savienojumu un izvēlies ierakstu vēlreiz.'; return; } } }
+    try { const d = await backend.mediaGet(key, c.parts); if (!d) throw new Error('nav ieraksta');
+      const bin = atob(d), u8 = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k); cmd.urls[key] = URL.createObjectURL(new Blob([u8], { type: 'audio/mp4' }));
+    } catch (e) { if (my !== cmd.seq) return; console.error(e); cmd.st = 'error'; cmdView(0); $('cmd-foot').textContent = e && e.code === 'permission-denied' ? 'Ieraksti ir pieejami tikai tiesnešiem. Pieslēdzies no jauna.' : e && e.message === 'nav ieraksta' ? 'Ieraksts datubāzē nav atrasts. Pasaki galvenajam tiesnesim.' : 'Pārbaudi interneta savienojumu un izvēlies ierakstu vēlreiz.'; return; } }
   if (my !== cmd.seq) return;
   const a = new Audio(); a.preload = 'auto'; a.src = cmd.urls[key]; cmd.a = a;
   a.addEventListener('ended', () => { if (cmd.a !== a) return; cmd.st = 'end'; cmdWake(false); cmdView(c.len); });
