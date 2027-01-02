@@ -1901,7 +1901,7 @@ function buildApply() {
   e.ok = h('input', { type: 'checkbox', id: 'ap-ok' });
   e.err = h('p', { class: 'note', hidden: true, style: 'color:var(--accent);font-weight:700' });
   e.go = h('button', { class: 'btn', type: 'submit', text: 'Nosūtīt pieteikumu' });
-  e.form = h('form', { class: 'card', id: 'ap-form', onsubmit: sendApply }, h('label', { for: 'ap-stage', text: 'Posms' }), e.stage,
+  e.form = h('form', { class: 'card', id: 'ap-form', novalidate: '', onsubmit: sendApply }, h('label', { for: 'ap-stage', text: 'Posms' }), e.stage,
     h('label', { for: 'ap-name', text: 'Vārds, uzvārds' }), e.name, h('label', { for: 'ap-by', text: 'Dzimšanas gads' }), e.by,
     h('label', { for: 'ap-tel', text: 'Mobilais tālrunis' }), e.tel, h('label', { for: 'ap-mail', text: 'E-pasts' }), e.mail,
     h('p', { class: 'note', text: 'Uz tālruni vai e-pastu nosūtīsim pieteikuma apstiprinājumu un norādes par reģistrāciju un starta vietu. Tos redz tikai tiesneši. Nepilngadīgam dalībniekam raksti vecāka vai aizbildņa tālruni un e-pastu.' }), e.hp,
