@@ -357,6 +357,7 @@ dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font
 .rg .chip b{flex:none;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.04em;padding:2px 5px;border-radius:4px;background:var(--soft);color:var(--ink)}
 .rg .chip.on b{background:rgba(255,255,255,.18);color:inherit}
 .rg .chip.full{grid-column:1/-1}
+.rg .chip:disabled:not(.on){opacity:.38;cursor:not-allowed;border-style:dashed}
 .fee{display:flex;justify-content:space-between;align-items:center;background:var(--soft);border-radius:8px;padding:8px 12px;font-weight:700}
 .fee b{font-family:var(--display);font-size:26px;font-weight:800}
 .toast{position:fixed;left:16px;right:16px;bottom:70px;margin:0 auto;max-width:420px;padding:12px 14px;border-radius:10px;background:#0f2a47;color:#fff;font-size:14px;text-align:center;z-index:5}
@@ -720,10 +721,17 @@ const DISC = {
   SPG: { short: 'SPG40', name: 'Siluetu šaušana bērniem · SPG40', meta: 'Bērniem līdz 12 gadu vecumam (dzimuši 2014. gadā un vēlāk) · 4 × 10 silueti · maks. 40', kind: 'sil', cats: ['all'], sea: ['all'], icon: 'img/ic-sil.svg' },
   EZ: { short: 'Eiropas zvēri', name: 'Eiropas zvēri', meta: '20 m · 4 mērķi × 5 šāvieni · maks. 200', kind: 'ez', kl: true, cats: ['all', 'sp2', 'jun'], sea: ['all', 'sp2', 'jun'], icon: 'img/ic-ez.webp' },
   BR25: { short: 'Snaiperis 25', name: 'Snaiperis 25', meta: '25 m · guļus · 25 šāvieni · maks. 250 · X = centra desmitnieks', kind: 'br', kl: true, cats: ['all', 'sp2', 'jun'], sea: ['all', 'sp2', 'jun'], icon: 'img/ic-br25.svg' },
-  SK10: { short: 'Skrejošā mežacūka', name: 'Skrejošā mežacūka · SK10', meta: '10 m · 2 sērijas × 10 šāvieni · maks. 200', kind: 'sk', kl: true, cats: ['all'], sea: ['all'], icon: 'img/ic-sk10.webp' } };
+  SK10: { short: 'Skrejošā mežacūka', name: 'Skrejošā mežacūka · SK10', meta: '10 m · 2 sērijas × 10 šāvieni · maks. 200', kind: 'sk', cats: ['all'], sea: ['all'], icon: 'img/ic-sk10.webp' } };
 const ORDER = ['SP40', 'SPC40', 'SPG', 'EZ', 'BR25', 'SK10'];
 /* SPG40: bērni līdz 12 gadiem pēc dzimšanas gada. XIV sezonā dzimušie 2014. gadā un vēlāk (Jāņa lēmums 01.01.2027). */
 const SPG_FROM = 2014;
+/* Klases SP1 un SP2 ir siluetos, Eiropas zvēros un Snaiperī 25. SPG40 un Skrejošajai mežacūkai klašu nav (Jāņa precizējums 02.01.2027).
+   Agrāk SK10 startiem tika pierakstīta klase, tā paliek datos, bet netiek rādīta. */
+const hasKl = disc => !!(DISC[disc] && (DISC[disc].cls || DISC[disc].kl));
+const klOf = s => hasKl(s.disc) ? (s.kl || 'SP1') : '';
+/* Siluetos dalībnieks dienā šauj ne vairāk kā divas ieskaites sērijas jebkurā kombinācijā: SP40 SP1, SP40 SP2, SPC40 SP1, SPC40 SP2 un SPG40. */
+const SIL_MAX = 2, SIL = ['SP40', 'SPC40', 'SPG'];
+const spgOk = by => !!by && by >= SPG_FROM;
 const CATL = { all: 'Kopējā ieskaite', sp2: 'SP2 (Klasika)', jun: 'Juniori', sp2jun: 'SP2 juniori' };
 const KATL = { Sen: '', Jun: 'JUN', SPG: 'SPG' };
 const TIE = {
@@ -1028,13 +1036,16 @@ function renderReg() {
   if (!people.length) e.textContent = allPeople().length ? 'Neviens dalībnieks neatbilst meklējumam.' : 'Dalībnieku saraksts ir tukšs. Pievieno pirmo dalībnieku ar pogu Jauns.';
   $('add-toggle').disabled = !w;
 }
-const REG = [['SP40', 'SP1'], ['SP40', 'SP2'], ['SPC40', 'SP1'], ['SPC40', 'SP2'], ['SPG', null], ['EZ', 'SP1'], ['EZ', 'SP2'], ['BR25', 'SP1'], ['BR25', 'SP2'], ['SK10', 'SP1'], ['SK10', 'SP2']];
+const REG = [['SP40', 'SP1'], ['SP40', 'SP2'], ['SPC40', 'SP1'], ['SPC40', 'SP2'], ['SPG', null], ['EZ', 'SP1'], ['EZ', 'SP2'], ['BR25', 'SP1'], ['BR25', 'SP2'], ['SK10', null]];
 let regOpen = null;
 function openReg(sid) { if (!person(sid)) return; regOpen = sid; renderRegDialog(); }
 function renderRegDialog() {
   const sid = regOpen, p = person(sid); if (!sid || !p || !$('dlg').open && regOpen === null) return;
   const stage = ui.stage, w = canWrite(), list = startsOf(sid, stage), have = new Map(list.map(s => [s.id, s]));
-  /* Siluetiem SP1 un SP2 ir divi atsevišķi starti. EZ, Snaiperim un SK10 ir viens starts, kuram klasi izvēlas katrai disciplīnai atsevišķi. */
+  /* Siluetiem SP1 un SP2 ir divi atsevišķi starti. EZ un Snaiperim ir viens starts, kuram klasi izvēlas katrai disciplīnai atsevišķi. SK10 un SPG40 klašu nav.
+     Trešo siluetu sēriju pievienot nevar. SPG40 nevar pievienot, ja dzimšanas gads ir zināms un neatbilst. Esošu startu noņemt var vienmēr. */
+  const silN = list.filter(s => SIL.includes(s.disc)).length, old = !!p.by && p.by < SPG_FROM;
+  const off = (disc, on) => !on && (SIL.includes(disc) && silN >= SIL_MAX || disc === 'SPG' && old);
   const find = (disc, kl) => have.get(startId(disc, stage, sid, kl));
   const isOn = (disc, kl) => { const st = find(disc, kl); return !!st && (DISC[disc].cls || !DISC[disc].kl || (st.kl || 'SP1') === kl); };
   const drop = (disc, st) => { const n = ZK.stats(DISC[disc].kind, st); if (!n.shots && !n.legacy) { removeStart(st.id); render(); renderRegDialog(); return; }
@@ -1045,11 +1056,12 @@ function renderRegDialog() {
     if (!DISC[disc].cls && DISC[disc].kl && (st.kl || 'SP1') !== kl) { patchStart(st.id, { kl }); render(); renderRegDialog(); return; }
     drop(disc, st); };
   const grid = h('div', { class: 'rg' }, REG.map(([disc, kl]) => { const on = isOn(disc, kl);
-    return h('button', { class: 'chip' + (on ? ' on' : '') + (kl ? '' : ' full'), type: 'button', 'aria-pressed': String(on), disabled: !w, onclick: () => toggle(disc, kl) }, DISC[disc].short, kl ? h('b', { text: kl }) : null); }));
+    return h('button', { class: 'chip' + (on ? ' on' : '') + (kl ? '' : ' full'), type: 'button', 'aria-pressed': String(on), disabled: !w || off(disc, on), onclick: () => toggle(disc, kl) }, DISC[disc].short, kl ? h('b', { text: kl }) : null); }));
   const f = feeOf(sid, stage), paid = isPaid(stage, sid);
   ask(p.name, [
     h('p', { class: 'note', text: stageName(stageInfo(stage)) + ' · ' + lvDate(stageInfo(stage).date) + (p.by ? ' · dz. ' + p.by : ' · nav dzimšanas gada') + (KATL[p.kat] ? ' · ' + (p.kat === 'SPG' ? 'bērns līdz 12 gadiem' : 'juniors') : '') }), grid,
-    f.sil > 2 ? h('p', { class: 'note', text: '⚠ Nolikums atļauj ne vairāk kā divas siluetu ieskaites sērijas dienā.' }) : null,
+    silN > SIL_MAX ? h('p', { class: 'note', text: '⚠ Dalībniekam ir ' + silN + ' siluetu sērijas. Nolikums atļauj ne vairāk kā divas dienā, noņem lieko.' }) : silN === SIL_MAX ? h('p', { class: 'note', text: 'Izvēlētas divas siluetu sērijas, tas ir dienas maksimums. Lai izvēlētos citu, vispirms noņem vienu.' }) : null,
+    old ? h('p', { class: 'note', text: 'SPG40 nav pieejams, jo tā ir dzimušajiem ' + SPG_FROM + '. gadā un vēlāk.' }) : null,
     h('div', { class: 'fee' }, h('span', { text: f.free ? 'Atbrīvots no dalības maksas' : 'Dalības maksa' }), h('b', { text: eur(f.fee) })),
     f.free || f.fee === 0 ? null : h('button', { class: 'chip paid' + (paid ? ' on' : ''), type: 'button', disabled: !w, 'aria-pressed': String(paid), text: paid ? 'Samaksāts' : 'Atzīmēt kā samaksātu', onclick: () => { deskSet('p' + stage, sid, { paid: !paid }); render(); renderRegDialog(); } }),
     pinRow(sid, stage)],
@@ -1130,7 +1142,7 @@ function renderEntry() {
     fillHead('ent'); $('ent-meta').textContent = 'Ievade · ' + stageName(info);
     const starts = stageStarts(); let done = 0;
     $('entry-list').replaceChildren(...starts.map(s => { const p = data.shooters.get(s.shooter), x = ZK.stats(kind, s), [cls, txt] = statusOf(x); if (x.done) done++;
-      return h('li', null, h('button', { class: 'who', type: 'button', onclick: () => openEntry(s.id) }, p ? p.name : 'Nezināms dalībnieks', s.kl === 'SP2' ? h('span', { class: 'tag', text: 'SP2' }) : null),
+      return h('li', null, h('button', { class: 'who', type: 'button', onclick: () => openEntry(s.id) }, p ? p.name : 'Nezināms dalībnieks', klOf(s) === 'SP2' ? h('span', { class: 'tag', text: 'SP2' }) : null),
         h('span', { class: 'pill ' + cls, text: txt }), h('span', { class: 'num', text: x.shots || x.legacy ? String(x.total) : '' })); }));
     $('entry-list').hidden = !starts.length; $('entry-empty').hidden = !!starts.length || !(seen.starts && seen.shooters);
     $('entry-sum').textContent = 'Pabeiguši ' + done + ' no ' + starts.length;
@@ -1138,7 +1150,7 @@ function renderEntry() {
   }
   buildEntry(kind);
   const p = data.shooters.get(st.shooter), x = ZK.stats(kind, st), K = ZK.KIND[kind];
-  $('e-ctx').textContent = d.short + ' · ' + stageName(info) + (st.kl === 'SP2' ? ' · SP2' : '');
+  $('e-ctx').textContent = d.short + ' · ' + stageName(info) + (klOf(st) === 'SP2' ? ' · SP2' : '');
   $('e-name').textContent = p ? p.name : 'Nezināms dalībnieks';
   if (ui.cur === null && !x.done) ui.cur = x.sh.indexOf(null);
   if (ui.cur === null && x.legacy) ui.cur = 0;
@@ -1212,7 +1224,7 @@ function renderResults() {
 function stageExport(sep) {
   const kind = kindOf(), { ranked } = stageData(), cols = COLS[kind], n = ZK.KIND[kind].n;
   const out = [['Vieta', 'Dalībnieks', 'Dz. gads', 'Grupa', 'Klase'].concat(cols.map(c => c[0]), kind === 'sil' ? [] : Array.from({ length: n }, (_, i) => 'š' + (i + 1)), ['Pāršaude'])];
-  for (const r of ranked) out.push([r.place, r.name, r.by || '', r.kat, r.kl].concat(cols.map(c => c[1](r)), kind === 'sil' ? [] : r.sh.map(v => v === null ? '' : v), [r.so === null ? '' : r.so]));
+  for (const r of ranked) out.push([r.place, r.name, r.by || '', r.kat, hasKl(ui.disc) ? r.kl : ''].concat(cols.map(c => c[1](r)), kind === 'sil' ? [] : r.sh.map(v => v === null ? '' : v), [r.so === null ? '' : r.so]));
   return toText(out, sep);
 }
 
@@ -1407,7 +1419,7 @@ function startIssues(lk, stage) {
     if (sil) { const key = at[0] + ':' + s.shooter; if (inShift.has(key)) add('err', nameOf(s) + ' · ' + at[0] + '. maiņā ir divās vietās'); inShift.add(key); const wk = at[0] + '-' + at[1]; win.set(wk, (win.get(wk) || 0) + 1); } }
   if (sil) { const lone = [...win].filter(([, n]) => n === 1).map(([wk]) => wk.split('-').map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[0] + '. maiņa ' + x[1] + '. logs'); if (lone.length) add('warn', 'Logā tikai viens dalībnieks · ' + lone.join(', '));
     const cnt = new Map(); for (const s of list) cnt.set(s.shooter, (cnt.get(s.shooter) || 0) + 1);
-    for (const [sid, n] of cnt) if (n > 2) add('warn', ((person(sid) || {}).name || '?') + ' · ' + n + ' siluetu sērijas, nolikums atļauj divas dienā'); }
+    for (const [sid, n] of cnt) if (n > SIL_MAX) add('err', ((person(sid) || {}).name || '?') + ' · ' + n + ' siluetu sērijas, nolikums atļauj ne vairāk kā divas dienā'); }
   return out;
 }
 const issCount = iss => { const e = iss.filter(i => i.lvl === 'err').length, w = iss.length - e; return { e, w, text: (e ? e + (e === 1 ? ' kļūda' : ' kļūdas') : '') + (e && w ? ' · ' : '') + (w ? w + (w === 1 ? ' piezīme' : ' piezīmes') : '') || 'kļūdu nav' }; };
@@ -1441,7 +1453,7 @@ function renderStarts() {
   if (!g) {
     const list = [...data.starts.values()].filter(s => s.stage === ui.stage && s.disc === ui.disc).sort(byName);
     $('sl-sum').textContent = 'Reģistrēti ' + list.length;
-    body.replaceChildren(list.length ? h('ul', { class: 'list' }, list.map(s => h('li', null, h('span', { class: 'who' }, nameOf(s), h('small', { text: s.kl || 'SP1' }))))) : h('div', { class: 'empty', text: 'Šajā posmā vēl nav reģistrētu dalībnieku.' }));
+    body.replaceChildren(list.length ? h('ul', { class: 'list' }, list.map(s => h('li', null, h('span', { class: 'who' }, nameOf(s), klOf(s) ? h('small', { text: klOf(s) }) : null)))) : h('div', { class: 'empty', text: 'Šajā posmā vēl nav reģistrētu dalībnieku.' }));
     $('sl-note').textContent = 'Skrejošo mežacūku šauj brīvā secībā no plkst. 11:00. Maiņas un celiņi netiek dalīti.'; return;
   }
   const cfg = SLOT[g], { occ, free } = slotMap(g, ui.stage), total = occ.size + free.length, sil = g === 'sil', canMe = meCanPick(g);
@@ -1600,7 +1612,7 @@ function renderMe() {
   box.dataset.mode = 'card';
   const who = person(me.sid), list = meStarts(), here = me.n === ui.stage, rows = [];
   if (here) for (const s of list) { const g = groupOf(s.disc), at = g && slotOf(s), can = g && !at && meCanPick(g);
-    rows.push(h('li', { class: g && !at ? 'todo' : '' }, h('span', { class: 'who' }, DISC[s.disc].name || DISC[s.disc].short, s.disc === 'SPG' ? null : h('small', { text: s.kl || 'SP1' })),
+    rows.push(h('li', { class: g && !at ? 'todo' : '' }, h('span', { class: 'who' }, DISC[s.disc].name || DISC[s.disc].short, klOf(s) ? h('small', { text: klOf(s) }) : null),
       h('span', { class: 'me-at' }, !g ? 'Brīvā secībā no plkst. 11:00, vieta nav jāizvēlas' : at ? slotText(g, at) : 'Vieta vēl nav izvēlēta',
         g && !at && !can && okAt(ui.stage, g) ? h('small', { text: 'Šīs disciplīnas startu saraksts jau ir apstiprināts. Vietu piešķir galvenais tiesnesis pie reģistrācijas galda.' }) : null),
       can ? h('button', { class: 'btn', type: 'button', text: 'Izvēlēties vietu', onclick: () => meAim(s.disc) }) : null)); }
@@ -1656,8 +1668,8 @@ function pagesSK10() {
   const rows = discStarts('SK10').sort(byName); if (!rows.length) return [];
   const all = rows.concat(Array(6).fill(null));
   return chunk(all, 12).map((part, pi) => h('div', { class: 'pg' }, pHead('Skrejošā mežacūka · SK10', '10 m · 2 sērijas × 10 šāvieni · zonas 10, 9, 8, 5, 3', 'img/k-ic-sk10.webp'),
-    h('table', { class: 'pt' }, h('thead', null, h('tr', null, h('th', { text: 'Nr.' }), h('th', { text: 'Dalībnieks' }), h('th', { text: 'Kl.' }), nums(10), h('th', { text: 'Σ 1' }), nums(10), h('th', { text: 'Σ 2' }), h('th', { text: 'Kopā' }))),
-      h('tbody', null, part.map((s, i) => h('tr', null, h('td', { text: pi * 12 + i + 1 }), h('td', { class: 'n', text: s ? nameOf(s) : '' }), h('td', { text: s ? (s.kl || 'SP1') : '' }), boxes(10), h('td', { class: 's' }), boxes(10), h('td', { class: 's' }), h('td', { class: 's' }))))), pFoot()));
+    h('table', { class: 'pt' }, h('thead', null, h('tr', null, h('th', { text: 'Nr.' }), h('th', { text: 'Dalībnieks' }), nums(10), h('th', { text: 'Σ 1' }), nums(10), h('th', { text: 'Σ 2' }), h('th', { text: 'Kopā' }))),
+      h('tbody', null, part.map((s, i) => h('tr', null, h('td', { text: pi * 12 + i + 1 }), h('td', { class: 'n', text: s ? nameOf(s) : '' }), boxes(10), h('td', { class: 's' }), boxes(10), h('td', { class: 's' }), h('td', { class: 's' }))))), pFoot()));
 }
 /* Eiropas zvēru protokols 2. posma formā: tikai šāvienu rūtiņas, bez starpsummām un kopsummas. Summas rēķina sistēma. */
 function pagesEZ() {
@@ -1687,7 +1699,7 @@ function pagesSignSil() {
   const blocks = Array.from({ length: M }, (_, m) => h('table', { class: 'sg' }, h('thead', null, h('tr', null, h('th', { class: 'sgl', text: (m + 1) + '. maiņa · logs' }), h('th', { text: 'Dalībnieks 1 (šauj pirmais)' }), opt(), h('th', { text: 'Dalībnieks 2' }), opt())),
     h('tbody', null, cfg.lanes.map((l, i) => { const tr = h('tr', null, h('td', { class: 'sgl' + (i % 2 ? ' bk' : ''), text: l + ' (' + ANIMAL[l].toLowerCase() + ')' }), cell(occ.get((m + 1) + '-' + l + '-1')), cell(occ.get((m + 1) + '-' + l + '-2'))); tr.style.height = rh.toFixed(2) + 'mm'; return tr; }))));
   return [h('div', { class: 'pg' }, h('div', { class: 'sg-bar', text: 'Siluetu maiņas · pieraksts' }),
-    h('div', { class: 'sg-sub', text: 'Divas izvēles uz logu. Dalībnieks 1 šauj pirmais, Dalībnieks 2 protokolē, pēc tam mainās. Ieraksti vārdu un uzvārdu, blakus disciplīnu (SP40, SPC40 vai SPG) un ieskaites klasi (SP1 vai SP2).' }), blocks, formFoot())];
+    h('div', { class: 'sg-sub', text: 'Divas izvēles uz logu. Dalībnieks 1 šauj pirmais, Dalībnieks 2 protokolē, pēc tam mainās. Ieraksti vārdu un uzvārdu, blakus disciplīnu (SP40, SPC40 vai SPG) un ieskaites klasi (SP1 vai SP2). Viens dalībnieks dienā šauj ne vairāk kā divas sērijas.' }), blocks, formFoot())];
 }
 /* Eiropas zvēru un Snaipera 25 pieraksts maiņās (maiņas blakus, celiņi uz leju). */
 const SIGN = { EZ: ['Eiropas zvēri · pieraksts maiņās', 'Ieraksti vārdu, uzvārdu un ieskaites klasi (1 = SP1, 2 = SP2 Klasika). Pieraksts 3. maiņā atļauts, kad 1. un 2. maiņa ir pilnībā aizpildītas.'],
@@ -1812,9 +1824,11 @@ function pastePreview(r) {
 /* ---------- Tiešsaistes pieteikumi ----------
    entries/{id} = {st, name, by, d[], ok, t}. Izveidot var jebkurš, lasīt un dzēst tikai tiesneši.
    Pieteikums kļūst par reģistrāciju, kad tiesnesis to apstiprina. Samaksu atzīmē kā parasti.      */
-const APPLY = [['SP40', 'SP1'], ['SP40', 'SP2'], ['SPC40', 'SP1'], ['SPC40', 'SP2'], ['SPG', null], ['EZ', 'SP1'], ['EZ', 'SP2'], ['BR25', 'SP1'], ['BR25', 'SP2'], ['SK10', 'SP1'], ['SK10', 'SP2']];
-const apKey = (disc, kl) => disc + (kl ? ':' + kl : '');
-const apLabel = k => { const [disc, kl] = k.split(':'); return DISC[disc] ? DISC[disc].short + (kl ? ' ' + kl : '') : k; };
+const APPLY = [['SP40', 'SP1'], ['SP40', 'SP2'], ['SPC40', 'SP1'], ['SPC40', 'SP2'], ['SPG', null], ['EZ', 'SP1'], ['EZ', 'SP2'], ['BR25', 'SP1'], ['BR25', 'SP2'], ['SK10', null]];
+/* SK10 klašu nav. Pieteikumā to joprojām pieraksta kā SK10:SP1, jo datubāzes noteikums pieņem tikai šo pierakstu. Klase netiek rādīta un startam netiek saglabāta. */
+const apKey = (disc, kl) => disc === 'SK10' ? 'SK10:SP1' : disc + (kl ? ':' + kl : '');
+const apLabel = k => { const [disc, kl] = k.split(':'); return DISC[disc] ? DISC[disc].short + (kl && hasKl(disc) ? ' ' + kl : '') : k; };
+const apSil = keys => keys.filter(k => SIL.includes(String(k).split(':')[0])).length;
 const tms = v => v && typeof v.toMillis === 'function' ? v.toMillis() : typeof v === 'number' ? v : 0;
 const ap = { st: null, sel: new Set(), sent: null, busy: false, el: {} };
 let unsubEntries = null;
@@ -1837,13 +1851,13 @@ function buildApply() {
   e.name = h('input', { class: 'field', id: 'ap-name', type: 'text', maxlength: '80', autocomplete: 'name', style: 'flex:none' });
   e.by = h('input', { class: 'field', id: 'ap-by', type: 'text', inputmode: 'numeric', maxlength: '4', autocomplete: 'off', placeholder: 'piemēram, 1985', style: 'flex:none', oninput: () => renderApply() });
   e.hp = h('input', { type: 'text', name: 'website', tabindex: '-1', autocomplete: 'off', style: 'position:absolute;left:-9999px;width:1px;height:1px', 'aria-hidden': 'true' });
-  e.grid = h('div', { class: 'rg', id: 'ap-grid' }); e.fee = h('div', { class: 'fee' });
+  e.grid = h('div', { class: 'rg', id: 'ap-grid' }); e.fee = h('div', { class: 'fee' }); e.rule = h('p', { class: 'note', id: 'ap-rule', hidden: true, style: 'font-weight:700;color:var(--ink)' });
   e.ok = h('input', { type: 'checkbox', id: 'ap-ok' });
   e.err = h('p', { class: 'note', hidden: true, style: 'color:var(--accent);font-weight:700' });
   e.go = h('button', { class: 'btn', type: 'submit', text: 'Nosūtīt pieteikumu' });
   e.form = h('form', { class: 'card', id: 'ap-form', onsubmit: sendApply }, h('label', { for: 'ap-stage', text: 'Posms' }), e.stage,
     h('label', { for: 'ap-name', text: 'Vārds, uzvārds' }), e.name, h('label', { for: 'ap-by', text: 'Dzimšanas gads' }), e.by, e.hp,
-    h('label', { text: 'Disciplīnas un klase' }), e.grid, h('p', { class: 'note', text: 'Klases ir noteiktas nolikumā, SP2 ir Klasika. Siluetos dienā var šaut ne vairāk kā divas ieskaites sērijas. SPG40 ir bērniem līdz 12 gadu vecumam, šajā sezonā dzimušajiem 2014. gadā un vēlāk.' }), e.fee,
+    h('label', { text: 'Disciplīnas un klase' }), e.grid, h('p', { class: 'note', text: 'Klases ir noteiktas nolikumā, SP2 ir Klasika. Skrejošajā mežacūkā klašu nav. Siluetos dienā var šaut ne vairāk kā divas ieskaites sērijas, kombināciju izvēlies pats. SPG40 ir bērniem līdz 12 gadu vecumam, šajā sezonā dzimušajiem ' + SPG_FROM + '. gadā un vēlāk, un poga ir aktīva tikai ar šādu dzimšanas gadu.' }), e.rule, e.fee,
     h('label', { class: 'check', style: 'align-items:flex-start' }, e.ok, h('span', { class: 'note', style: 'color:var(--ink)', text: 'Esmu iepazinies ar sacensību nolikumu un drošības noteikumiem. Piekrītu sacensībās uzņemto fotogrāfiju un video izmantošanai organizatoru vajadzībām (nolikuma 19.1. p.) un sava vārda, uzvārda un dzimšanas gada publicēšanai rezultātu tabulā un medijos (19.2. p.), kā arī aizpildīto protokolu un mērķu fotogrāfiju publicēšanai pie rezultātiem (1. pielikuma 5. sadaļa). Esmu izlasījis privātuma paziņojumu. Nepilngadīgu dalībnieku piesaka vecāks vai aizbildnis.' })),
     h('button', { class: 'linkbtn', type: 'button', text: 'Privātuma paziņojums: kādus datus apstrādājam un kādas ir Tavas tiesības', onclick: () => openHelp('priv') }),
     e.err, e.go, h('p', { class: 'note', text: 'Pieteikums vēl nav reģistrācija. Reģistrācija stājas spēkā, kad uz vietas ir samaksāta dalības maksa. Maiņu un vietu izvēlas pie reģistrācijas galda.' }));
@@ -1864,8 +1878,12 @@ function renderApply() {
       h('button', { class: 'btn ghost', type: 'button', text: 'Pieteikt vēl vienu dalībnieku', onclick: () => { ap.sent = null; renderApply(); } })); return; }
   if ([...e.stage.options].map(o => o.value).join() !== up.map(s => s.n).join()) e.stage.replaceChildren(...up.map(s => h('option', { value: s.n, text: stageName(s) + ' · ' + lvDate(s.date) })));
   e.stage.value = String(ap.st);
-  e.grid.replaceChildren(...APPLY.map(([disc, kl]) => { const k = apKey(disc, kl), on = ap.sel.has(k);
-    return h('button', { class: 'chip' + (on ? ' on' : '') + (kl ? '' : ' full'), type: 'button', 'aria-pressed': String(on), onclick: () => { if (on) ap.sel.delete(k); else { if (kl && !DISC[disc].cls) ap.sel.delete(apKey(disc, kl === 'SP1' ? 'SP2' : 'SP1')); ap.sel.add(k); } e.err.hidden = true; renderApply(); } }, DISC[disc].short, kl ? h('b', { text: kl }) : null); }));
+  /* Divas siluetu sērijas ir maksimums, trešā poga kļūst neaktīva. SPG40 ir aktīva tikai ar atbilstošu dzimšanas gadu. */
+  const yr = yearOf(e.by.value); if (!spgOk(yr)) ap.sel.delete('SPG');
+  const silN = apSil([...ap.sel]), full = silN >= SIL_MAX;
+  e.rule.hidden = !full; e.rule.textContent = full ? 'Izvēlētas divas siluetu sērijas, tas ir dienas maksimums. Lai izvēlētos citu, vispirms noņem vienu.' : '';
+  e.grid.replaceChildren(...APPLY.map(([disc, kl]) => { const k = apKey(disc, kl), on = ap.sel.has(k), off = !on && (SIL.includes(disc) && full || disc === 'SPG' && !spgOk(yr));
+    return h('button', { class: 'chip' + (on ? ' on' : '') + (kl ? '' : ' full'), type: 'button', 'aria-pressed': String(on), disabled: off, title: off ? (disc === 'SPG' && !spgOk(yr) ? 'SPG40 ir dzimušajiem ' + SPG_FROM + '. gadā un vēlāk' : 'Siluetos ne vairāk kā divas sērijas dienā') : null, onclick: () => { if (on) ap.sel.delete(k); else { if (kl && !DISC[disc].cls) ap.sel.delete(apKey(disc, kl === 'SP1' ? 'SP2' : 'SP1')); ap.sel.add(k); } e.err.hidden = true; renderApply(); } }, DISC[disc].short, kl ? h('b', { text: kl }) : null); }));
   e.fee.replaceChildren(h('span', { text: 'Dalības maksa uz vietas' }), h('b', { text: eur(apFee()) }));
   e.go.disabled = ap.busy; e.go.textContent = ap.busy ? 'Sūta…' : 'Nosūtīt pieteikumu';
 }
@@ -1880,7 +1898,7 @@ async function sendApply(ev) {
   if (!by) return fail('Ieraksti dzimšanas gadu ar četriem cipariem.');
   if (!d.length) return fail('Izvēlies vismaz vienu disciplīnu.');
   if (d.some(k => k.startsWith('SPG')) && by < SPG_FROM) return fail('SPG40 ir bērniem, kas dzimuši ' + SPG_FROM + '. gadā vai vēlāk. Izvēlies SP40 vai SPC40.');
-  if (d.filter(k => k.startsWith('SP40') || k.startsWith('SPC40')).length > 2) return fail('Siluetos dienā var šaut ne vairāk kā divas ieskaites sērijas.');
+  if (apSil(d) > SIL_MAX) return fail('Siluetos dienā var šaut ne vairāk kā divas ieskaites sērijas.');
   if (!e.ok.checked) return fail('Lai pieteiktos, jāapliecina piekrišana nolikumam.');
   e.err.hidden = true; ap.busy = true; renderApply();
   try {
@@ -1937,10 +1955,17 @@ function finishApprove(e, p, setBy) {
   const by = Number.isInteger(e.by) ? e.by : null, name = String(e.name).replace(/\s+/g, ' ').trim().slice(0, 80);
   const sid = p ? p.id : createShooter(name, e.d.includes('SPG') && !e.d.some(k => k !== 'SPG') ? 'SPG' : by && by >= 2009 ? 'Jun' : 'Sen', by);
   if (p && setBy) patchPerson(sid, { by: setBy });
+  /* Tie paši likumi kā formā, jo pieteikumu var iesūtīt arī apejot formu: ne vairāk kā divas siluetu sērijas kopā ar jau esošajām un SPG40 tikai ar atbilstošu dzimšanas gadu. */
+  const yr = setBy || (p ? p.by : null) || by, skip = []; let silN = startsOf(sid, e.st).filter(s => SIL.includes(s.disc)).length;
   for (const k of e.d) { const [disc, kl] = String(k).split(':'); if (!DISC[disc]) continue;
+    if (!data.starts.has(startId(disc, e.st, sid, kl || 'SP1'))) {
+      if (disc === 'SPG' && yr && yr < SPG_FROM) { skip.push('SPG40, jo dzimšanas gads ir ' + yr); continue; }
+      if (SIL.includes(disc)) { if (silN >= SIL_MAX) { skip.push(apLabel(k) + ', jo tā būtu trešā siluetu sērija'); continue; } silN++; } }
     const id = createStart(disc, e.st, sid, kl || 'SP1'), st = data.starts.get(id);
     if (kl && DISC[disc].kl && !DISC[disc].cls && st && (st.kl || 'SP1') !== kl) patchStart(id, { kl }); }
-  dropEntry(e); toast((p ? p.name : name) + ' reģistrēts. Atzīmē samaksu, kad dalībnieks norēķinās.');
+  dropEntry(e);
+  if (skip.length) { const who = p ? p.name : name; setTimeout(() => ask(who + ' reģistrēts daļēji', [h('p', { text: 'Nav pievienots: ' + skip.join('. ') + '.' }), h('p', { class: 'note', text: 'Pārējie pieteikuma starti ir pierakstīti. Ja vajag citu kombināciju, atver dalībnieku cilnē Reģistrācija un nomaini startus.' })], [{ label: 'Labi' }]), 0); }
+  else toast((p ? p.name : name) + ' reģistrēts. Atzīmē samaksu, kad dalībnieks norēķinās.');
 }
 
 /* ---------- Tiešsaistes pieteikšanās atvēršana un slēgšana katram posmam (tikai galvenais tiesnesis) ---------- */
@@ -2385,7 +2410,7 @@ const HELP = {
     ['1. Pieteikšanās tiešsaistē', 'ol', [
       'Atver cilni **Pieteikties**. Ja pieteikšanās posmam vēl nav atvērta, lapa to pasaka un parāda nākamo sacensību datumu.',
       'Izvēlies **posmu**, ieraksti **vārdu un uzvārdu** un **dzimšanas gadu**.',
-      'Atzīmē **disciplīnas un klasi**. Klases SP1 un SP2 nosaka nolikums, SP2 ir Klasika. Siluetos dienā var šaut ne vairāk kā divas ieskaites sērijas. SPG40 ir bērniem līdz 12 gadu vecumam, šajā sezonā dzimušajiem 2014. gadā un vēlāk.',
+      'Atzīmē **disciplīnas un klasi**. Klases SP1 un SP2 nosaka nolikums, SP2 ir Klasika. Skrejošajā mežacūkā klašu nav. Siluetos dienā var šaut ne vairāk kā divas ieskaites sērijas, kombināciju izvēlies pats. Kad divas ir izvēlētas, pārējās siluetu pogas kļūst neaktīvas, un lai izvēlētos citu, vispirms jānoņem viena. SPG40 ir bērniem līdz 12 gadu vecumam, šajā sezonā dzimušajiem 2014. gadā un vēlāk. Ar citu dzimšanas gadu SPG40 poga ir neaktīva.',
       'Lapa parāda **dalības maksu**, kas jāsamaksā uz vietas.',
       'Atzīmē piekrišanu nolikumam un spied **Nosūtīt pieteikumu**. Parādās apstiprinājums "Pieteikums saņemts".',
       'Vēl vienu dalībnieku, piemēram, bērnu, piesaki ar pogu **Pieteikt vēl vienu dalībnieku**. Nepilngadīgu dalībnieku piesaka vecāks vai aizbildnis.'],
@@ -2439,6 +2464,7 @@ const HELP = {
       'Katrs klātesošais parakstās drošības tehnikas lapā.',
       '**Tiešsaistes pieteikumi** ir saraksta augšā. Kad dalībnieks ir ieradies, spied **Apstiprināt**. Ja vārds ir līdzīgs kādam sarakstā, izvēlies **Tas ir …** vai **Nē, tas ir jauns dalībnieks**. Ja atšķiras dzimšanas gads, izvēlies **Paturēt** vai **Labot uz**. Liekus pieteikumus izdzēs ar **Dzēst**.',
       'Dalībnieku bez pieteikuma atrodi ar meklēšanu un pieskaries vārdam. Atzīmē disciplīnas un klasi un spied **Gatavs**.',
+      'Siluetos dalībnieks dienā šauj ne vairāk kā divas ieskaites sērijas jebkurā SP40, SPC40 un SPG40 kombinācijā. Kad divas ir atzīmētas, pārējās siluetu pogas ir neaktīvas, un lai nomainītu, vispirms noņem vienu. SPG40 poga ir neaktīva, ja dalībnieka dzimšanas gads ir pirms 2014. Skrejošajā mežacūkā klašu SP1 un SP2 nav. Ja pieteikumā ir vairāk, nekā atļauts, apstiprinot liekais starts netiek pievienots un par to parādās paziņojums.',
       'Jaunu dalībnieku pievieno ar **+ Jauns**. Vajag vārdu, uzvārdu, dzimšanas gadu un vecuma grupu.',
       'Pēc dalības maksas saņemšanas spied **Nav samaksāts**, lai atzīme kļūtu **Samaksāts**. Maksu lapa aprēķina pati, no maksas atbrīvotajiem atzīmes nav.',
       'Kļūdu vārdā vai dzimšanas gadā labo ar **Labot dalībnieku**.']],
@@ -2686,20 +2712,20 @@ function cmdInit() {
 /* ---------- Rezultātu protokols ar visiem šāvieniem un posma atskaite publicēšanai (tikai tiesnešiem) ---------- */
 const rpRank = (stage, disc, cat) => ZK.stageTable([...data.starts.values()], data.shooters, { stage, disc, kind: DISC[disc].kind, cat, shootoff: !!stageInfo(stage).shootoff }).ranked;
 function rpStatus(stage) { const lk = data.locks.get('p' + stage), when = lk && lk.t ? lvDate(new Date(lk.t).toLocaleDateString('sv-SE')) : ''; return lk ? 'Rezultāti apstiprināti' + (when ? ' ' + when : '') + '. Tie ir oficiālie posma rezultāti.' : 'Provizoriski rezultāti. Galvenais tiesnesis posmu vēl nav apstiprinājis.'; }
-const rpWho = r => [h('td', { class: 'rpp', text: r.place + '.' + (r.shared ? '*' : '') }), h('td', { class: 'n', text: r.name }), h('td', { text: r.by || '' }), h('td', { text: r.kl || '' })];
-const rpWhoHead = () => [h('th', { text: 'Vieta' }), h('th', { text: 'Dalībnieks' }), h('th', { text: 'Dz. g.' }), h('th', { text: 'Kl.' })];
+const rpWho = (r, kl) => [h('td', { class: 'rpp', text: r.place + '.' + (r.shared ? '*' : '') }), h('td', { class: 'n', text: r.name }), h('td', { text: r.by || '' }), kl ? h('td', { text: r.kl || '' }) : null].filter(Boolean);
+const rpWhoHead = kl => [h('th', { text: 'Vieta' }), h('th', { text: 'Dalībnieks' }), h('th', { text: 'Dz. g.' }), kl ? h('th', { text: 'Kl.' }) : null].filter(Boolean);
 /* Īsā tabula: tās pašas kolonnas kā ekrānā. */
 function rpShort(stage, disc, cat) { const rows = rpRank(stage, disc, cat), cols = COLS[DISC[disc].kind], so = rows.some(r => r.so !== null); if (!rows.length) return null;
-  return h('table', { class: 'rp' }, h('thead', null, h('tr', null, rpWhoHead(), cols.map(c => h('th', { text: c[0] })), so ? h('th', { text: 'Pāršaude' }) : null)),
-    h('tbody', null, rows.map(r => h('tr', null, rpWho(r), cols.map(c => h('td', { class: c[2] === 'k' ? 'k' : '', text: c[1](r) })), so ? h('td', { text: r.so === null ? '' : r.so }) : null)))); }
+  return h('table', { class: 'rp' }, h('thead', null, h('tr', null, rpWhoHead(hasKl(disc)), cols.map(c => h('th', { text: c[0] })), so ? h('th', { text: 'Pāršaude' }) : null)),
+    h('tbody', null, rows.map(r => h('tr', null, rpWho(r, hasKl(disc)), cols.map(c => h('td', { class: c[2] === 'k' ? 'k' : '', text: c[1](r) })), so ? h('td', { text: r.so === null ? '' : r.so }) : null)))); }
 /* Pilnā tabula: katrs šāviens, starpsummas, kopsumma. */
 function rpFull(stage, disc) { const kind = DISC[disc].kind, K = ZK.KIND[kind], rows = rpRank(stage, disc, 'all'), so = rows.some(r => r.so !== null); if (!rows.length) return null;
   if (kind === 'sil') return rpShort(stage, disc, 'all');
   const gn = K.groups.map(g => g[0]), starts = K.groups.map(g => g[1]);
-  const head1 = h('tr', null, rpWhoHead().map(t => { t.setAttribute('rowspan', '2'); return t; }), K.groups.map((g, i) => h('th', { class: 'g', colspan: String(g[2] - g[1]), text: gn[i] || '' })),
+  const head1 = h('tr', null, rpWhoHead(hasKl(disc)).map(t => { t.setAttribute('rowspan', '2'); return t; }), K.groups.map((g, i) => h('th', { class: 'g', colspan: String(g[2] - g[1]), text: gn[i] || '' })),
     kind === 'br' ? null : K.groups.map((g, i) => h('th', { class: i ? '' : 'g', rowspan: '2', text: kind === 'sk' ? 'Σ ' + (i + 1) : gn[i].slice(0, 3) + '.' })), h('th', { class: 'g', rowspan: '2', text: 'Kopā' }), kind === 'br' ? h('th', { rowspan: '2', text: 'X' }) : null, so ? h('th', { rowspan: '2', text: 'Pārš.' }) : null);
   const head2 = h('tr', null, K.groups.map(g => Array.from({ length: g[2] - g[1] }, (_, j) => h('th', { class: j ? '' : 'g', text: kind === 'br' ? g[1] + j + 1 : j + 1 }))));
-  return h('table', { class: 'rp sh' }, h('thead', null, head1, head2), h('tbody', null, rows.map(r => h('tr', null, rpWho(r),
+  return h('table', { class: 'rp sh' }, h('thead', null, head1, head2), h('tbody', null, rows.map(r => h('tr', null, rpWho(r, hasKl(disc)),
     r.legacy ? h('td', { class: 'g', colspan: String(K.n), text: 'ievadītas tikai mērķu summas' }) : r.sh.map((v, i) => h('td', { class: 'v' + (starts.includes(i) ? ' g' : ''), text: showVal(kind, v) })),
     kind === 'br' ? null : r.parts.map((v, i) => h('td', { class: i ? '' : 'g', text: v })), h('td', { class: 'k g', text: r.total }), kind === 'br' ? h('td', { text: r.nx }) : null, so ? h('td', { text: r.so === null ? '' : r.so }) : null)))); }
 const rpCat = (stage, disc, cat, t) => [h('div', { class: 'rp-c' }, CATL[cat], cat !== 'all' && rpRank(stage, disc, cat).length < SEASON.minAward ? h('i', { text: 'neapbalvo, mazāk par ' + SEASON.minAward + ' dalībniekiem' }) : null), t];
