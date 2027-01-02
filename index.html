@@ -138,6 +138,9 @@ table.sl{width:100%;border-collapse:collapse;table-layout:fixed}
 .pick .chip:disabled{opacity:.5}
 .mebox{background:var(--surface);border:1.5px solid var(--navy);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .me-h{font-family:var(--display);font-size:19px;font-weight:800;letter-spacing:.02em}
+.me-res{border-radius:8px;padding:12px;background:var(--soft);border-left:6px solid var(--navy);display:flex;flex-direction:column;gap:8px}.me-res.m{border-left-color:var(--accent)}
+.me-res>b{font-family:var(--display);font-size:24px;font-weight:800;line-height:1.05}.me-res p{margin:0;font-size:14px;color:var(--muted)}.me-res ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.me-res li{display:flex;align-items:center;gap:10px}.me-res .d{font-weight:700;font-size:16px;min-width:0}.me-res .d small{display:block;font-size:13px;font-weight:500;color:var(--muted)}
 .me-row{display:flex;gap:8px}.me-row input{flex:1;min-width:0;height:46px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;font-size:17px;font-weight:700;letter-spacing:.06em;background:var(--surface);color:var(--ink)}
 .me-list li{flex-wrap:wrap;padding:8px 12px}.me-list li.todo{border-left:5px solid var(--warn);padding-left:7px}
 .me-list .who{flex:1 1 100%;padding:0}.me-at{flex:1;min-width:0;font-weight:700;font-size:15px}.me-list li.todo .me-at{color:var(--warn)}.me-at small{display:block;margin-top:3px;font-size:13px;font-weight:500;color:var(--muted)}
@@ -183,7 +186,8 @@ textarea.field{height:170px;padding:10px;font-family:var(--mono);font-size:12px;
   .rp-d{break-before:auto;margin-top:5mm;border-top:2.2pt solid #000;padding-top:2mm}.rp-d:first-of-type{margin-top:0}
   .rp-d h3{font-family:'Barlow Condensed',Arial,sans-serif;font-size:16pt;font-weight:800;text-transform:uppercase;margin:0;line-height:1.05;break-after:avoid;page-break-after:avoid}.rp-d h3+p{font-size:8.5pt;margin:.6mm 0 0;break-after:avoid;page-break-after:avoid}
   .rp-cov{border-bottom:3pt solid #000;padding-bottom:3mm;margin-bottom:3mm}.rp-cov small{display:block;font-size:10pt;letter-spacing:.08em;text-transform:uppercase}.rp-cov b{display:block;font-family:'Barlow Condensed',Arial,sans-serif;font-size:30pt;font-weight:800;text-transform:uppercase;line-height:1}.rp-cov span{display:block;font-size:12pt;font-weight:600;margin-top:1.5mm}
-  .rp-sig{display:flex;justify-content:space-between;gap:8mm;font-size:9.5pt;margin-top:7mm;break-inside:avoid;page-break-inside:avoid}.rp-org{font-size:8.5pt;margin-top:5mm;border-top:.8pt solid #000;padding-top:2mm;line-height:1.45;break-inside:avoid;page-break-inside:avoid}
+  .rp-sig{display:flex;justify-content:space-between;gap:8mm;font-size:9.5pt;margin-top:7mm;break-inside:avoid;page-break-inside:avoid}.rp-logos{display:flex;justify-content:center;align-items:flex-end;gap:12mm;flex-wrap:wrap;margin-top:6mm;border-top:.8pt solid #000;padding-top:2.5mm;break-inside:avoid;page-break-inside:avoid}
+  .rp-lg{display:flex;flex-direction:column;align-items:center;gap:1.2mm}.rp-lg small{font-size:7pt;letter-spacing:.1em;text-transform:uppercase;color:#333}.rp-lg div{display:flex;align-items:center;gap:6mm}.rp-lg img{height:9mm;width:auto}.rp-lg.o img{height:11.5mm}
 
   .pg:last-child{page-break-after:auto;break-after:auto}
   .ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5pt solid #000;padding-bottom:3mm;margin-bottom:4mm}
@@ -530,7 +534,7 @@ dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font
   <div class="empty" id="res-empty" hidden></div>
   <p class="note" id="res-running" hidden></p>
   <p class="note" id="res-note"></p>
-  <div class="tools"><button class="btn ghost" type="button" id="res-copy">Kopēt tabulu</button><button class="btn ghost" type="button" id="res-csv">Lejupielādēt CSV</button><button class="btn ghost w" type="button" id="res-print">Drukāt rezultātu protokolu</button><button class="btn ghost w" type="button" id="res-pdf">Posma atskaite PDF</button></div>
+  <div class="tools"><button class="btn ghost" type="button" id="res-copy">Kopēt tabulu</button><button class="btn ghost" type="button" id="res-csv">Lejupielādēt CSV</button><button class="btn ghost w" type="button" id="res-print">Drukāt rezultātu protokolu</button><button class="btn ghost w" type="button" id="res-pdf">Posma atskaite PDF</button><button class="btn ghost w" type="button" id="res-wa">Dalīties WhatsApp</button></div>
 </section>
 
 <section class="view" id="v-kopvertejums" hidden>
@@ -1526,6 +1530,11 @@ function pinRow(sid, stage) {
   const can = (owner || payOk(sid, stage)) && canWrite();
   return h('button', { class: 'chip full', type: 'button', disabled: !can, text: can ? 'Kods vietu izvēlei telefonā' : 'Kods vietu izvēlei · pēc samaksas', onclick: () => { regOpen = null; setTimeout(() => showPin(sid, stage), 0); } });
 }
+/* WhatsApp bez API: atver wa.me ar gatavu tekstu. Ar numuru atveras saruna ar šo numuru, bez numura WhatsApp prasa izvēlēties adresātu.
+   Numurs nekur netiek saglabāts. Latvijas 8 ciparu numuram pieliek 371. */
+function waOpen(text, tel) { let n = String(tel || '').replace(/[^0-9]/g, '').replace(/^00/, ''); if (n.length === 8) n = '371' + n; if (n && (n.length < 9 || n.length > 15)) { toast('Tālruņa numurs izskatās nepilnīgs. Izlabo to vai atstāj lauku tukšu.'); return false; }
+  window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(text), '_blank', 'noopener'); return true; }
+const waPinText = (who, stage, code, url) => { const i = stageInfo(stage); return 'XIV Latvijas Ziemas kauss, ' + stageName(i) + ', ' + lvDate(i.date) + ', Dobele.\n\n' + who.name + ', šī ir Tava saite maiņas un šaušanas vietas izvēlei:\n' + url + '\n\n1. Atver saiti telefonā.\n2. Kartītē "Mani starti" pie disciplīnas spied "Izvēlēties vietu".\n3. Pieskaries brīvai vietai un apstiprini.\n\nJa saite neatveras, atver ziemaskauss.sk10.lv, cilni Starti, un ieraksti kodu ' + code.slice(0, 4) + ' ' + code.slice(4) + '.\nPēc posma apstiprināšanas turpat redzēsi savus rezultātus.'; };
 function showPin(sid, stage) {
   const who = person(sid); if (!who || !staff) return;
   let p = pinOf(sid, stage);
@@ -1534,8 +1543,10 @@ function showPin(sid, stage) {
   const url = SITE_URL + '?k=' + p.id + '#starti';
   ask('Kods vietu izvēlei · ' + who.name, [qrBox(url, 'pin-q'), h('p', { class: 'pin-code', text: p.id.slice(0, 4) + ' ' + p.id.slice(4) }),
     h('p', { class: 'note', text: 'Dalībnieks noskenē kodu ar telefona kameru. Var arī atvērt ziemaskauss.sk10.lv, cilni Starti, un ierakstīt kodu. Kods der tikai ' + stage + '. posmam un tikai šī dalībnieka startiem.' }),
-    pickIsOpen(stage) ? null : h('p', { class: 'note', text: '⚠ Vietu izvēle dalībniekiem šim posmam pašlaik ir slēgta. To atver galvenais tiesnesis cilnē Starti.' })],
-    [{ label: 'Kopēt saiti', kind: 'go', run: () => { try { navigator.clipboard.writeText(url).then(() => toast('Saite nokopēta.'), () => toast('Saiti neizdevās nokopēt.')); } catch (_) { toast('Saiti neizdevās nokopēt.'); } return false; } }, { label: 'Aizvērt' }]);
+    pickIsOpen(stage) ? null : h('p', { class: 'note', text: '⚠ Vietu izvēle dalībniekiem šim posmam pašlaik ir slēgta. To atver galvenais tiesnesis cilnē Starti.' }),
+    h('label', { for: 'pin-tel', text: 'Nosūtīt WhatsApp' }), h('input', { class: 'field', id: 'pin-tel', type: 'tel', inputmode: 'tel', autocomplete: 'off', placeholder: 'Dalībnieka tālrunis, nav obligāts' }),
+    h('p', { class: 'note', text: 'Ar numuru atveras saruna ar dalībnieku, bez numura adresātu izvēlies pats. Ziņā ir saite, kods un trīs soļi. Numurs netiek saglabāts.' })].filter(Boolean),
+    [{ label: 'Nosūtīt WhatsApp', kind: 'go', run: () => { waOpen(waPinText(who, stage, p.id, url), ($('pin-tel') || {}).value); return false; } }, { label: 'Kopēt saiti', run: () => { try { navigator.clipboard.writeText(url).then(() => toast('Saite nokopēta.'), () => toast('Saiti neizdevās nokopēt.')); } catch (_) { toast('Saiti neizdevās nokopēt.'); } return false; } }, { label: 'Aizvērt' }]);
 }
 function meInit() {
   let code = qK; try { if (!code) code = localStorage.getItem('zk-k') || ''; } catch (_) {}
@@ -1546,7 +1557,7 @@ function meForget() { me.code = ''; me.sid = ''; me.n = 0; me.hits = null; me.mi
 async function meLoad(code, quiet, say) {
   let p = null;
   try { p = await backend.pinGet(code); } catch (e) { console.error(e); if (!quiet) toast('Kodu neizdevās pārbaudīt. Pārbaudi interneta savienojumu.'); return false; }
-  if (!p || (quiet && p.n < defaultStage())) { try { localStorage.removeItem('zk-k'); } catch (_) {} if (!p && say) toast('Šāds kods nav atrasts. Palūdz tiesnesim parādīt kodu vēlreiz.'); return false; }
+  if (!p || (quiet && p.n < defaultStage() - 1)) { try { localStorage.removeItem('zk-k'); } catch (_) {} if (!p && say) toast('Šāds kods nav atrasts. Palūdz tiesnesim parādīt kodu vēlreiz.'); return false; }
   me.code = code; me.n = p.n; me.sid = p.sid; me.hits = null; me.miss = ''; try { localStorage.setItem('zk-k', code); } catch (_) {}
   if (!staff && !quiet) { ui.stage = p.n; ui.touched = true; ui.tab = 'starti'; me.aim = true; }
   render(); return true;
@@ -1561,6 +1572,18 @@ async function meFind(v) {
   if (!me.hits.length) { me.hits = null; me.miss = PIN_RE.test(code) ? 'Šāds kods nav atrasts. Pārbaudi, vai tas ievadīts pareizi.' : 'Šajā posmā ar tādu uzvārdu neviens nav reģistrēts.'; }
   render();
 }
+/* Personīgais rezultāts kartītē "Mani starti": tikai pēc posma apstiprināšanas. Vieta kopējā ieskaitē un tajās ieskaitēs, kurās dalībnieks ir. */
+function meResults() { if (!me.sid || !isLocked(me.n)) return null; const out = [];
+  for (const s of meStarts()) { const all = rpRank(me.n, s.disc, 'all'), r = all.find(x => x.id === s.id); if (!r) continue;
+    const extra = DISC[s.disc].cats.filter(c => c !== 'all').map(c => { const t = rpRank(me.n, s.disc, c), x = t.find(y => y.id === s.id); return x ? { c, place: x.place, award: t.length >= SEASON.minAward } : null; }).filter(Boolean);
+    out.push({ disc: s.disc, place: r.place, total: r.total, of: all.length, extra, medal: r.place <= 3 || extra.some(e => e.award && e.place <= 3) }); }
+  return out.length ? out : null; }
+const meResLine = x => DISC[x.disc].short + ' ' + x.place + '. vieta (' + x.total + ')' + x.extra.map(e => ', ' + CATL[e.c] + ' ' + e.place + '. vieta').join('');
+function meResBox() { const res = meResults(); if (!res) return null; const who = person(me.sid), i = stageInfo(me.n), medal = res.some(x => x.medal), first = who ? who.name.split(' ')[0] : '';
+  const text = 'XIV Latvijas Ziemas kauss, ' + stageName(i) + ', ' + lvDate(i.date) + '.\n' + (who ? who.name : '') + '\n' + res.map(meResLine).join('\n') + '\n\nVisi rezultāti: ' + SITE_URL + '?p=' + me.n;
+  return h('div', { class: 'me-res' + (medal ? ' m' : '') }, h('b', { text: medal ? 'Apsveicam, ' + first + '!' : 'Paldies par dalību, ' + first + '!' }), h('p', { text: stageName(i) + ' ir noslēdzies, rezultāti ir apstiprināti.' }),
+    h('ul', null, res.map(x => h('li', null, h('span', { class: 'pl' + (x.place <= 3 ? ' m' : ''), text: x.place + '.' }), h('span', { class: 'd' }, DISC[x.disc].name || DISC[x.disc].short, h('small', { text: 'rezultāts ' + x.total + ' · ' + x.of + (x.of % 10 === 1 && x.of % 100 !== 11 ? ' dalībnieks' : ' dalībnieki') + x.extra.map(e => ' · ' + CATL[e.c] + ' ' + e.place + '. vieta' + (e.award ? '' : ' (neapbalvo)')).join('') }))))),
+    h('div', { class: 'tools' }, h('button', { class: 'btn', type: 'button', text: 'Dalīties WhatsApp', onclick: () => waOpen(text, '') }), h('button', { class: 'btn ghost', type: 'button', text: 'Skatīt rezultātus', onclick: () => { ui.stage = me.n; ui.touched = true; location.hash = '#rezultati'; } }))); }
 function renderMe() {
   const box = $('sl-me'); if (staff) { box.hidden = true; box.replaceChildren(); box.dataset.mode = ''; return; } box.hidden = false;
   if (!me.sid) {
@@ -1581,7 +1604,7 @@ function renderMe() {
       can ? h('button', { class: 'btn', type: 'button', text: 'Izvēlēties vietu', onclick: () => meAim(s.disc) }) : null)); }
   const missing = here ? ORDER.filter(k => !list.some(s => s.disc === k)).map(k => DISC[k].short) : [];
   const anyTodo = here && list.some(s => groupOf(s.disc) && !slotOf(s));
-  box.replaceChildren(...[h('b', { class: 'me-h', text: 'Mani starti · ' + (who ? who.name : '') }),
+  box.replaceChildren(...[h('b', { class: 'me-h', text: 'Mani starti · ' + (who ? who.name : '') }), meResBox(),
     !here ? h('p', { class: 'note', text: (me.code ? 'Tavs kods ir ' : 'Tu skaties ') + me.n + '. posmam.' }) : null,
     !here ? h('div', { class: 'tools' }, h('button', { class: 'btn', type: 'button', text: 'Atvērt ' + me.n + '. posmu', onclick: () => { ui.stage = me.n; ui.touched = true; render(); } })) : null,
     here && rows.length ? h('ul', { class: 'list me-list' }, rows) : here ? h('p', { class: 'note', text: 'Šajā posmā Tu vēl neesi reģistrēts nevienā disciplīnā.' }) : null,
@@ -2383,6 +2406,7 @@ const HELP = {
     ['4. Rezultāti', 'ul', [
       'Atver cilni **Rezultāti** un augšā izvēlies **disciplīnu** un **posmu** (datuma flīzi).',
       'Ieskaites **Kopējā**, **SP2 (Klasika)** un **Juniori** pārslēdz ar pogām virs tabulas.',
+      'Kad posms ir apstiprināts, cilnē Starti kartītē **Mani starti** redzi savu vietu katrā disciplīnā. Ieraksti tur savu kodu vai uzvārdu. Ar pogu **Dalīties WhatsApp** rezultātu vari nosūtīt tālāk.',
       'Pieskaries dalībnieka rindai, lai redzētu katra šāviena vērtību. Ja pie vārda ir atzīme **FOTO**, turpat atveras aizpildītā protokola vai mērķa fotogrāfija. Ja tā ir sāniski, spied **Pagriezt**.',
       'Uzraksts **Provizoriski rezultāti** nozīmē, ka galvenais tiesnesis posmu vēl nav apstiprinājis. Pēc apstiprināšanas tur rakstīts **Rezultāti apstiprināti**.',
       'Cilnē **Kopvērtējums** ir sezonas vērtējums. Tajā skaita četrus labākos posmus no astoņiem.',
@@ -2419,7 +2443,7 @@ const HELP = {
     ['4. Startu sadalījums', 'ul', [
       'Cilnē **Starti** izvēlies disciplīnu, pieskaries vietai **brīvs** un izvēlies dalībnieku. Sarakstā ir tikai tie, kas reģistrēti un samaksājuši vai atbrīvoti no maksas.',
       'Lai vietu mainītu, pieskaries aizņemtai vietai un spied **Pārcelt**, tad pieskaries brīvai vietai. Ar **Atbrīvot vietu** dalībnieks paliek bez vietas.',
-      '**Kods dalībniekam.** Cilnē Reģistrācija atver dalībnieku un spied **Kods vietu izvēlei telefonā**. Dalībnieks noskenē QR kodu un pats izvēlas brīvu vietu. Poga ir pieejama, kad dalības maksa ir samaksāta. Kods der vienam posmam un tikai šī dalībnieka startiem.',
+      '**Kods dalībniekam.** Cilnē Reģistrācija atver dalībnieku un spied **Kods vietu izvēlei telefonā**. Dalībnieks noskenē QR kodu un pats izvēlas brīvu vietu. Poga ir pieejama, kad dalības maksa ir samaksāta. Kods der vienam posmam un tikai šī dalībnieka startiem. Ar pogu **Nosūtīt WhatsApp** to pašu saiti ar kodu un trim soļiem var nosūtīt dalībniekam uz telefonu. Numurs nav obligāts un netiek saglabāts.',
       'Dalībnieks ar kodu var aizņemt tikai brīvu vietu 1.–3. maiņā, vienu katram startam, un pats to mainīt nevar. Divi dalībnieki vienu vietu aizņemt nevar, to saņem pirmais.',
       '**Pārbaude.** Virs tabulas ir saraksts **Pārbaude** ar kļūdām un piezīmēm. Tajā ir dalībnieki bez vietas, vieta bez samaksas, viens dalībnieks divās vietās vienā maiņā, SPG40 neatbilstošs dzimšanas gads un logs ar vienu dalībnieku.',
       'Kad galvenais tiesnesis startu sarakstu ir apstiprinājis, vietas labo tikai viņš.',
@@ -2678,20 +2702,21 @@ function rpFull(stage, disc) { const kind = DISC[disc].kind, K = ZK.KIND[kind], 
     r.legacy ? h('td', { class: 'g', colspan: String(K.n), text: 'ievadītas tikai mērķu summas' }) : r.sh.map((v, i) => h('td', { class: 'v' + (starts.includes(i) ? ' g' : ''), text: showVal(kind, v) })),
     kind === 'br' ? null : r.parts.map((v, i) => h('td', { class: i ? '' : 'g', text: v })), h('td', { class: 'k g', text: r.total }), kind === 'br' ? h('td', { text: r.nx }) : null, so ? h('td', { text: r.so === null ? '' : r.so }) : null)))); }
 const rpCat = (stage, disc, cat, t) => [h('div', { class: 'rp-c' }, CATL[cat], cat !== 'all' && rpRank(stage, disc, cat).length < SEASON.minAward ? h('i', { text: 'neapbalvo, mazāk par ' + SEASON.minAward + ' dalībniekiem' }) : null), t];
+/* Organizatoru un atbalstītāju logo drukas dokumentos: tie paši attēli un secība kā lapas kājenē. */
+const rpLogos = () => { const grp = (sel, label, cls) => { const im = [...document.querySelectorAll(sel)]; return im.length ? h('div', { class: 'rp-lg ' + cls }, h('small', { text: label }), h('div', null, im.map(x => h('img', { src: x.getAttribute('src'), alt: x.getAttribute('alt') || '' })))) : null; };
+  return h('div', { class: 'rp-logos' }, grp('.lg.org img', 'Organizē', 'o'), grp('.lg:not(.org) img', 'Atbalsta', 's')); };
 const rpSig = () => h('div', { class: 'rp-sig' }, h('span', { text: 'Galvenais tiesnesis: ______________________________' }), h('span', { text: 'Paraksts: ____________________' }), h('span', { text: 'Datums: ______________' }));
 const rpNote = any => any ? h('p', { class: 'rp-st', text: '* Dalīta vieta.' }) : null;
 function pagesResDisc() { const st = ui.stage, d = ui.disc, i = stageInfo(st), full = rpFull(st, d); if (!full) return [];
   const subs = DISC[d].cats.filter(c => c !== 'all').map(c => [c, rpShort(st, d, c)]).filter(x => x[1]);
   return [h('div', { class: 'pg' }, h('div', { class: 'rp-h' }, h('div', null, h('b', { text: DISC[d].name }), h('small', { text: 'Rezultātu protokols · ' + DISC[d].meta })), h('span', null, 'XIV Latvijas Ziemas kauss', h('br'), stageName(i) + ' · ' + lvDate(i.date) + ' · Dobele')),
-    h('p', { class: 'rp-st' }, h('b', { text: rpStatus(st) }), ' Startēja ' + rpRank(st, d, 'all').length + '.'), rpCat(st, d, 'all', full), subs.map(([c, t]) => rpCat(st, d, c, t)), rpNote(rpRank(st, d, 'all').some(r => r.shared)), rpSig())]; }
+    h('p', { class: 'rp-st' }, h('b', { text: rpStatus(st) }), ' Startēja ' + rpRank(st, d, 'all').length + '.'), rpCat(st, d, 'all', full), subs.map(([c, t]) => rpCat(st, d, c, t)), rpNote(rpRank(st, d, 'all').some(r => r.shared)), rpSig(), rpLogos())]; }
 function pagesResStage() { const st = ui.stage, i = stageInfo(st), secs = [];
   for (const d of Object.keys(DISC)) { const cats = DISC[d].cats.map(c => [c, rpShort(st, d, c)]).filter(x => x[1]); if (!cats.length) continue;
     secs.push(h('div', { class: 'rp-d' }, h('h3', { text: DISC[d].name }), h('p', { text: DISC[d].meta + ' · startēja ' + rpRank(st, d, 'all').length }), cats.map(([c, t]) => rpCat(st, d, c, t)))); }
   if (!secs.length) return [];
-  const names = sel => [...document.querySelectorAll(sel)].map(x => x.getAttribute('alt')).filter(Boolean).join(', '), org = names('.lg.org img'), sup = names('.lg:not(.org) img');
   return [h('div', { class: 'pg' }, h('div', { class: 'rp-cov' }, h('small', { text: 'Pneimatiskās šaušanas sacensības · XIV sezona 2026 / 2027' }), h('b', { text: 'Latvijas Ziemas kauss' }), h('span', { text: stageName(i) + ' · ' + lvDate(i.date) + ' · Dobele · rezultāti' })),
-    h('p', { class: 'rp-st' }, h('b', { text: rpStatus(st) }), ' Rezultāti tiešsaistē: ziemaskauss.sk10.lv/?p=' + st), secs, rpNote(Object.keys(DISC).some(d => rpRank(st, d, 'all').some(r => r.shared))), rpSig(),
-    h('div', { class: 'rp-org' }, org ? h('div', null, h('b', { text: 'Organizē: ' }), org) : null, sup ? h('div', null, h('b', { text: 'Atbalsta: ' }), sup) : null))]; }
+    h('p', { class: 'rp-st' }, h('b', { text: rpStatus(st) }), ' Rezultāti tiešsaistē: ziemaskauss.sk10.lv/?p=' + st), secs, rpNote(Object.keys(DISC).some(d => rpRank(st, d, 'all').some(r => r.shared))), rpSig(), rpLogos())]; }
 /* Drukas logā "Saglabāt kā PDF" faila nosaukumu ņem no lapas virsraksta. */
 function rpPrint(pages, orient, title) { if (!pages.length) { toast('Šajā posmā vēl nav pabeigtu rezultātu, ko drukāt.'); return; }
   const old = document.title; document.title = title; const back = () => { document.title = old; window.removeEventListener('afterprint', back); }; window.addEventListener('afterprint', back); setTimeout(back, 60000);
@@ -2699,6 +2724,7 @@ function rpPrint(pages, orient, title) { if (!pages.length) { toast('Šajā posm
 function rpInit() {
   $('res-print').addEventListener('click', () => { if (!staff) return; const k = DISC[ui.disc].kind; rpPrint(pagesResDisc(), k === 'sil' ? 'portrait' : 'landscape', 'XIV_Ziemas_kauss_' + ui.stage + '_posms_' + ui.disc + '_protokols'); });
   $('res-pdf').addEventListener('click', () => { if (!staff) return; rpPrint(pagesResStage(), 'portrait', 'XIV_Ziemas_kauss_' + ui.stage + '_posms_rezultati'); });
+  $('res-wa').addEventListener('click', () => { if (!staff) return; const i = stageInfo(ui.stage); waOpen('XIV Latvijas Ziemas kauss, ' + stageName(i) + ', ' + lvDate(i.date) + '.\n' + (isLocked(ui.stage) ? 'Rezultāti ir apstiprināti.' : 'Provizoriski rezultāti, posms vēl nav apstiprināts.') + '\nVisas disciplīnas un ieskaites: ' + SITE_URL + '?p=' + ui.stage + '\n\nSavu vietu redzēsi cilnē Starti, kartītē "Mani starti", ierakstot uzvārdu vai savu kodu.', ''); });
 }
 function initExtra() {
   cmdInit(); rpInit();
