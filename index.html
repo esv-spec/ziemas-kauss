@@ -170,6 +170,21 @@ textarea.field{height:170px;padding:10px;font-family:var(--mono);font-size:12px;
   body>*:not(#print){display:none!important}
   #print{display:block;color:#000;font-family:Barlow,Arial,sans-serif;font-weight:500;font-size:11pt}
   .pg{page-break-after:always;break-after:page}
+  /* Rezultātu protokols (ar visiem šāvieniem) un posma atskaite publicēšanai. Garas tabulas pāriet uz nākamo lapu, galva atkārtojas. */
+  .rp-h{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;border-bottom:2.5pt solid #000;padding-bottom:2.5mm;margin-bottom:2.5mm}
+  .rp-h b{display:block;font-family:'Barlow Condensed',Arial,sans-serif;font-size:19pt;font-weight:800;text-transform:uppercase;line-height:1}.rp-h small{display:block;font-size:9pt;margin-top:1mm}.rp-h span{font-size:9.5pt;text-align:right;white-space:nowrap}
+  .rp-st{font-size:9pt;margin:0 0 2.5mm}.rp-st b{font-weight:700}
+  table.rp{width:100%;border-collapse:collapse;margin-bottom:4mm}.rp thead{display:table-header-group}.rp tr{break-inside:avoid;page-break-inside:avoid}
+  .rp th,.rp td{border:.6pt solid #000;padding:.9mm .8mm;text-align:center;font-size:8.5pt;font-variant-numeric:tabular-nums}
+  .rp th{font-size:7.5pt;font-weight:700;background:#e4e4e4;-webkit-print-color-adjust:exact;print-color-adjust:exact}.rp th.g,.rp td.g{border-left:1.6pt solid #000}
+  .rp td.n{text-align:left;font-weight:700;font-size:9.5pt;white-space:nowrap}.rp td.k{font-weight:800;font-size:10pt;background:#f1f1f1;-webkit-print-color-adjust:exact;print-color-adjust:exact}.rp td.rpp{font-weight:800;width:9mm}
+  .rp.sh td{padding:.9mm .3mm}.rp.sh td.v{width:5.6mm;font-size:8pt}
+  .rp-c{font-family:'Barlow Condensed',Arial,sans-serif;font-size:12.5pt;font-weight:800;text-transform:uppercase;margin:3mm 0 1.2mm;break-after:avoid;page-break-after:avoid}.rp-c i{font:italic 400 8.5pt Barlow,Arial,sans-serif;text-transform:none;margin-left:2mm}
+  .rp-d{break-before:auto;margin-top:5mm;border-top:2.2pt solid #000;padding-top:2mm}.rp-d:first-of-type{margin-top:0}
+  .rp-d h3{font-family:'Barlow Condensed',Arial,sans-serif;font-size:16pt;font-weight:800;text-transform:uppercase;margin:0;line-height:1.05;break-after:avoid;page-break-after:avoid}.rp-d h3+p{font-size:8.5pt;margin:.6mm 0 0;break-after:avoid;page-break-after:avoid}
+  .rp-cov{border-bottom:3pt solid #000;padding-bottom:3mm;margin-bottom:3mm}.rp-cov small{display:block;font-size:10pt;letter-spacing:.08em;text-transform:uppercase}.rp-cov b{display:block;font-family:'Barlow Condensed',Arial,sans-serif;font-size:30pt;font-weight:800;text-transform:uppercase;line-height:1}.rp-cov span{display:block;font-size:12pt;font-weight:600;margin-top:1.5mm}
+  .rp-sig{display:flex;justify-content:space-between;gap:8mm;font-size:9.5pt;margin-top:7mm;break-inside:avoid;page-break-inside:avoid}.rp-org{font-size:8.5pt;margin-top:5mm;border-top:.8pt solid #000;padding-top:2mm;line-height:1.45;break-inside:avoid;page-break-inside:avoid}
+
   .pg:last-child{page-break-after:auto;break-after:auto}
   .ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5pt solid #000;padding-bottom:3mm;margin-bottom:4mm}
   .ph b{font-family:'Barlow Condensed',Arial,sans-serif;font-size:20pt;font-weight:800;text-transform:uppercase;line-height:1}
@@ -372,6 +387,30 @@ dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font
 .gal-s button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
 .gal-s img{display:block;height:100%;width:auto}
 .gal-cap{font-weight:700;text-align:center}
+
+/* Tiesneša rīks: balss komandas ar laika atskaiti. Krāsa seko fāzei: sagatavošanās, šaušana, pēdējā minūte, pēdējās 10 sekundes, beigas. */
+.cmd{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;color:#fff;background-color:#0b1e34;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:22px 22px;--c:#9db7d6}
+.cmd[hidden]{display:none}.cmd[data-s="run"]{--c:#fff}.cmd[data-s="warn"]{--c:#ffb454}.cmd[data-s="last"],.cmd[data-s="over"]{--c:#ff5d70}
+.cmd-top{flex:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:4px solid #d7263d;font-family:'Barlow Condensed',Arial,sans-serif;font-size:22px;text-transform:uppercase;letter-spacing:.02em}
+.cmd-tr{display:flex;gap:8px;flex-wrap:wrap;flex:1}.cmd-r{display:flex;gap:8px;margin-left:auto}
+.cmd-top button{height:40px;padding:0 14px;border:1.5px solid rgba(255,255,255,.35);border-radius:8px;background:transparent;color:#fff;font:700 15px Barlow,Arial,sans-serif;text-transform:none;letter-spacing:0}
+.cmd-top button[aria-pressed="true"]{background:#fff;color:#0f2a47;border-color:#fff}.cmd-top button:disabled{opacity:.4}
+.cmd-main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:2vh 16px}
+.cmd-say{min-height:1.15em;font-family:'Barlow Condensed',Arial,sans-serif;font-weight:800;font-size:clamp(26px,6.2vmin,64px);line-height:1.05;text-transform:uppercase;text-align:center;color:var(--c)}
+.cmd-ring{position:relative;width:min(58vh,86vw,560px);aspect-ratio:1;flex:none}.cmd-ring svg{width:100%;height:100%;display:block}
+.cmd-ring circle{fill:none;stroke-width:9}.cmd-ring .bg{stroke:rgba(255,255,255,.14)}.cmd-ring .fg{stroke:var(--c);stroke-linecap:butt;stroke-dasharray:578.05;stroke-dashoffset:0}
+.cmd-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cmd-time{font-family:'Barlow Condensed',Arial,sans-serif;font-weight:800;font-size:min(19vh,29vw,190px);line-height:.95;font-variant-numeric:tabular-nums;color:var(--c)}
+.cmd-sub{min-height:1.3em;font:700 clamp(13px,2.2vmin,20px) 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#9db7d6}
+.cmd[data-p="1"] .cmd-time{opacity:.45}
+.cmd-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.cmd-btns button{min-width:150px;height:64px;padding:0 22px;border-radius:12px;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);color:#fff;font:800 22px 'Barlow Condensed',Arial,sans-serif;text-transform:uppercase;letter-spacing:.03em;box-shadow:0 4px 0 #061425}
+.cmd-btns button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #061425}.cmd-btns .go{background:#fff;color:#0f2a47;border-color:#fff}.cmd-btns .stop{border-color:#ff5d70;color:#ffd0d6}
+.cmd-btns button:disabled{opacity:.35;box-shadow:none}.cmd-btns button[hidden]{display:none}
+.cmd-foot{min-height:1.4em;font-size:14px;color:#9db7d6;text-align:center}
+.cmd button:focus-visible{outline:3px solid #ffb454;outline-offset:2px}
+@media (orientation:landscape) and (max-height:560px){.cmd-main{flex-direction:row;flex-wrap:wrap;gap:12px 28px}.cmd-say{flex-basis:100%}.cmd-ring{width:min(62vh,420px)}.cmd-btns{flex-direction:column}.cmd-foot{flex-basis:100%}}
+@media print{.cmd{display:none!important}}
 </style>
 </head>
 <body>
@@ -400,7 +439,7 @@ dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font
   <div class="strip stages" id="stages" role="group" aria-label="Sacensību posms"></div>
 </header>
 <div class="banner" id="banner" hidden></div>
-<div class="staffbar" id="staffbar" hidden><span id="staff-who"></span><span class="sb-b"><button type="button" id="jr-open" hidden>Žurnāls</button><button type="button" id="bk-open" hidden>Rezerves kopija</button><button type="button" id="help-staff">Instrukcija</button><button type="button" id="signout">Iziet</button></span></div>
+<div class="staffbar" id="staffbar" hidden><span id="staff-who"></span><span class="sb-b"><button type="button" id="jr-open" hidden>Žurnāls</button><button type="button" id="bk-open" hidden>Rezerves kopija</button><button type="button" id="cmd-open">Komandas</button><button type="button" id="help-staff">Instrukcija</button><button type="button" id="signout">Iziet</button></span></div>
 
 <main id="main">
 
@@ -491,7 +530,7 @@ dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font
   <div class="empty" id="res-empty" hidden></div>
   <p class="note" id="res-running" hidden></p>
   <p class="note" id="res-note"></p>
-  <div class="tools"><button class="btn ghost" type="button" id="res-copy">Kopēt tabulu</button><button class="btn ghost" type="button" id="res-csv">Lejupielādēt CSV</button></div>
+  <div class="tools"><button class="btn ghost" type="button" id="res-copy">Kopēt tabulu</button><button class="btn ghost" type="button" id="res-csv">Lejupielādēt CSV</button><button class="btn ghost w" type="button" id="res-print">Drukāt rezultātu protokolu</button><button class="btn ghost w" type="button" id="res-pdf">Posma atskaite PDF</button></div>
 </section>
 
 <section class="view" id="v-kopvertejums" hidden>
@@ -532,6 +571,16 @@ dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font
 <div id="print"></div>
 <dialog id="dlg"><h3 id="dlg-title"></h3><div class="body" id="dlg-body"></div><div class="tools" id="dlg-actions"></div></dialog>
 <dialog id="help"><h3 id="help-title"></h3><div id="help-body"></div><div class="tools" style="margin-top:8px"><button class="btn" type="button" id="help-close">Aizvērt</button></div></dialog>
+<div class="cmd" id="cmd" hidden role="dialog" aria-modal="true" aria-label="Šaušanas komandas" data-s="idle">
+  <div class="cmd-top"><b>Šaušanas komandas</b><span class="cmd-tr" id="cmd-tracks"></span><span class="cmd-r"><button type="button" id="cmd-full">Pilnekrāns</button><button type="button" id="cmd-close">Aizvērt</button></span></div>
+  <div class="cmd-main">
+    <div class="cmd-say" id="cmd-say" aria-live="polite"></div>
+    <div class="cmd-ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="92"/><circle class="fg" id="cmd-arc" cx="100" cy="100" r="92" transform="rotate(-90 100 100)"/></svg>
+      <div class="cmd-mid"><div class="cmd-time" id="cmd-time">05:00</div><div class="cmd-sub" id="cmd-sub"></div></div></div>
+    <div class="cmd-btns"><button type="button" class="go" id="cmd-play">Atskaņot</button><button type="button" id="cmd-pause">Pauze</button><button type="button" class="stop" id="cmd-stop">Apturēt</button></div>
+    <div class="cmd-foot" id="cmd-foot"></div>
+  </div>
+</div>
 <dialog id="login"><h3>Tiesnešu pieslēgšanās</h3>
 <form id="login-form" class="body" autocomplete="on">
   <label for="login-email">E-pasts</label>
@@ -1627,7 +1676,7 @@ function pagesSign(g) {
 }
 /* Siluetu pāra protokols tādā pašā formā kā 2. posmā (Mainas_protokols_merge.docx): viena ainavas lapa uz logu,
    augšā pirmais šāvējs, apakšā pārinieks, dzīvnieki nemainīgā secībā, kolonnā Sērija šaušanas kārtas numurs no sākuma loga. */
-function pagesSil() {
+function pagesSil(only) {
   const { occ } = slotMap('sil', ui.stage), cfg = SLOT.sil, pages = [], info = stageInfo(ui.stage);
   const AN = [['Vista', [1, 2], 'vista'], ['Cūka', [3, 4], 'cuka'], ['Tītars', [6, 7], 'titars'], ['Auns', [8, 9], 'auns']];
   const block = (s, other, l) => { const right = [2, 4, 7, 9].includes(l) ? 1 : 0, first = AN.findIndex(a => a[1].includes(l));
@@ -1638,7 +1687,7 @@ function pagesSil() {
         h('tbody', null, AN.map((a, i) => h('tr', null, h('td', { class: 'c', text: (i - first + 4) % 4 + 1 }), h('td', { class: 'c', text: a[1][right] }), h('td', { class: 'a' }, h('span', { class: 'ic' }, h('img', { src: 'img/k-sil-' + a[2] + '.svg', alt: '' })), a[0]), Array.from({ length: 10 }, () => h('td')), h('td'))),
           h('tr', null, h('td', { colspan: '8', class: 'ps' }, h('div', { class: 'ps1' }, h('b', { text: 'PIEŠAUDE (5 papildu šāvieni):' }), Array.from({ length: 5 }, () => h('i'))), h('div', { class: 'ps2', text: 'Atļauti 5 papildu šāvieni pa piešaudes mērķiem, nemainot šaušanas stāvokli un vietu, katru iepriekš piesakot protokolētājam.' })), h('td', { colspan: '5', class: 'pk', text: 'PAVISAM KOPĀ' }), h('td')))),
       h('p', { class: 'sp-s' }, 'Šāvēja paraksts: ______________________      Rezultātu pierakstīja (pārinieks): ', h('b', { text: other ? nameOf(other) : '______________________' }), '   paraksts: ______________________')]; };
-  for (let m = 1, M = shiftsOf('sil', ui.stage); m <= M; m++) for (const l of cfg.lanes) { const a = occ.get(m + '-' + l + '-1'), b = occ.get(m + '-' + l + '-2'); if (!a && !b) continue;
+  for (let m = 1, M = shiftsOf('sil', ui.stage); m <= M; m++) for (const l of cfg.lanes) { if (only && m !== only) continue; const a = occ.get(m + '-' + l + '-1'), b = occ.get(m + '-' + l + '-2'); if (!a && !b) continue;
     pages.push(h('div', { class: 'pg sp-pg' }, h('div', { class: 'sp-t' }, h('img', { src: 'img/k-ic-sil.svg', alt: '' }), h('b', { text: 'SILUETU ŠAUŠANAS PROTOKOLS' }), info.n + '. posms ' + lvDate(info.date)),
       h('div', { class: 'sp-m' }, h('span', null, h('b', { text: 'Maiņa Nr. ' }), m), h('span', null, h('b', { text: 'Logs (sākuma celiņš) Nr. ' }), l), h('i', { text: 'Nogāzts mērķis = X, nenogāzts = 0 (nolikuma 13.3.)' })),
       block(a, b, l), h('div', { class: 'sp-gap' }), block(b, a, l))); }
@@ -1669,9 +1718,14 @@ function pagesLabels() {
 const CLIP = '10mm 10mm 10mm 38mm', CLIP_TOP = '38mm 10mm 10mm 10mm';
 const PRINTS = { safety: ['Drošības tehnikas parakstu lapa', 'portrait', pagesSafety, 0, CLIP_TOP], signSil: ['Siluetu pieraksts maiņās', 'portrait', pagesSignSil, 0, CLIP_TOP], signEZ: ['Eiropas zvēru pieraksts maiņās', 'landscape', () => pagesSign('EZ'), 0, CLIP], signBR25: ['Snaipera 25 pieraksts maiņās', 'landscape', () => pagesSign('BR25'), 0, CLIP], labBR25: ['Snaipera 25 mērķu uzlīmes', 'portrait', pagesLabels, 0],
   sil: ['Siluetu pāru protokoli', 'landscape', pagesSil, 1, CLIP], EZ: ['Eiropas zvēru protokols', 'landscape', pagesEZ, 1, CLIP], SK10: ['SK10 protokols', 'landscape', pagesSK10, 1, CLIP] };
-function runPrint(key) {
+/* Siluetu pāru protokolus var drukāt visus uzreiz vai katrai maiņai atsevišķi (shift = maiņas numurs). */
+function silShiftPages() { const { occ } = slotMap('sil', ui.stage), out = []; for (let m = 1, M = shiftsOf('sil', ui.stage); m <= M; m++) { const n = SLOT.sil.lanes.filter(l => occ.get(m + '-' + l + '-1') || occ.get(m + '-' + l + '-2')).length; if (n) out.push([m, n]); } return out; }
+function silPrintChips(close) { const go = m => () => { if (close) $('dlg').close(); setTimeout(() => runPrint('sil', m), 60); }, per = silShiftPages(), total = per.reduce((a, x) => a + x[1], 0);
+  return [h('button', { class: 'chip', type: 'button', text: 'Siluetu pāru protokoli · visas maiņas' + (total ? ' · ' + total + ' lapas' : ''), onclick: go(0) })].concat(per.length > 1 ? per.map(([m, n]) => h('button', { class: 'chip', type: 'button', text: 'Silueti · ' + m + '. maiņa · ' + n + (n === 1 ? ' lapa' : ' lapas'), onclick: go(m) })) : []); }
+function silPrintMenu() { if (silShiftPages().length < 2) return runPrint('sil'); ask('Drukāt siluetu protokolus · ' + stageName(stageInfo(ui.stage)), [h('p', { class: 'note', text: 'Viena lapa katram aizņemtam logam. Izvēlies vienu maiņu vai visas uzreiz.' }), h('div', { class: 'pick' }, silPrintChips(true))], [{ label: 'Aizvērt' }]); }
+function runPrint(key, shift) {
   if (!PRINTS[key]) return;
-  const [, orient, make, , margin] = PRINTS[key], pages = make();
+  const [, orient, make, , margin] = PRINTS[key], pages = key === 'sil' ? pagesSil(shift || 0) : make();
   if (key === 'sil') { const { free } = slotMap('sil', ui.stage); if (free.length) toast(free.length + ' siluetu starti vēl ir bez vietas un protokolos nav iekļauti.'); if (!pages.length && free.length) return; }
   printDoc(orient, pages, margin);
 }
@@ -1680,8 +1734,8 @@ function printMenu() {
   ask('Drukāt · ' + stageName(stageInfo(ui.stage)), [h('p', { class: 'note', text: lvDate(stageInfo(ui.stage).date) + ' · Dobele' }),
     h('label', { text: 'Pirms sacensībām' }), h('div', { class: 'pick' }, keys.filter(k => !PRINTS[k][3]).map(btn)),
     h('p', { class: 'note', text: 'Parakstu lapā dalībnieks pats ieraksta vārdu, uzvārdu un dzimšanas gadu un parakstās. Pieraksta lapas ir pamats maiņu un vietu sadalei. Sistēmā jau izvēlētās vietas tajās ir ierakstītas, pārējās rūtiņas paliek tukšas. Mērķu uzlīmes drukā, kad Snaipera 25 dalībniekiem ir izvēlēta maiņa un celiņš.' }),
-    h('label', { text: 'Rezultātu protokoli' }), h('div', { class: 'pick' }, keys.filter(k => PRINTS[k][3]).map(btn)),
-    h('p', { class: 'note', text: 'Protokolos ir šobrīd reģistrētie dalībnieki. Siluetiem drukājas viena lapa katram aizņemtam logam. Snaiperim 25 protokola nav, rezultātu pieraksta uz mērķa.' })], [{ label: 'Aizvērt' }]);
+    h('label', { text: 'Rezultātu protokoli' }), h('div', { class: 'pick' }, silPrintChips(true).concat(keys.filter(k => PRINTS[k][3] && k !== 'sil').map(btn))),
+    h('p', { class: 'note', text: 'Protokolos ir šobrīd reģistrētie dalībnieki. Siluetiem drukājas viena lapa katram aizņemtam logam, maiņas var drukāt arī atsevišķi. Snaiperim 25 protokola nav, rezultātu pieraksta uz mērķa.' })], [{ label: 'Aizvērt' }]);
 }
 
 /* ---------- Rezultātu ielīmēšana (no protokolu un mērķu fotogrāfijām sagatavots bloks) ----------
@@ -2408,7 +2462,18 @@ const HELP = {
       'Bērnu reģistrē tikai tad, ja klāt ir vecāks, aizbildnis vai viņu pilnvarots pieaugušais. Drošības tehnikas lapā par bērnu parakstās pieaugušais.',
       'Lieto tikai savu kontu. Ja pazūd planšete vai telefons, kurā esi pieslēdzies, vai paroli uzzina kāds cits, **uzreiz** ziņo galvenajam tiesnesim.',
       'Papīra lapas ar parakstiem un protokolus pēc sacensībām nodod galvenajam tiesnesim, neatstāj tos šautuvē.'],
-      'Kādus datus apstrādājam un kādas ir dalībnieka tiesības, ir rakstīts Privātuma paziņojumā lapas apakšā.']]],
+      'Kādus datus apstrādājam un kādas ir dalībnieka tiesības, ir rakstīts Privātuma paziņojumā lapas apakšā.']],
+    ['10. Balss komandas ar laika atskaiti', 'ul', [
+      'Poga **Komandas** augšējā joslā atver ekrānu ar ierakstītām balss komandām. Ir divi ieraksti: **Silueti · 5 minūtes** un **Eiropas zvēri un Snaiperis 25 · 20 minūtes**.',
+      'Pievieno planšeti vai telefonu skaļrunim, sagaidi, līdz ieraksts ir ielādēts, un spied **Atskaņot**. Ielādēts ieraksts skan arī tad, ja pazūd tīkls.',
+      'Ekrānā redzama pašreizējā komanda un atlikušais šaušanas laiks. Atskaite sākas ar komandu "Sākt šaušanu" un beidzas ar "Pārtraukt šaušanu". Pēdējā minūtē tā kļūst dzeltena, pēdējās 10 sekundēs sarkana.',
+      '**Pauze** aptur skaņu un atskaiti, **Turpināt** atsāk no tās pašas vietas. **Apturēt** beidz atskaņošanu un atgriež ierakstu sākumā.',
+      'Kamēr ieraksts skan vai ir pauzē, ekrānu aizvērt nevar. Poga **Pilnekrāns** noder, ja ekrānu rāda dalībniekiem.']],
+    ['11. Rezultātu protokols un posma atskaite', 'ul', [
+      'Cilnē Rezultāti poga **Drukāt rezultātu protokolu** izdrukā izvēlētās disciplīnas protokolu ar katra šāviena vērtību, starpsummām, visām ieskaitēm un vietu galvenā tiesneša parakstam. To glabā kā rakstisku rezultātu kopiju.',
+      'Poga **Posma atskaite PDF** saliek visu disciplīnu un ieskaišu rezultātus vienā dokumentā. Drukas logā pie printera izvēlies **Saglabāt kā PDF**, un fails ir gatavs publicēšanai.',
+      'Abos dokumentos augšā rakstīts, vai rezultāti ir apstiprināti vai provizoriski. Publicēšanai drukā pēc posma apstiprināšanas.',
+      'Siluetu pāru protokolus var drukāt visus uzreiz vai katrai maiņai atsevišķi. Izvēle ir drukas logā pie pogas **Drukāt veidlapas un protokolus**.']]],
   priv: ['Privātuma paziņojums', 'Šeit ir pateikts, kādus personas datus apstrādā Latvijas Ziemas kausa sacensībās, kāpēc tas tiek darīts un kādas ir Tavas tiesības. Spēkā no 31.12.2026.', [
     ['Kas apstrādā datus', 'ul', [
       'Pārzinis ir biedrība **"Latvijas Mednieku savienība"**, reģ. Nr. 40008180823, juridiskā adrese "Āvaidi", Straupes pagasts, Pārgaujas novads, LV-4152.',
@@ -2532,7 +2597,111 @@ function arCsv() {
   saveCsv('arhivs-' + ROMAN(s.n) + '-' + d.k + (arCat(d).c === 'all' ? '' : '-' + arCat(d).c) + '.csv', toText(out, ';'));
 }
 
+
+/* ---------- Tiesneša rīks: balss komandas ar laika atskaiti ----------
+   Ieraksti ir repozitorija mapē media/ (tikai skaņa). Atskaiti zīmē lapa un tā ir piesaistīta balss komandām:
+   t0 = "Sākt šaušanu", t1 = "Pārtraukt šaušanu" (sekundes no ieraksta sākuma, nolasītas no ieraksta 02.01.2027).
+   Ierakstu pirms atskaņošanas ielādē pilnībā, lai tīkla pārrāvums komandas nepārtrauc. */
+const CMD = {
+  sil: { name: 'Silueti · 5 minūtes', src: 'media/komandas-silueti-5min.m4a', bytes: 388995, t0: 37, t1: 337, len: 353,
+    ph: [[0, 'Ieņemt vietas'], [24.5, 'Pielādēt ieročus'], [36, 'Sākt šaušanu'], [39, 'Šaušana'], [337, 'Pārtraukt šaušanu'], [341, 'Pārbaudi ieroci']] },
+  ez: { name: 'Eiropas zvēri un Snaiperis 25 · 20 minūtes', src: 'media/komandas-ez-br25-20min.m4a', bytes: 1107951, t0: 37, t1: 1237, len: 1256,
+    ph: [[0, 'Ieņemt vietas'], [30.7, 'Pielādēt ieročus'], [35.7, 'Sākt šaušanu'], [39, 'Šaušana'], [1237, 'Pārtraukt šaušanu'], [1241.5, 'Pārbaudi ieroci']] } };
+const cmd = { key: '', a: null, urls: {}, st: 'idle', raf: 0, lock: null, seq: 0 };
+const mmss = s => { s = Math.max(0, Math.ceil(s - 1e-6)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+function cmdView(t) {
+  const c = CMD[cmd.key], box = $('cmd'); if (!c) return;
+  const T = c.t1 - c.t0, rem = Math.min(T, Math.max(0, c.t1 - t)), busy = cmd.st === 'play' || cmd.st === 'pause';
+  let ph = c.ph[0][1]; for (const [at, name] of c.ph) if (t >= at) ph = name;
+  box.dataset.s = cmd.st === 'load' || cmd.st === 'error' ? 'idle' : t >= c.t1 ? 'over' : t < c.t0 ? 'idle' : rem <= 10 ? 'last' : rem <= 60 ? 'warn' : 'run';
+  box.dataset.p = cmd.st === 'pause' ? '1' : '0';
+  $('cmd-time').textContent = mmss(rem); $('cmd-arc').style.strokeDashoffset = (578.05 * (1 - rem / T)).toFixed(2);
+  $('cmd-say').textContent = cmd.st === 'load' ? 'Ielādē ierakstu' : cmd.st === 'error' ? 'Ierakstu neizdevās ielādēt' : cmd.st === 'idle' ? c.name : cmd.st === 'end' ? 'Ieraksts beidzies' : ph;
+  $('cmd-sub').textContent = cmd.st === 'pause' ? 'Pauze' : cmd.st === 'idle' || cmd.st === 'load' ? 'Šaušanas laiks' : t < c.t0 ? 'Sagatavošanās' : t >= c.t1 ? 'Laiks beidzies' : 'Atlicis';
+  const play = $('cmd-play'), pause = $('cmd-pause'), stop = $('cmd-stop');
+  play.hidden = busy; play.disabled = cmd.st === 'load' || cmd.st === 'error'; play.textContent = cmd.st === 'end' ? 'Atskaņot vēlreiz' : 'Atskaņot';
+  pause.hidden = !busy; pause.textContent = cmd.st === 'pause' ? 'Turpināt' : 'Pauze'; stop.disabled = !busy;
+  $('cmd-close').disabled = busy; $('cmd-tracks').querySelectorAll('button').forEach(b => { b.disabled = busy; b.setAttribute('aria-pressed', String(b.dataset.k === cmd.key)); });
+  if (cmd.st !== 'load' && cmd.st !== 'error') $('cmd-foot').textContent = busy || cmd.st === 'end' ? 'Ieraksts ' + mmss(Math.floor(t)) + ' no ' + mmss(c.len) + (busy ? '. Lai aizvērtu, vispirms spied Apturēt.' : '') : 'Ieraksts ir ielādēts un skanēs arī tad, ja pazūd tīkls. Pievieno skaļruni un spied Atskaņot.';
+}
+function cmdLoop() { cancelAnimationFrame(cmd.raf); const step = () => { if (!cmd.a) return; cmdView(cmd.a.currentTime); if (cmd.st === 'play') cmd.raf = requestAnimationFrame(step); }; step(); }
+async function cmdWake(on) { try { if (on && navigator.wakeLock && !cmd.lock) { cmd.lock = await navigator.wakeLock.request('screen'); cmd.lock.addEventListener('release', () => { cmd.lock = null; }); } else if (!on && cmd.lock) { const l = cmd.lock; cmd.lock = null; await l.release(); } } catch (_) {} }
+async function cmdPick(key) {
+  if (!CMD[key] || cmd.st === 'play' || cmd.st === 'pause') return;
+  const c = CMD[key], my = ++cmd.seq; cmd.key = key; if (cmd.a) { cmd.a.pause(); cmd.a = null; }
+  if (!cmd.urls[key]) { cmd.st = 'load'; cmdView(0); $('cmd-foot').textContent = 'Ielādē ierakstu';
+    try { const r = await fetch(c.src); if (!r.ok) throw new Error('http ' + r.status);
+      if (r.body && r.body.getReader) { const rd = r.body.getReader(), parts = []; let got = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; if (my === cmd.seq) $('cmd-foot').textContent = 'Ielādē ierakstu ' + Math.min(100, Math.round(got / c.bytes * 100)) + ' %'; } cmd.urls[key] = URL.createObjectURL(new Blob(parts, { type: 'audio/mp4' })); }
+      else cmd.urls[key] = URL.createObjectURL(await r.blob());
+    } catch (e) { if (my !== cmd.seq) return; if (location.protocol === 'file:') cmd.urls[key] = c.src; else { cmd.st = 'error'; cmdView(0); $('cmd-foot').textContent = 'Pārbaudi interneta savienojumu un izvēlies ierakstu vēlreiz.'; return; } } }
+  if (my !== cmd.seq) return;
+  const a = new Audio(); a.preload = 'auto'; a.src = cmd.urls[key]; cmd.a = a;
+  a.addEventListener('ended', () => { if (cmd.a !== a) return; cmd.st = 'end'; cmdWake(false); cmdView(c.len); });
+  a.addEventListener('error', () => { if (cmd.a !== a) return; cmd.st = 'error'; delete cmd.urls[key]; cmdView(0); $('cmd-foot').textContent = 'Ierakstu neizdevās atskaņot. Izvēlies to vēlreiz.'; });
+  cmd.st = 'idle'; cmdView(0);
+}
+async function cmdPlay() { const a = cmd.a; if (!a || cmd.st === 'load' || cmd.st === 'error') return; if (cmd.st !== 'pause') a.currentTime = 0;
+  try { await a.play(); cmd.st = 'play'; cmdWake(true); cmdLoop(); } catch (e) { toast('Pārlūks neļāva sākt skaņu. Spied Atskaņot vēlreiz.'); } }
+function cmdPause() { const a = cmd.a; if (!a) return; if (cmd.st === 'play') { a.pause(); cmd.st = 'pause'; cmdWake(false); cmdView(a.currentTime); } else if (cmd.st === 'pause') cmdPlay(); }
+function cmdStop() { const a = cmd.a; if (!a) return; a.pause(); try { a.currentTime = 0; } catch (_) {} cmd.st = 'idle'; cancelAnimationFrame(cmd.raf); cmdWake(false); cmdView(0); }
+function cmdOpen() {
+  if (!staff) return; const box = $('cmd');
+  $('cmd-tracks').replaceChildren(...Object.keys(CMD).map(k => h('button', { type: 'button', 'data-k': k, text: CMD[k].name, onclick: () => cmdPick(k) })));
+  box.hidden = false; cmdPick(cmd.key || (groupOf(ui.disc) === 'sil' ? 'sil' : ui.disc === 'EZ' || ui.disc === 'BR25' ? 'ez' : 'sil')); $('cmd-play').focus();
+}
+function cmdClose() { if (cmd.st === 'play' || cmd.st === 'pause') return; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (cmd.a) cmd.a.pause(); $('cmd').hidden = true; }
+function cmdInit() {
+  $('cmd-open').addEventListener('click', cmdOpen); $('cmd-close').addEventListener('click', cmdClose); $('cmd-play').addEventListener('click', cmdPlay); $('cmd-pause').addEventListener('click', cmdPause); $('cmd-stop').addEventListener('click', cmdStop);
+  $('cmd-full').addEventListener('click', () => { const el = $('cmd'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && cmd.st === 'play') { cmdWake(true); cmdLoop(); } });
+  window.zkCmd = seek => { if (typeof seek === 'number' && cmd.a && staff) { cmd.a.currentTime = seek; cmdView(seek); } return zkCmdState(); };
+  const zkCmdState = () => ({ key: cmd.key, st: cmd.st, t: cmd.a ? +cmd.a.currentTime.toFixed(2) : 0, time: $('cmd-time').textContent, say: $('cmd-say').textContent, s: $('cmd').dataset.s });
+}
+
+/* ---------- Rezultātu protokols ar visiem šāvieniem un posma atskaite publicēšanai (tikai tiesnešiem) ---------- */
+const rpRank = (stage, disc, cat) => ZK.stageTable([...data.starts.values()], data.shooters, { stage, disc, kind: DISC[disc].kind, cat, shootoff: !!stageInfo(stage).shootoff }).ranked;
+function rpStatus(stage) { const lk = data.locks.get('p' + stage), when = lk && lk.t ? lvDate(new Date(lk.t).toLocaleDateString('sv-SE')) : ''; return lk ? 'Rezultāti apstiprināti' + (when ? ' ' + when : '') + '. Tie ir oficiālie posma rezultāti.' : 'Provizoriski rezultāti. Galvenais tiesnesis posmu vēl nav apstiprinājis.'; }
+const rpWho = r => [h('td', { class: 'rpp', text: r.place + '.' + (r.shared ? '*' : '') }), h('td', { class: 'n', text: r.name }), h('td', { text: r.by || '' }), h('td', { text: r.kl || '' })];
+const rpWhoHead = () => [h('th', { text: 'Vieta' }), h('th', { text: 'Dalībnieks' }), h('th', { text: 'Dz. g.' }), h('th', { text: 'Kl.' })];
+/* Īsā tabula: tās pašas kolonnas kā ekrānā. */
+function rpShort(stage, disc, cat) { const rows = rpRank(stage, disc, cat), cols = COLS[DISC[disc].kind], so = rows.some(r => r.so !== null); if (!rows.length) return null;
+  return h('table', { class: 'rp' }, h('thead', null, h('tr', null, rpWhoHead(), cols.map(c => h('th', { text: c[0] })), so ? h('th', { text: 'Pāršaude' }) : null)),
+    h('tbody', null, rows.map(r => h('tr', null, rpWho(r), cols.map(c => h('td', { class: c[2] === 'k' ? 'k' : '', text: c[1](r) })), so ? h('td', { text: r.so === null ? '' : r.so }) : null)))); }
+/* Pilnā tabula: katrs šāviens, starpsummas, kopsumma. */
+function rpFull(stage, disc) { const kind = DISC[disc].kind, K = ZK.KIND[kind], rows = rpRank(stage, disc, 'all'), so = rows.some(r => r.so !== null); if (!rows.length) return null;
+  if (kind === 'sil') return rpShort(stage, disc, 'all');
+  const gn = K.groups.map(g => g[0]), starts = K.groups.map(g => g[1]);
+  const head1 = h('tr', null, rpWhoHead().map(t => { t.setAttribute('rowspan', '2'); return t; }), K.groups.map((g, i) => h('th', { class: 'g', colspan: String(g[2] - g[1]), text: gn[i] || '' })),
+    kind === 'br' ? null : K.groups.map((g, i) => h('th', { class: i ? '' : 'g', rowspan: '2', text: kind === 'sk' ? 'Σ ' + (i + 1) : gn[i].slice(0, 3) + '.' })), h('th', { class: 'g', rowspan: '2', text: 'Kopā' }), kind === 'br' ? h('th', { rowspan: '2', text: 'X' }) : null, so ? h('th', { rowspan: '2', text: 'Pārš.' }) : null);
+  const head2 = h('tr', null, K.groups.map(g => Array.from({ length: g[2] - g[1] }, (_, j) => h('th', { class: j ? '' : 'g', text: kind === 'br' ? g[1] + j + 1 : j + 1 }))));
+  return h('table', { class: 'rp sh' }, h('thead', null, head1, head2), h('tbody', null, rows.map(r => h('tr', null, rpWho(r),
+    r.legacy ? h('td', { class: 'g', colspan: String(K.n), text: 'ievadītas tikai mērķu summas' }) : r.sh.map((v, i) => h('td', { class: 'v' + (starts.includes(i) ? ' g' : ''), text: showVal(kind, v) })),
+    kind === 'br' ? null : r.parts.map((v, i) => h('td', { class: i ? '' : 'g', text: v })), h('td', { class: 'k g', text: r.total }), kind === 'br' ? h('td', { text: r.nx }) : null, so ? h('td', { text: r.so === null ? '' : r.so }) : null)))); }
+const rpCat = (stage, disc, cat, t) => [h('div', { class: 'rp-c' }, CATL[cat], cat !== 'all' && rpRank(stage, disc, cat).length < SEASON.minAward ? h('i', { text: 'neapbalvo, mazāk par ' + SEASON.minAward + ' dalībniekiem' }) : null), t];
+const rpSig = () => h('div', { class: 'rp-sig' }, h('span', { text: 'Galvenais tiesnesis: ______________________________' }), h('span', { text: 'Paraksts: ____________________' }), h('span', { text: 'Datums: ______________' }));
+const rpNote = any => any ? h('p', { class: 'rp-st', text: '* Dalīta vieta.' }) : null;
+function pagesResDisc() { const st = ui.stage, d = ui.disc, i = stageInfo(st), full = rpFull(st, d); if (!full) return [];
+  const subs = DISC[d].cats.filter(c => c !== 'all').map(c => [c, rpShort(st, d, c)]).filter(x => x[1]);
+  return [h('div', { class: 'pg' }, h('div', { class: 'rp-h' }, h('div', null, h('b', { text: DISC[d].name }), h('small', { text: 'Rezultātu protokols · ' + DISC[d].meta })), h('span', null, 'XIV Latvijas Ziemas kauss', h('br'), stageName(i) + ' · ' + lvDate(i.date) + ' · Dobele')),
+    h('p', { class: 'rp-st' }, h('b', { text: rpStatus(st) }), ' Startēja ' + rpRank(st, d, 'all').length + '.'), rpCat(st, d, 'all', full), subs.map(([c, t]) => rpCat(st, d, c, t)), rpNote(rpRank(st, d, 'all').some(r => r.shared)), rpSig())]; }
+function pagesResStage() { const st = ui.stage, i = stageInfo(st), secs = [];
+  for (const d of Object.keys(DISC)) { const cats = DISC[d].cats.map(c => [c, rpShort(st, d, c)]).filter(x => x[1]); if (!cats.length) continue;
+    secs.push(h('div', { class: 'rp-d' }, h('h3', { text: DISC[d].name }), h('p', { text: DISC[d].meta + ' · startēja ' + rpRank(st, d, 'all').length }), cats.map(([c, t]) => rpCat(st, d, c, t)))); }
+  if (!secs.length) return [];
+  const names = sel => [...document.querySelectorAll(sel)].map(x => x.getAttribute('alt')).filter(Boolean).join(', '), org = names('.lg.org img'), sup = names('.lg:not(.org) img');
+  return [h('div', { class: 'pg' }, h('div', { class: 'rp-cov' }, h('small', { text: 'Pneimatiskās šaušanas sacensības · XIV sezona 2026 / 2027' }), h('b', { text: 'Latvijas Ziemas kauss' }), h('span', { text: stageName(i) + ' · ' + lvDate(i.date) + ' · Dobele · rezultāti' })),
+    h('p', { class: 'rp-st' }, h('b', { text: rpStatus(st) }), ' Rezultāti tiešsaistē: ziemaskauss.sk10.lv/?p=' + st), secs, rpNote(Object.keys(DISC).some(d => rpRank(st, d, 'all').some(r => r.shared))), rpSig(),
+    h('div', { class: 'rp-org' }, org ? h('div', null, h('b', { text: 'Organizē: ' }), org) : null, sup ? h('div', null, h('b', { text: 'Atbalsta: ' }), sup) : null))]; }
+/* Drukas logā "Saglabāt kā PDF" faila nosaukumu ņem no lapas virsraksta. */
+function rpPrint(pages, orient, title) { if (!pages.length) { toast('Šajā posmā vēl nav pabeigtu rezultātu, ko drukāt.'); return; }
+  const old = document.title; document.title = title; const back = () => { document.title = old; window.removeEventListener('afterprint', back); }; window.addEventListener('afterprint', back); setTimeout(back, 60000);
+  printDoc(orient, pages, '12mm'); }
+function rpInit() {
+  $('res-print').addEventListener('click', () => { if (!staff) return; const k = DISC[ui.disc].kind; rpPrint(pagesResDisc(), k === 'sil' ? 'portrait' : 'landscape', 'XIV_Ziemas_kauss_' + ui.stage + '_posms_' + ui.disc + '_protokols'); });
+  $('res-pdf').addEventListener('click', () => { if (!staff) return; rpPrint(pagesResStage(), 'portrait', 'XIV_Ziemas_kauss_' + ui.stage + '_posms_rezultati'); });
+}
 function initExtra() {
+  cmdInit(); rpInit();
   $('ar-csv').addEventListener('click', arCsv);
   $('jr-open').addEventListener('click', openJournal);
   $('bk-open').addEventListener('click', openBackup);
@@ -2542,7 +2711,7 @@ function initExtra() {
   $('help-pub').addEventListener('click', () => openHelp('pub')); $('help-foot').addEventListener('click', () => openHelp('pub')); $('priv-foot').addEventListener('click', () => openHelp('priv')); $('priv-nol').addEventListener('click', () => openHelp('priv')); $('help-staff').addEventListener('click', () => openHelp('staff')); $('help-close').addEventListener('click', () => $('help').close());
   buildApply();
   $('sl-print').addEventListener('click', printMenu); $('reg-print').addEventListener('click', printMenu);
-  $('ent-print').addEventListener('click', () => runPrint(ui.disc === 'BR25' ? 'labBR25' : groupOf(ui.disc) || 'SK10'));
+  $('ent-print').addEventListener('click', () => { const k = ui.disc === 'BR25' ? 'labBR25' : groupOf(ui.disc) || 'SK10'; if (k === 'sil') silPrintMenu(); else runPrint(k); });
   bulkInp.id = 'bulk-file'; $('bulk-open').after(bulkInp);
   $('bulk-open').addEventListener('click', () => { if (!canWrite()) { toast('Šim posmam foto pievienot nevar.'); return; } bulkInp.click(); });
   $('paste-open').addEventListener('click', openPaste);
