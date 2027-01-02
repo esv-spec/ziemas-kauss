@@ -394,18 +394,19 @@ dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font
 .gal-cap{font-weight:700;text-align:center}
 
 /* Tiesneša rīks: balss komandas ar laika atskaiti. Krāsa seko fāzei: sagatavošanās, šaušana, pēdējā minūte, pēdējās 10 sekundes, beigas. */
-.cmd{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;color:#fff;background-color:#0b1e34;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:22px 22px;--c:#9db7d6}
+.cmd{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;color:#fff;background-color:#0b1e34;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:22px 22px;--c:#9db7d6;--ring:max(190px,min(100vh - 500px,86vw,560px))}
 .cmd[hidden]{display:none}.cmd[data-s="run"]{--c:#fff}.cmd[data-s="warn"]{--c:#ffb454}.cmd[data-s="last"],.cmd[data-s="over"]{--c:#ff5d70}
 .cmd-top{flex:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:4px solid #d7263d;font-family:'Barlow Condensed',Arial,sans-serif;font-size:22px;text-transform:uppercase;letter-spacing:.02em}
 .cmd-tr{display:flex;gap:8px;flex-wrap:wrap;flex:1}.cmd-r{display:flex;gap:8px;margin-left:auto}
-.cmd-top button{height:40px;padding:0 14px;border:1.5px solid rgba(255,255,255,.35);border-radius:8px;background:transparent;color:#fff;font:700 15px Barlow,Arial,sans-serif;text-transform:none;letter-spacing:0}
+@media (max-width:900px){.cmd-tr{order:3;flex:none;width:100%}}
+.cmd-top button{min-height:40px;padding:6px 14px;line-height:1.15;border:1.5px solid rgba(255,255,255,.35);border-radius:8px;background:transparent;color:#fff;font:700 15px Barlow,Arial,sans-serif;text-transform:none;letter-spacing:0}
 .cmd-top button[aria-pressed="true"]{background:#fff;color:#0f2a47;border-color:#fff}.cmd-top button:disabled{opacity:.4}
-.cmd-main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:2vh 16px}
+.cmd-main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(2.2vh,18px);padding:min(2vh,16px) 16px;overflow:auto}
 .cmd-say{min-height:1.15em;font-family:'Barlow Condensed',Arial,sans-serif;font-weight:800;font-size:clamp(26px,6.2vmin,64px);line-height:1.05;text-transform:uppercase;text-align:center;color:var(--c)}
-.cmd-ring{position:relative;width:min(58vh,86vw,560px);aspect-ratio:1;flex:none}.cmd-ring svg{width:100%;height:100%;display:block}
+.cmd-ring{position:relative;width:var(--ring);aspect-ratio:1;flex:none}.cmd-ring svg{width:100%;height:100%;display:block}
 .cmd-ring circle{fill:none;stroke-width:9}.cmd-ring .bg{stroke:rgba(255,255,255,.14)}.cmd-ring .fg{stroke:var(--c);stroke-linecap:butt;stroke-dasharray:578.05;stroke-dashoffset:0}
 .cmd-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.cmd-time{font-family:'Barlow Condensed',Arial,sans-serif;font-weight:800;font-size:min(19vh,29vw,190px);line-height:.95;font-variant-numeric:tabular-nums;color:var(--c)}
+.cmd-time{font-family:'Barlow Condensed',Arial,sans-serif;font-weight:800;font-size:calc(var(--ring) * .33);line-height:.95;font-variant-numeric:tabular-nums;color:var(--c)}
 .cmd-sub{min-height:1.3em;font:700 clamp(13px,2.2vmin,20px) 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#9db7d6}
 .cmd[data-p="1"] .cmd-time{opacity:.45}
 .cmd-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
@@ -413,8 +414,23 @@ dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font
 .cmd-btns button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #061425}.cmd-btns .go{background:#fff;color:#0f2a47;border-color:#fff}.cmd-btns .stop{border-color:#ff5d70;color:#ffd0d6}
 .cmd-btns button:disabled{opacity:.35;box-shadow:none}.cmd-btns button[hidden]{display:none}
 .cmd-foot{min-height:1.4em;font-size:14px;color:#9db7d6;text-align:center}
+.cmd-bar{width:min(92vw,560px);display:flex;flex-direction:column;gap:8px}
+.cmd-track{position:relative;height:34px;display:flex;align-items:center}
+.cmd-track input{-webkit-appearance:none;appearance:none;width:100%;height:10px;margin:0;border-radius:5px;background:linear-gradient(90deg,#fff var(--p,0%),rgba(255,255,255,.22) var(--p,0%));outline-offset:6px;cursor:pointer}
+.cmd-track input:disabled{opacity:.4;cursor:default}
+.cmd-track input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #0b1e34;box-shadow:0 0 0 2px #fff}
+.cmd-track input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #0b1e34;box-shadow:0 0 0 2px #fff}
+.cmd-track i{position:absolute;top:1px;width:2px;height:8px;margin-left:-1px;background:#ffd34d;border-radius:1px;pointer-events:none}.cmd-track i#cmd-m1{background:#ff5d70}
+.cmd-barrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font:600 14px var(--mono);color:#cfe0f3}
+.cmd-barrow button,.cmd-undo button{height:40px;padding:0 14px;border-radius:9px;border:2px solid #ff5d70;background:rgba(255,93,112,.12);color:#ffd0d6;font:800 16px 'Barlow Condensed',Arial,sans-serif;text-transform:uppercase;letter-spacing:.03em}
+.cmd-barrow button:disabled{opacity:.35}
+.cmd-undo{display:flex;align-items:center;justify-content:center;gap:12px;font-size:14px;color:#fff}.cmd-undo[hidden]{display:none}.cmd-undo button{border-color:#fff;background:#fff;color:#0f2a47}
 .cmd button:focus-visible{outline:3px solid #ffb454;outline-offset:2px}
-@media (orientation:landscape) and (max-height:560px){.cmd-main{flex-direction:row;flex-wrap:wrap;gap:12px 28px}.cmd-say{flex-basis:100%}.cmd-ring{width:min(62vh,420px)}.cmd-btns{flex-direction:column}.cmd-foot{flex-basis:100%}}
+@media (max-width:600px){.cmd-top{padding:8px 10px;gap:8px}.cmd-top>b{display:none}.cmd-top button{font-size:13.5px;padding:5px 10px;min-height:36px}.cmd-r{order:-1;margin-left:0;width:100%;justify-content:flex-end}.cmd{--ring:max(170px,min(100vh - 520px,86vw,560px))}.cmd-barrow button{font-size:14px;padding:0 10px}}
+@media (orientation:landscape) and (max-height:780px){.cmd{--ring:max(150px,min(100vh - 150px,44vw,520px))}
+  .cmd-main{display:grid;grid-template-columns:auto minmax(260px,560px);grid-template-areas:"ring say" "ring btns" "ring bar" "ring foot";align-content:center;justify-content:center;align-items:center;gap:10px 36px}
+  .cmd-ring{grid-area:ring}.cmd-say{grid-area:say;font-size:clamp(24px,5vh,44px)}.cmd-btns{grid-area:btns}.cmd-bar{grid-area:bar;width:auto}.cmd-foot{grid-area:foot}}
+@media (orientation:landscape) and (max-height:480px){.cmd-top{padding:6px 10px}.cmd-top>b{display:none}.cmd-tr{order:0;flex:1;width:auto}.cmd-top button{min-height:34px;font-size:13px;padding:4px 10px}.cmd{--ring:max(140px,min(100vh - 80px,38vw))}.cmd-btns button{height:50px;min-width:120px;font-size:19px}.cmd-foot{display:none}.cmd-main{gap:6px 24px;padding:6px 12px}.cmd-track{height:28px}}
 @media print{.cmd{display:none!important}}
 html.cmdwin body{overflow:hidden}
 .note.warnline{color:var(--accent);font-weight:700}
@@ -587,6 +603,9 @@ html.cmdwin body{overflow:hidden}
     <div class="cmd-ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="92"/><circle class="fg" id="cmd-arc" cx="100" cy="100" r="92" transform="rotate(-90 100 100)"/></svg>
       <div class="cmd-mid"><div class="cmd-time" id="cmd-time">05:00</div><div class="cmd-sub" id="cmd-sub"></div></div></div>
     <div class="cmd-btns"><button type="button" class="go" id="cmd-play">Atskaņot</button><button type="button" id="cmd-pause">Pauze</button><button type="button" class="stop" id="cmd-stop">Apturēt</button></div>
+    <div class="cmd-bar"><div class="cmd-track"><input type="range" id="cmd-seek" min="0" max="353" step="1" value="0" disabled aria-label="Vieta ierakstā, velc, lai pārtītu"><i id="cmd-m0" title="Sākt šaušanu"></i><i id="cmd-m1" title="Pārtraukt šaušanu"></i></div>
+      <div class="cmd-barrow"><span id="cmd-pos">00:00</span><button type="button" id="cmd-jump" disabled>Uz komandu „Pārtraukt šaušanu”</button><span id="cmd-len">05:53</span></div>
+      <div class="cmd-undo" id="cmd-undo" hidden><span id="cmd-undo-t"></span><button type="button" id="cmd-undo-b">Atsaukt</button></div></div>
     <div class="cmd-foot" id="cmd-foot"></div>
   </div>
 </div>
@@ -2586,7 +2605,8 @@ const HELP = {
       'Ir divi ieraksti: **Silueti · 5 minūtes** un **Eiropas zvēri un Snaiperis 25 · 20 minūtes**. Ja pārlūks jaunu logu neļauj atvērt, komandas atveras tajā pašā logā kā līdz šim. Planšetē un telefonā jaunais logs ir jauna cilne.',
       'Pievieno planšeti vai telefonu skaļrunim, sagaidi, līdz ieraksts ir ielādēts, un spied **Atskaņot**. Ielādēts ieraksts skan arī tad, ja pazūd tīkls.',
       'Ekrānā redzama pašreizējā komanda un atlikušais šaušanas laiks. Atskaite sākas ar komandu "Sākt šaušanu" un beidzas ar "Pārtraukt šaušanu". Pēdējā minūtē tā kļūst dzeltena, pēdējās 10 sekundēs sarkana.',
-      '**Pauze** aptur skaņu un atskaiti, **Turpināt** atsāk no tās pašas vietas. **Apturēt** beidz atskaņošanu un atgriež ierakstu sākumā.',
+      '**Pauze** aptur skaņu un atskaiti, **Turpināt** atsāk no tās pašas vietas. **Apturēt** beidz atskaņošanu un atgriež ierakstu sākumā. **Atstarpes taustiņš** dara to pašu, ko Atskaņot, Pauze un Turpināt.',
+      '**Ieraksta josla** zem pogām rāda vietu ierakstā. Ja visi šāvēji beiguši pirms laika, spied **Uz komandu Pārtraukt šaušanu**, un balss uzreiz dod šo komandu un drošības norādes. Joslu var arī pavilkt uz jebkuru vietu. Pēc pārtīšanas 12 sekundes ir redzama poga **Atsaukt**, ja tas noticis nejauši.',
       'Kamēr ieraksts skan vai ir pauzē, poga Aizvērt logu nedarbojas, un pārlūks pārjautā, ja logu mēģina aizvērt ar krustiņu. Poga **Pilnekrāns** noder, ja ekrānu rāda dalībniekiem.']],
     ['11. Rezultātu protokols un posma atskaite', 'ul', [
       'Cilnē Rezultāti poga **Drukāt rezultātu protokolu** izdrukā izvēlētās disciplīnas protokolu ar katra šāviena vērtību, starpsummām, visām ieskaitēm un vietu galvenā tiesneša parakstam. To glabā kā rakstisku rezultātu kopiju.',
@@ -2726,11 +2746,11 @@ function arCsv() {
    t0 = "Sākt šaušanu", t1 = "Pārtraukt šaušanu" (sekundes no ieraksta sākuma, nolasītas no ieraksta 02.01.2027).
    Ierakstu pirms atskaņošanas ielādē pilnībā, lai tīkla pārrāvums komandas nepārtrauc. */
 const CMD = {
-  sil: { name: 'Silueti · 5 minūtes', parts: 1, t0: 37, t1: 337, len: 353,
+  sil: { name: 'Silueti · 5 minūtes', parts: 1, t0: 37, t1: 337, tj: 337.3, len: 353,
     ph: [[0, 'Ieņemt vietas'], [24.5, 'Pielādēt ieročus'], [36, 'Sākt šaušanu'], [39, 'Šaušana'], [337, 'Pārtraukt šaušanu'], [341, 'Pārbaudi ieroci']] },
-  ez: { name: 'Eiropas zvēri un Snaiperis 25 · 20 minūtes', parts: 2, t0: 37, t1: 1237, len: 1256,
+  ez: { name: 'Eiropas zvēri un Snaiperis 25 · 20 minūtes', parts: 2, t0: 37, t1: 1237, tj: 1236.4, len: 1256,
     ph: [[0, 'Ieņemt vietas'], [30.7, 'Pielādēt ieročus'], [35.7, 'Sākt šaušanu'], [39, 'Šaušana'], [1237, 'Pārtraukt šaušanu'], [1241.5, 'Pārbaudi ieroci']] } };
-const cmd = { key: '', a: null, urls: {}, st: 'idle', raf: 0, lock: null, seq: 0 };
+const cmd = { key: '', a: null, urls: {}, st: 'idle', raf: 0, lock: null, seq: 0, drag: false, undo: null, undoT: 0 };
 const mmss = s => { s = Math.max(0, Math.ceil(s - 1e-6)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 function cmdView(t) {
   const c = CMD[cmd.key], box = $('cmd'); if (!c) return;
@@ -2745,8 +2765,25 @@ function cmdView(t) {
   play.hidden = busy; play.disabled = cmd.st === 'load' || cmd.st === 'error'; play.textContent = cmd.st === 'end' ? 'Atskaņot vēlreiz' : 'Atskaņot';
   pause.hidden = !busy; pause.textContent = cmd.st === 'pause' ? 'Turpināt' : 'Pauze'; stop.disabled = !busy;
   $('cmd-close').disabled = busy; $('cmd-tracks').querySelectorAll('button').forEach(b => { b.disabled = busy; b.setAttribute('aria-pressed', String(b.dataset.k === cmd.key)); });
-  if (cmd.st !== 'load' && cmd.st !== 'error') $('cmd-foot').textContent = busy || cmd.st === 'end' ? 'Ieraksts ' + mmss(Math.floor(t)) + ' no ' + mmss(c.len) + (busy ? '. Lai aizvērtu, vispirms spied Apturēt.' : '') : 'Ieraksts ir ielādēts un skanēs arī tad, ja pazūd tīkls. Pievieno skaļruni un spied Atskaņot.';
+  if (cmd.st !== 'load' && cmd.st !== 'error') $('cmd-foot').textContent = busy ? 'Atstarpes taustiņš: pauze un turpināt. Aizvērt var pēc Apturēt.' : cmd.st === 'end' ? 'Ieraksts beidzies. Atstarpes taustiņš vai Atskaņot sāk no sākuma.' : 'Ieraksts ir ielādēts un skanēs arī tad, ja pazūd tīkls. Pievieno skaļruni un spied Atskaņot vai atstarpes taustiņu.';
+  /* Ieraksta josla: rāda vietu ierakstā, velkot pārtin. Atzīmes pie komandām Sākt šaušanu un Pārtraukt šaušanu. */
+  const seek = $('cmd-seek'), pos = cmd.st === 'end' ? c.len : Math.min(c.len, Math.max(0, t));
+  seek.max = String(c.len); seek.disabled = !busy; if (!cmd.drag) { seek.value = String(Math.floor(pos)); seek.style.setProperty('--p', (100 * pos / c.len).toFixed(2) + '%'); $('cmd-pos').textContent = mmss(Math.floor(pos)); }
+  $('cmd-len').textContent = mmss(c.len); $('cmd-m0').style.left = (100 * c.t0 / c.len) + '%'; $('cmd-m1').style.left = (100 * c.t1 / c.len) + '%';
+  $('cmd-jump').disabled = !busy || t >= c.tj - 0.2;
 }
+/* Pārtīšana: tikai kamēr ieraksts skan vai ir pauzē. Pēc pārtīšanas 12 sekundes ir poga Atsaukt, kas atgriež vietā, kur ieraksts būtu bijis bez pārtīšanas. */
+function cmdSeek(to) {
+  const a = cmd.a, c = CMD[cmd.key]; if (!a || !c || !(cmd.st === 'play' || cmd.st === 'pause')) return;
+  const from = a.currentTime; to = Math.max(0, Math.min(c.len - 1, to)); if (Math.abs(to - from) < 1) { cmdView(from); return; }
+  cmd.undo = { from, at: performance.now(), run: cmd.st === 'play' }; try { a.currentTime = to; } catch (_) { return; } cmdView(to);
+  $('cmd-undo-t').textContent = 'Pārtīts no ' + mmss(Math.floor(from)) + ' uz ' + mmss(Math.floor(to)) + '.'; $('cmd-undo').hidden = false; clearTimeout(cmd.undoT); cmd.undoT = setTimeout(cmdUndoHide, 12000);
+}
+function cmdUndoHide() { clearTimeout(cmd.undoT); cmd.undo = null; $('cmd-undo').hidden = true; }
+function cmdUndo() { const u = cmd.undo, a = cmd.a; if (!u || !a || !(cmd.st === 'play' || cmd.st === 'pause')) { cmdUndoHide(); return; }
+  const back = u.from + (u.run && cmd.st === 'play' ? (performance.now() - u.at) / 1000 : 0); cmdUndoHide(); try { a.currentTime = Math.min(CMD[cmd.key].len - 1, back); } catch (_) {} cmdView(a.currentTime); }
+/* Atstarpes taustiņš: atskaņot, pauze, turpināt. */
+function cmdSpace() { if (cmd.st === 'play' || cmd.st === 'pause') cmdPause(); else if (cmd.st === 'idle' || cmd.st === 'end') cmdPlay(); }
 function cmdLoop() { cancelAnimationFrame(cmd.raf); const step = () => { if (!cmd.a) return; cmdView(cmd.a.currentTime); if (cmd.st === 'play') cmd.raf = requestAnimationFrame(step); }; step(); }
 async function cmdWake(on) { try { if (on && navigator.wakeLock && !cmd.lock) { cmd.lock = await navigator.wakeLock.request('screen'); cmd.lock.addEventListener('release', () => { cmd.lock = null; }); } else if (!on && cmd.lock) { const l = cmd.lock; cmd.lock = null; await l.release(); } } catch (_) {} }
 async function cmdPick(key) {
@@ -2758,14 +2795,14 @@ async function cmdPick(key) {
     } catch (e) { if (my !== cmd.seq) return; console.error(e); cmd.st = 'error'; cmdView(0); $('cmd-foot').textContent = e && e.code === 'permission-denied' ? 'Ieraksti ir pieejami tikai tiesnešiem. Pieslēdzies no jauna.' : e && e.message === 'nav ieraksta' ? 'Ieraksts datubāzē nav atrasts. Pasaki galvenajam tiesnesim.' : 'Pārbaudi interneta savienojumu un izvēlies ierakstu vēlreiz.'; return; } }
   if (my !== cmd.seq) return;
   const a = new Audio(); a.preload = 'auto'; a.src = cmd.urls[key]; cmd.a = a;
-  a.addEventListener('ended', () => { if (cmd.a !== a) return; cmd.st = 'end'; cmdWake(false); cmdView(c.len); });
+  a.addEventListener('ended', () => { if (cmd.a !== a) return; cmd.st = 'end'; cmdWake(false); cmdUndoHide(); cmdView(c.len); });
   a.addEventListener('error', () => { if (cmd.a !== a) return; cmd.st = 'error'; delete cmd.urls[key]; cmdView(0); $('cmd-foot').textContent = 'Ierakstu neizdevās atskaņot. Izvēlies to vēlreiz.'; });
   cmd.st = 'idle'; cmdView(0);
 }
-async function cmdPlay() { const a = cmd.a; if (!a || cmd.st === 'load' || cmd.st === 'error') return; if (cmd.st !== 'pause') a.currentTime = 0;
+async function cmdPlay() { const a = cmd.a; if (!a || cmd.st === 'load' || cmd.st === 'error' || cmd.st === 'play') return; if (cmd.st !== 'pause') a.currentTime = 0;
   try { await a.play(); cmd.st = 'play'; cmdWake(true); cmdLoop(); } catch (e) { toast('Pārlūks neļāva sākt skaņu. Spied Atskaņot vēlreiz.'); } }
 function cmdPause() { const a = cmd.a; if (!a) return; if (cmd.st === 'play') { a.pause(); cmd.st = 'pause'; cmdWake(false); cmdView(a.currentTime); } else if (cmd.st === 'pause') cmdPlay(); }
-function cmdStop() { const a = cmd.a; if (!a) return; a.pause(); try { a.currentTime = 0; } catch (_) {} cmd.st = 'idle'; cancelAnimationFrame(cmd.raf); cmdWake(false); cmdView(0); }
+function cmdStop() { const a = cmd.a; if (!a) return; a.pause(); try { a.currentTime = 0; } catch (_) {} cmd.st = 'idle'; cancelAnimationFrame(cmd.raf); cmdWake(false); cmdUndoHide(); cmdView(0); }
 const cmdKeyFor = () => cmd.key || (groupOf(ui.disc) === 'sil' ? 'sil' : ui.disc === 'EZ' || ui.disc === 'BR25' ? 'ez' : 'sil');
 /* Komandu ekrāns šajā logā. */
 function cmdShow(key) {
@@ -2781,7 +2818,7 @@ function cmdOpen() {
   if (CMDWIN || !$('cmd').hidden) { cmdShow(); return; }
   const url = location.pathname + '?cmd=' + cmdKeyFor() + (q0.has('demo') ? '&demo=' + encodeURIComponent(q0.get('demo')) : '');
   let w = null;
-  try { if (cmdWin && !cmdWin.closed) w = cmdWin; else { w = window.open('', 'zkcmd', 'popup=yes,width=560,height=860'); if (w && w.location.href === 'about:blank') w.location.replace(url); } } catch (_) { w = null; }
+  try { if (cmdWin && !cmdWin.closed) w = cmdWin; else { w = window.open('', 'zkcmd', 'popup=yes,width=620,height=900'); if (w && w.location.href === 'about:blank') w.location.replace(url); } } catch (_) { w = null; }
   if (!w) { toast('Pārlūks neļāva atvērt jaunu logu. Komandas ir atvērtas šajā logā.'); cmdShow(); return; }
   cmdWin = w; try { w.focus(); } catch (_) {}
 }
@@ -2799,6 +2836,14 @@ function cmdInit() {
   $('cmd-open').addEventListener('click', cmdOpen); $('cmd-close').addEventListener('click', cmdClose); $('cmd-play').addEventListener('click', cmdPlay); $('cmd-pause').addEventListener('click', cmdPause); $('cmd-stop').addEventListener('click', cmdStop);
   $('cmd-full').addEventListener('click', () => { const el = $('cmd'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && cmd.st === 'play') { cmdWake(true); cmdLoop(); } });
+  const seek = $('cmd-seek');
+  seek.addEventListener('input', () => { cmd.drag = true; const c = CMD[cmd.key]; if (!c) return; const v = Number(seek.value); seek.style.setProperty('--p', (100 * v / c.len).toFixed(2) + '%'); $('cmd-pos').textContent = mmss(v) + (v >= c.t0 && v < c.t1 ? ' · atlikušas ' + mmss(c.t1 - v) : ''); });
+  seek.addEventListener('change', () => { cmd.drag = false; cmdSeek(Number(seek.value)); });
+  seek.addEventListener('keydown', e => { if (e.code === 'Space') e.preventDefault(); });
+  $('cmd-jump').addEventListener('click', () => { const c = CMD[cmd.key]; if (c) cmdSeek(c.tj); });
+  $('cmd-undo-b').addEventListener('click', cmdUndo);
+  document.addEventListener('keydown', e => { if (e.code !== 'Space' || $('cmd').hidden || e.ctrlKey || e.altKey || e.metaKey || $('dlg').open || $('login').open) return; e.preventDefault(); if (!e.repeat) cmdSpace(); });
+  document.addEventListener('keyup', e => { if (e.code === 'Space' && !$('cmd').hidden && !$('dlg').open && !$('login').open) e.preventDefault(); });
   if (CMDWIN) { document.documentElement.classList.add('cmdwin'); document.title = 'Komandas · Latvijas Ziemas kauss'; $('cmd-close').textContent = 'Aizvērt logu'; cmdWinSync();
     window.addEventListener('beforeunload', e => { if (cmd.st === 'play' || cmd.st === 'pause') { e.preventDefault(); e.returnValue = ''; } }); }
   window.zkCmd = seek => { if (typeof seek === 'number' && cmd.a && staff) { cmd.a.currentTime = seek; cmdView(seek); } return zkCmdState(); };
