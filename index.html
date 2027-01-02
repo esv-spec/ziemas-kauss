@@ -418,6 +418,8 @@ dialog .body{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;font
 @media print{.cmd{display:none!important}}
 html.cmdwin body{overflow:hidden}
 .note.warnline{color:var(--accent);font-weight:700}
+.app small.app-c{display:block;font-family:var(--mono);font-size:11.5px;letter-spacing:.01em;opacity:.85}
+.msg-pre{margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--soft);font:inherit;font-size:13px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;max-height:38vh;overflow:auto}
 </style>
 </head>
 <body>
@@ -931,7 +933,8 @@ function subscribePins() {
 const startId = (disc, stage, sid, kl) => disc + ':' + stage + ':' + sid + (DISC[disc].cls && kl === 'SP2' ? '_2' : '');
 function createShooter(name, kat, by) { const id = backend.newId(), d = { name, kat, t: Date.now() }; if (by) d.by = by; data.shooters.set(id, Object.assign({ id }, d)); enqueue('shooters/' + id, { type: 'set', data: d }); return id; }
 function patchShooter(id, patch) { const cur = data.shooters.get(id); if (!cur) return; data.shooters.set(id, Object.assign({}, cur, patch)); enqueue('shooters/' + id, { type: 'update', data: Object.assign({}, patch) }); }
-function removeShooter(id) { if (data.shooters.has(id)) { data.shooters.delete(id); enqueue('shooters/' + id, { type: 'delete' }); } if (data.desk.has('roster_' + id)) { data.desk.delete('roster_' + id); enqueue('desk/roster_' + id, { type: 'delete' }); } }
+function removeShooter(id) { if (data.shooters.has(id)) { data.shooters.delete(id); enqueue('shooters/' + id, { type: 'delete' }); } if (data.desk.has('roster_' + id)) { data.desk.delete('roster_' + id); enqueue('desk/roster_' + id, { type: 'delete' }); }
+  if (data.desk.has('contact_' + id)) { data.desk.delete('contact_' + id); enqueue('desk/contact_' + id, { type: 'delete' }); } }
 /* Zināmie dalībnieki, kas šosezon vēl nav startējuši, glabājas tiesnešu daļā un publiskajā sarakstā nonāk ar pirmo reģistrāciju. */
 const rosterGet = sid => data.desk.get('roster_' + sid);
 const person = sid => data.shooters.get(sid) || (rosterGet(sid) && rosterGet(sid).name ? Object.assign({}, rosterGet(sid), { id: sid, ros: true }) : null);
@@ -957,6 +960,29 @@ function removeStart(id) { const st0 = data.starts.get(id), at = st0 && slotOf(s
 const deskGet = (doc, sid) => data.desk.get(doc + '_' + sid) || {};
 function deskSet(doc, sid, patch) { const id = doc + '_' + sid; data.desk.set(id, Object.assign({ id }, deskGet(doc, sid), patch)); enqueue('desk/' + id, { type: 'set', data: Object.assign({}, patch) }); }
 const isFree = sid => !!deskGet('config', sid).free;
+/* ---------- Dalībnieku kontakti ----------
+   Tālrunis un e-pasts glabājas desk/contact (m.{dalībnieks} = {tel, mail, t}), ko lasa un raksta tikai tiesneši.
+   Publiskajos ierakstos (meta/shooters, stages) kontaktu nav un nedrīkst būt. Pieteikumā (entries) tie ceļo kā tel un mail. */
+/* Mobilais tālrunis. Latvijā 8 cipari, sākas ar 2 (ar +371 vai bez). Ārzemju numuram obligāts + vai 00 un valsts kods, kopā 8 līdz 15 cipari. Atgriež +37129123456 vai null. */
+function mobOf(v) {
+  const s = String(v == null ? '' : v).trim(); if (!/^\+?[\d\s().-]+$/.test(s)) return null;
+  let d = s.replace(/\D/g, ''), intl = s.startsWith('+'); if (!intl && d.startsWith('00')) { d = d.slice(2); intl = true; }
+  if (!intl && /^2\d{7}$/.test(d)) return '+371' + d;
+  if (d.startsWith('371')) return /^3712\d{7}$/.test(d) ? '+' + d : null;
+  return intl && /^[1-9]\d{7,14}$/.test(d) ? '+' + d : null;
+}
+/* E-pasta adreses pieraksts: viena @, pirms tās burti, cipari un . _ % + -, pēc tās domēns ar punktu un vismaz divu burtu galotni. Tas pats raksts ir datubāzes noteikumā. */
+const MAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+function mailOf(v) {
+  const s = String(v == null ? '' : v).trim(); if (s.length > 254 || !MAIL_RE.test(s)) return null;
+  const at = s.lastIndexOf('@'), l = s.slice(0, at), dom = s.slice(at + 1).toLowerCase();
+  if (l.length > 64 || l.startsWith('.') || l.endsWith('.') || l.includes('..') || /^[.-]|\.\.|-\.|\.-/.test(dom)) return null;
+  return l + '@' + dom;
+}
+const telShow = t => /^\+371\d{8}$/.test(t || '') ? '+371 ' + t.slice(4, 6) + ' ' + t.slice(6, 9) + ' ' + t.slice(9) : (t || '');
+const contactOf = sid => { const c = data.desk.get('contact_' + sid) || {}; return { tel: c.tel || '', mail: c.mail || '' }; };
+function contactSet(sid, tel, mail) { const c = contactOf(sid); tel = tel || ''; mail = mail || ''; if (c.tel === tel && c.mail === mail) return; deskSet('contact', sid, { tel, mail, t: Date.now() }); }
+const contactLine = sid => { const c = contactOf(sid); return [c.tel ? telShow(c.tel) : '', c.mail].filter(Boolean).join(' · '); };
 const isPaid = (stage, sid) => !!deskGet('p' + stage, sid).paid;
 const startsOf = (sid, stage) => [...data.starts.values()].filter(s => s.shooter === sid && s.stage === stage).sort((a, b) => ORDER.indexOf(a.disc) - ORDER.indexOf(b.disc) || a.key.localeCompare(b.key));
 /* Dalības maksa pēc nolikuma: silueti 10 € viena sērija un 15 € divas, junioriem puse, SPG bez maksas, EZ, Snaiperis un SK10 pa 5 €. */
@@ -968,6 +994,7 @@ function feeOf(sid, stage) {
   return { fee: isFree(sid) ? 0 : f, free: isFree(sid), sil, n: list.length };
 }
 const eur = v => String(v).replace('.', ',') + ' €';
+const TEL_ERR = 'Ieraksti mobilā tālruņa numuru. Latvijas numurs ir 8 cipari un sākas ar 2. Ārzemju numuram priekšā raksti + un valsts kodu.', MAIL_ERR = 'E-pasta adrese nav pareizi pierakstīta. Paraugs: vards.uzvards@pasts.lv, bez atstarpēm un garumzīmēm.';
 const startLabel = s => DISC[s.disc].short + ((DISC[s.disc].cls || DISC[s.disc].kl) && s.kl === 'SP2' ? ' SP2' : '');
 
 /* ---------- Paziņojumi ---------- */
@@ -988,7 +1015,7 @@ function setSync(force) {
 function ask(title, bodyNodes, actions) {
   const d = $('dlg'); $('dlg-title').textContent = title;
   $('dlg-body').replaceChildren(...[].concat(bodyNodes).filter(Boolean));
-  $('dlg-actions').replaceChildren(...actions.map(a => h('button', { class: 'btn ' + (a.kind || 'ghost'), type: 'button', text: a.label, onclick: () => { if (a.run && a.run() === false) return; d.close(); } })));
+  $('dlg-actions').replaceChildren(...actions.filter(Boolean).map(a => h('button', { class: 'btn ' + (a.kind || 'ghost'), type: 'button', text: a.label, onclick: () => { if (a.run && a.run() === false) return; d.close(); } })));
   if (!d.open) d.showModal();
 }
 
@@ -1066,6 +1093,7 @@ function renderRegDialog() {
   const f = feeOf(sid, stage), paid = isPaid(stage, sid);
   ask(p.name, [
     h('p', { class: 'note', text: stageName(stageInfo(stage)) + ' · ' + lvDate(stageInfo(stage).date) + (p.by ? ' · dz. ' + p.by : ' · nav dzimšanas gada') + (KATL[p.kat] ? ' · ' + (p.kat === 'SPG' ? 'bērns līdz 12 gadiem' : 'juniors') : '') }), grid,
+    h('p', { class: 'note', id: 'rg-contact', text: contactLine(sid) ? 'Saziņai: ' + contactLine(sid) : 'Tālrunis un e-pasts nav ierakstīti. Pieliec ar pogu Labot dalībnieku.' }),
     silN > SIL_MAX ? h('p', { class: 'note warnline', text: '⚠ Dalībniekam ir ' + silN + ' SP40 un SPC40 sērijas. Nolikums atļauj ne vairāk kā divas dienā. Atstāj tā tikai izņēmuma gadījumā.' }) : silN === SIL_MAX ? h('p', { class: 'note', text: 'Izvēlētas divas SP40 un SPC40 sērijas, tas ir nolikuma maksimums dienā.' }) : null,
     old ? h('p', { class: 'note', text: 'SPG40 nav pieejams, jo tā ir dzimušajiem ' + SPG_FROM + '. gadā un vēlāk.' }) : null,
     h('div', { class: 'fee' }, h('span', { text: f.free ? 'Atbrīvots no dalības maksas' : 'Dalības maksa' }), h('b', { text: eur(f.fee) })),
@@ -1079,6 +1107,7 @@ function editShooter(id) {
   const yr = h('input', { class: 'field', id: 'ed-by', type: 'text', inputmode: 'numeric', maxlength: '4', value: byText(p), placeholder: 'piemēram, 1985', style: 'flex:none' });
   const kat = h('select', { class: 'field', id: 'ed-kat', style: 'flex:none' }, [['Sen', 'Pieaugušais'], ['Jun', 'Juniors (dzimis 2009. gadā vai vēlāk)'], ['SPG', 'Bērns līdz 12 gadiem, dzimis 2014. gadā vai vēlāk (SPG)']].map(([v, t]) => h('option', { value: v, text: t }))); kat.value = p.kat || 'Sen';
   const free = h('input', { type: 'checkbox', id: 'ed-free' }); free.checked = isFree(id);
+  const c0 = contactOf(id), tel = h('input', { class: 'field', id: 'ed-tel', type: 'tel', inputmode: 'tel', maxlength: '24', autocomplete: 'off', value: telShow(c0.tel), placeholder: 'nav obligāts', style: 'flex:none' }), mail = h('input', { class: 'field', id: 'ed-mail', type: 'email', inputmode: 'email', maxlength: '254', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', value: c0.mail, placeholder: 'nav obligāts', style: 'flex:none' });
   const err = h('p', { class: 'note', hidden: true });
   const used = [...data.starts.values()].some(s => s.shooter === id);
   const acts = [{ label: 'Saglabāt', kind: '', run: () => {
@@ -1087,12 +1116,16 @@ function editShooter(id) {
     if (allPeople().some(o => o.id !== id && fold(o.name) === fold(v))) { err.textContent = 'Dalībnieks ar šādu vārdu jau ir sarakstā.'; err.hidden = false; return false; }
     const y = yr.value.trim() ? yearOf(yr.value) : null;
     if (yr.value.trim() && !y) { err.textContent = 'Dzimšanas gadu raksti ar četriem cipariem.'; err.hidden = false; return false; }
+    const nt = tel.value.trim() ? mobOf(tel.value) : '', nm = mail.value.trim() ? mailOf(mail.value) : '';
+    if (nt === null) { err.textContent = TEL_ERR; err.hidden = false; return false; }
+    if (nm === null) { err.textContent = MAIL_ERR; err.hidden = false; return false; }
+    contactSet(id, nt, nm);
     if (v !== p.name || kat.value !== (p.kat || 'Sen') || y !== (p.by || null)) patchPerson(id, { name: v, kat: kat.value, by: y });
     if (free.checked !== isFree(id)) deskSet('config', id, { free: free.checked });
     render();
   } }, { label: 'Atcelt' }];
   if (!used) acts.push({ label: 'Dzēst', kind: 'danger', run: () => { removeShooter(id); render(); } });
-  ask('Dalībnieks', [h('label', { for: 'ed-name', text: 'Vārds, uzvārds' }), name, h('label', { for: 'ed-by', text: 'Dzimšanas gads' }), yr, h('label', { for: 'ed-kat', text: 'Vecuma grupa' }), kat, h('label', { class: 'check' }, free, ' Atbrīvots no dalības maksas'), used ? h('p', { class: 'note', text: 'Dalībniekam ir starti, tāpēc to nevar dzēst.' }) : null, err], acts);
+  ask('Dalībnieks', [h('label', { for: 'ed-name', text: 'Vārds, uzvārds' }), name, h('label', { for: 'ed-by', text: 'Dzimšanas gads' }), yr, h('label', { for: 'ed-kat', text: 'Vecuma grupa' }), kat, h('label', { for: 'ed-tel', text: 'Mobilais tālrunis' }), tel, h('label', { for: 'ed-mail', text: 'E-pasts' }), mail, h('p', { class: 'note', text: 'Tālruni un e-pastu redz tikai tiesneši. Nepilngadīgam dalībniekam raksta vecāka vai aizbildņa kontaktus.' }), h('label', { class: 'check' }, free, ' Atbrīvots no dalības maksas'), used ? h('p', { class: 'note', text: 'Dalībniekam ir starti, tāpēc to nevar dzēst.' }) : null, err], acts);
 }
 function initReg() {
   $('reg-search').addEventListener('input', e => { ui.q = e.target.value; renderReg(); });
@@ -1554,6 +1587,11 @@ function pinRow(sid, stage) {
    Numurs nekur netiek saglabāts. Latvijas 8 ciparu numuram pieliek 371. */
 function waOpen(text, tel) { let n = String(tel || '').replace(/[^0-9]/g, '').replace(/^00/, ''); if (n.length === 8) n = '371' + n; if (n && (n.length < 9 || n.length > 15)) { toast('Tālruņa numurs izskatās nepilnīgs. Izlabo to vai atstāj lauku tukšu.'); return false; }
   window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(text), '_blank', 'noopener'); return true; }
+/* E-pasts atveras dalībnieka pasta programmā ar gatavu tekstu. Vietne pati neko nesūta. */
+function mailOpen(to, subject, body) { const a = h('a', { href: 'mailto:' + encodeURIComponent(to).replace(/%40/g, '@') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body), target: '_blank', rel: 'noopener' }); document.body.appendChild(a); a.click(); a.remove(); return true; }
+/* Apstiprinājums pēc pieteikuma apstiprināšanas: starti, dalības maksa un kas jādara sacensību dienā. */
+function waRegText(sid, stage) { const who = person(sid), i = stageInfo(stage), list = startsOf(sid, stage), f = feeOf(sid, stage);
+  return 'XIV Latvijas Ziemas kauss, ' + stageName(i) + ', ' + lvDate(i.date) + ', Dobeles sporta skolas šautuve.\n\n' + (who ? who.name : '') + ', Tavs pieteikums ir apstiprināts.\nStarti: ' + list.map(startLabel).join(', ') + '.\nDalības maksa: ' + (f.free || f.fee === 0 ? 'nav jāmaksā' : eur(f.fee) + ', maksā uz vietas') + '.\n\nSacensību dienā:\n1. Reģistrācija no plkst. 8:30. Reģistrācija stājas spēkā pēc dalības maksas samaksas.\n2. Pēc samaksas saņemsi saiti maiņas un šaušanas vietas izvēlei telefonā.\n3. Nolikums, startu saraksti un rezultāti: ' + SITE_URL; }
 const waPinText = (who, stage, code, url) => { const i = stageInfo(stage); return 'XIV Latvijas Ziemas kauss, ' + stageName(i) + ', ' + lvDate(i.date) + ', Dobele.\n\n' + who.name + ', šī ir Tava saite maiņas un šaušanas vietas izvēlei:\n' + url + '\n\n1. Atver saiti telefonā.\n2. Kartītē "Mani starti" pie disciplīnas spied "Izvēlēties vietu".\n3. Pieskaries brīvai vietai un apstiprini.\n\nJa saite neatveras, atver ziemaskauss.sk10.lv, cilni Starti, un ieraksti kodu ' + code.slice(0, 4) + ' ' + code.slice(4) + '.\nPēc posma apstiprināšanas turpat redzēsi savus rezultātus.'; };
 function showPin(sid, stage) {
   const who = person(sid); if (!who || !staff) return;
@@ -1564,9 +1602,9 @@ function showPin(sid, stage) {
   ask('Kods vietu izvēlei · ' + who.name, [qrBox(url, 'pin-q'), h('p', { class: 'pin-code', text: p.id.slice(0, 4) + ' ' + p.id.slice(4) }),
     h('p', { class: 'note', text: 'Dalībnieks noskenē kodu ar telefona kameru. Var arī atvērt ziemaskauss.sk10.lv, cilni Starti, un ierakstīt kodu. Kods der tikai ' + stage + '. posmam un tikai šī dalībnieka startiem.' }),
     pickIsOpen(stage) ? null : h('p', { class: 'note', text: '⚠ Vietu izvēle dalībniekiem šim posmam pašlaik ir slēgta. To atver galvenais tiesnesis cilnē Starti.' }),
-    h('label', { for: 'pin-tel', text: 'Nosūtīt WhatsApp' }), h('input', { class: 'field', id: 'pin-tel', type: 'tel', inputmode: 'tel', autocomplete: 'off', placeholder: 'Dalībnieka tālrunis, nav obligāts' }),
-    h('p', { class: 'note', text: 'Ar numuru atveras saruna ar dalībnieku, bez numura adresātu izvēlies pats. Ziņā ir saite, kods un trīs soļi. Numurs netiek saglabāts.' })].filter(Boolean),
-    [{ label: 'Nosūtīt WhatsApp', kind: 'go', run: () => { waOpen(waPinText(who, stage, p.id, url), ($('pin-tel') || {}).value); return false; } }, { label: 'Kopēt saiti', run: () => { try { navigator.clipboard.writeText(url).then(() => toast('Saite nokopēta.'), () => toast('Saiti neizdevās nokopēt.')); } catch (_) { toast('Saiti neizdevās nokopēt.'); } return false; } }, { label: 'Aizvērt' }]);
+    h('label', { for: 'pin-tel', text: 'Nosūtīt WhatsApp' }), h('input', { class: 'field', id: 'pin-tel', type: 'tel', inputmode: 'tel', autocomplete: 'off', value: telShow(contactOf(sid).tel), placeholder: 'Dalībnieka tālrunis, nav obligāts' }),
+    h('p', { class: 'note', text: 'Ar numuru atveras saruna ar dalībnieku, bez numura adresātu izvēlies pats. Ziņā ir saite, kods un trīs soļi. Laukā ir dalībnieka ierakstītais numurs, ja tāds ir. Šeit izlabots numurs netiek saglabāts, pastāvīgi to labo ar pogu Labot dalībnieku.' })].filter(Boolean),
+    [{ label: 'Nosūtīt WhatsApp', kind: 'go', run: () => { waOpen(waPinText(who, stage, p.id, url), ($('pin-tel') || {}).value); return false; } }, contactOf(sid).mail ? { label: 'Nosūtīt e-pastu', run: () => { mailOpen(contactOf(sid).mail, 'XIV Latvijas Ziemas kauss · ' + stageName(stageInfo(stage)) + ' · saite vietas izvēlei', waPinText(who, stage, p.id, url)); return false; } } : null, { label: 'Kopēt saiti', run: () => { try { navigator.clipboard.writeText(url).then(() => toast('Saite nokopēta.'), () => toast('Saiti neizdevās nokopēt.')); } catch (_) { toast('Saiti neizdevās nokopēt.'); } return false; } }, { label: 'Aizvērt' }]);
 }
 function meInit() {
   let code = qK; try { if (!code) code = localStorage.getItem('zk-k') || ''; } catch (_) {}
@@ -1856,15 +1894,19 @@ function buildApply() {
   e.stage = h('select', { class: 'field', id: 'ap-stage', style: 'flex:none', onchange: () => { ap.st = Number(e.stage.value); renderApply(); } });
   e.name = h('input', { class: 'field', id: 'ap-name', type: 'text', maxlength: '80', autocomplete: 'name', style: 'flex:none' });
   e.by = h('input', { class: 'field', id: 'ap-by', type: 'text', inputmode: 'numeric', maxlength: '4', autocomplete: 'off', placeholder: 'piemēram, 1985', style: 'flex:none', oninput: () => renderApply() });
+  e.tel = h('input', { class: 'field', id: 'ap-tel', type: 'tel', inputmode: 'tel', maxlength: '24', autocomplete: 'tel', placeholder: 'piemēram, 29123456', style: 'flex:none' });
+  e.mail = h('input', { class: 'field', id: 'ap-mail', type: 'email', inputmode: 'email', maxlength: '254', autocomplete: 'email', autocapitalize: 'off', spellcheck: 'false', placeholder: 'piemēram, vards.uzvards@pasts.lv', style: 'flex:none' });
   e.hp = h('input', { type: 'text', name: 'website', tabindex: '-1', autocomplete: 'off', style: 'position:absolute;left:-9999px;width:1px;height:1px', 'aria-hidden': 'true' });
   e.grid = h('div', { class: 'rg', id: 'ap-grid' }); e.fee = h('div', { class: 'fee' }); e.rule = h('p', { class: 'note', id: 'ap-rule', hidden: true, style: 'font-weight:700;color:var(--ink)' });
   e.ok = h('input', { type: 'checkbox', id: 'ap-ok' });
   e.err = h('p', { class: 'note', hidden: true, style: 'color:var(--accent);font-weight:700' });
   e.go = h('button', { class: 'btn', type: 'submit', text: 'Nosūtīt pieteikumu' });
   e.form = h('form', { class: 'card', id: 'ap-form', onsubmit: sendApply }, h('label', { for: 'ap-stage', text: 'Posms' }), e.stage,
-    h('label', { for: 'ap-name', text: 'Vārds, uzvārds' }), e.name, h('label', { for: 'ap-by', text: 'Dzimšanas gads' }), e.by, e.hp,
+    h('label', { for: 'ap-name', text: 'Vārds, uzvārds' }), e.name, h('label', { for: 'ap-by', text: 'Dzimšanas gads' }), e.by,
+    h('label', { for: 'ap-tel', text: 'Mobilais tālrunis' }), e.tel, h('label', { for: 'ap-mail', text: 'E-pasts' }), e.mail,
+    h('p', { class: 'note', text: 'Uz tālruni vai e-pastu nosūtīsim pieteikuma apstiprinājumu un norādes par reģistrāciju un starta vietu. Tos redz tikai tiesneši. Nepilngadīgam dalībniekam raksti vecāka vai aizbildņa tālruni un e-pastu.' }), e.hp,
     h('label', { text: 'Disciplīnas un klase' }), e.grid, h('p', { class: 'note', text: 'Klases ir noteiktas nolikumā, SP2 ir Klasika. Skrejošajā mežacūkā klašu nav. SP40 un SPC40 dienā var šaut ne vairāk kā divas ieskaites sērijas, kombināciju izvēlies pats. SPG40 ir viena papildu sērija bērniem līdz 12 gadu vecumam, šajā sezonā dzimušajiem ' + SPG_FROM + '. gadā un vēlāk, un poga ir aktīva tikai ar šādu dzimšanas gadu. Bērns var šaut SPG40 un vēl divas sērijas.' }), e.rule, e.fee,
-    h('label', { class: 'check', style: 'align-items:flex-start' }, e.ok, h('span', { class: 'note', style: 'color:var(--ink)', text: 'Esmu iepazinies ar sacensību nolikumu un drošības noteikumiem. Piekrītu sacensībās uzņemto fotogrāfiju un video izmantošanai organizatoru vajadzībām (nolikuma 19.1. p.) un sava vārda, uzvārda un dzimšanas gada publicēšanai rezultātu tabulā un medijos (19.2. p.), kā arī aizpildīto protokolu un mērķu fotogrāfiju publicēšanai pie rezultātiem (1. pielikuma 5. sadaļa). Esmu izlasījis privātuma paziņojumu. Nepilngadīgu dalībnieku piesaka vecāks vai aizbildnis.' })),
+    h('label', { class: 'check', style: 'align-items:flex-start' }, e.ok, h('span', { class: 'note', style: 'color:var(--ink)', text: 'Esmu iepazinies ar sacensību nolikumu un drošības noteikumiem. Piekrītu sacensībās uzņemto fotogrāfiju un video izmantošanai organizatoru vajadzībām (nolikuma 19.1. p.) un sava vārda, uzvārda un dzimšanas gada publicēšanai rezultātu tabulā un medijos (19.2. p.), kā arī aizpildīto protokolu un mērķu fotogrāfiju publicēšanai pie rezultātiem (1. pielikuma 5. sadaļa). Tālruni un e-pastu organizators izmanto tikai saziņai par sacensībām. Esmu izlasījis privātuma paziņojumu. Nepilngadīgu dalībnieku piesaka vecāks vai aizbildnis.' })),
     h('button', { class: 'linkbtn', type: 'button', text: 'Privātuma paziņojums: kādus datus apstrādājam un kādas ir Tavas tiesības', onclick: () => openHelp('priv') }),
     e.err, e.go, h('p', { class: 'note', text: 'Pieteikums vēl nav reģistrācija. Reģistrācija stājas spēkā, kad uz vietas ir samaksāta dalības maksa. Maiņu un vietu izvēlas pie reģistrācijas galda.' }));
   e.done = h('div', { class: 'okbox', hidden: true });
@@ -1902,13 +1944,16 @@ async function sendApply(ev) {
   if (name.length < 5 || !name.includes(' ')) return fail('Ieraksti vārdu un uzvārdu.');
   if (/[0-9\/:<>@#$%&*=_+{}|~^;!?"]/.test(name)) return fail('Vārdā un uzvārdā drīkst būt tikai burti.');
   if (!by) return fail('Ieraksti dzimšanas gadu ar četriem cipariem.');
+  const tel = mobOf(e.tel.value), mail = mailOf(e.mail.value);
+  if (!tel) return fail(TEL_ERR);
+  if (!mail) return fail(MAIL_ERR);
   if (!d.length) return fail('Izvēlies vismaz vienu disciplīnu.');
   if (d.some(k => k.startsWith('SPG')) && by < SPG_FROM) return fail('SPG40 ir bērniem, kas dzimuši ' + SPG_FROM + '. gadā vai vēlāk. Izvēlies SP40 vai SPC40.');
   if (apSil(d) > SIL_MAX) return fail('SP40 un SPC40 dienā var šaut ne vairāk kā divas ieskaites sērijas.');
   if (!e.ok.checked) return fail('Lai pieteiktos, jāapliecina piekrišana nolikumam.');
   e.err.hidden = true; ap.busy = true; renderApply();
   try {
-    await Promise.race([backend.addEntry({ st: ap.st, name, by, d, ok: true }), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000))]);
+    await Promise.race([backend.addEntry({ st: ap.st, name, by, d, ok: true, tel, mail }), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000))]);
     ap.sent = { st: ap.st, name, d }; try { localStorage.setItem('zk-ap', JSON.stringify(ap.sent)); } catch (_) {}
     e.name.value = ''; e.by.value = ''; e.ok.checked = false; ap.sel.clear();
   } catch (x) { console.error(x); fail('Pieteikumu neizdevās nosūtīt. Pārbaudi interneta savienojumu un mēģini vēlreiz.'); }
@@ -1922,10 +1967,13 @@ function renderApps() {
   box.replaceChildren(...[h('b', { text: 'Tiešsaistes pieteikumi · ' + list.length }), list.map(e => { const p = people.find(o => fold(o.name) === fold(e.name));
     const sim = p ? [] : similarPeople(e.name, people);
     const info = !p ? (sim.length ? 'līdzīgs sarakstā: ' + sim[0].name + (sim[0].by ? ' ' + sim[0].by : '') : 'jauns dalībnieks') : p.by && e.by && p.by !== e.by ? 'sarakstā cits dzimšanas gads (' + p.by + ')' : 'ir sarakstā';
-    return h('div', { class: 'app' }, h('div', null, e.name, h('span', { class: 'yr', text: e.by || '' }), h('small', { text: e.d.map(apLabel).join(' · ') + ' · ' + info })),
+    return h('div', { class: 'app' }, h('div', null, e.name, h('span', { class: 'yr', text: e.by || '' }), h('small', { text: e.d.map(apLabel).join(' · ') + ' · ' + info }), entContact(e) ? h('small', { class: 'app-c', text: entContact(e) }) : null),
       h('button', { class: 'chip on', type: 'button', disabled: !w, text: 'Apstiprināt', onclick: () => approveEntry(e, p) }), h('button', { class: 'chip', type: 'button', disabled: !w, text: 'Dzēst', onclick: () => dropEntry(e) })); }),
     other ? h('p', { class: 'note', text: 'Citos posmos: ' + other + '. Izvēlies posmu augšā, lai tos redzētu.' }) : null].flat().filter(Boolean));
 }
+/* Pieteikuma kontakti. Pārbauda vēlreiz, jo pieteikumu var iesūtīt arī apejot formu. */
+const entTel = e => typeof e.tel === 'string' ? mobOf(e.tel) || '' : '', entMail = e => typeof e.mail === 'string' ? mailOf(e.mail) || '' : '';
+const entContact = e => [entTel(e) ? telShow(entTel(e)) : '', entMail(e)].filter(Boolean).join(' · ');
 function dropEntry(e) { data.entries.delete(e.id); enqueue('entries/' + e.id, { type: 'delete' }); render(); }
 /* Pārrakstīšanās kļūdas pieteikumā: līdzīgu vārdu piedāvā izvēlei, atšķirīgu dzimšanas gadu izšķir tiesnesis. Sarakstā esošais vārds paliek. */
 function lev(a, b) {
@@ -1969,9 +2017,19 @@ function finishApprove(e, p, setBy) {
       if (SIL.includes(disc)) { if (silN >= SIL_MAX) { skip.push(apLabel(k) + ', jo tā būtu trešā SP40 un SPC40 sērija'); continue; } silN++; } }
     const id = createStart(disc, e.st, sid, kl || 'SP1'), st = data.starts.get(id);
     if (kl && DISC[disc].kl && !DISC[disc].cls && st && (st.kl || 'SP1') !== kl) patchStart(id, { kl }); }
+  /* Kontakti no pieteikuma aizstāj agrāk ierakstītos tikai tad, ja pieteikumā tie ir. */
+  const tel = entTel(e), mail = entMail(e), c0 = contactOf(sid); if (tel || mail) contactSet(sid, tel || c0.tel, mail || c0.mail);
   dropEntry(e);
-  if (skip.length) { const who = p ? p.name : name; setTimeout(() => ask(who + ' reģistrēts daļēji', [h('p', { text: 'Nav pievienots: ' + skip.join('. ') + '.' }), h('p', { class: 'note', text: 'Pārējie pieteikuma starti ir pierakstīti. Ja vajag citu kombināciju, atver dalībnieku cilnē Reģistrācija un nomaini startus.' })], [{ label: 'Labi' }]), 0); }
-  else toast((p ? p.name : name) + ' reģistrēts. Atzīmē samaksu, kad dalībnieks norēķinās.');
+  const who = p ? p.name : name, c = contactOf(sid);
+  if (!skip.length && !c.tel && !c.mail) { toast(who + ' reģistrēts. Atzīmē samaksu, kad dalībnieks norēķinās.'); return; }
+  setTimeout(() => { const txt = waRegText(sid, e.st);
+    ask(who + (skip.length ? ' reģistrēts daļēji' : ' reģistrēts'), [
+      skip.length ? h('p', { text: 'Nav pievienots: ' + skip.join('. ') + '.' }) : null,
+      skip.length ? h('p', { class: 'note', text: 'Pārējie pieteikuma starti ir pierakstīti. Ja vajag citu kombināciju, atver dalībnieku cilnē Reģistrācija un nomaini startus.' }) : null,
+      c.tel || c.mail ? h('p', { class: 'note', text: 'Nosūti dalībniekam apstiprinājumu un norādes sacensību dienai. Ziņu pirms nosūtīšanas vari izlabot.' }) : null,
+      c.tel || c.mail ? h('p', { class: 'pin-at', id: 'ok-contact', text: contactLine(sid) }) : null,
+      c.tel || c.mail ? h('pre', { class: 'msg-pre', id: 'ok-msg', text: txt }) : null].filter(Boolean),
+      [c.tel ? { label: 'Nosūtīt WhatsApp', kind: 'go', run: () => { waOpen(txt, c.tel); return false; } } : null, c.mail ? { label: 'Nosūtīt e-pastu', kind: c.tel ? '' : 'go', run: () => { mailOpen(c.mail, 'XIV Latvijas Ziemas kauss · ' + stageName(stageInfo(e.st)) + ' · pieteikums apstiprināts', txt); return false; } } : null, { label: skip.length ? 'Labi' : 'Gatavs' }].filter(Boolean)); }, 0);
 }
 
 /* ---------- Tiešsaistes pieteikšanās atvēršana un slēgšana katram posmam (tikai galvenais tiesnesis) ---------- */
@@ -2416,6 +2474,7 @@ const HELP = {
     ['1. Pieteikšanās tiešsaistē', 'ol', [
       'Atver cilni **Pieteikties**. Ja pieteikšanās posmam vēl nav atvērta, lapa to pasaka un parāda nākamo sacensību datumu.',
       'Izvēlies **posmu**, ieraksti **vārdu un uzvārdu** un **dzimšanas gadu**.',
+      'Ieraksti **mobilo tālruni** un **e-pastu**. Latvijas numurs ir 8 cipari un sākas ar 2, ārzemju numuram priekšā raksti + un valsts kodu. Uz tiem saņemsi pieteikuma apstiprinājumu un norādes sacensību dienai. Tos redz tikai tiesneši. Bērnam raksti vecāka vai aizbildņa tālruni un e-pastu.',
       'Atzīmē **disciplīnas un klasi**. Klases SP1 un SP2 nosaka nolikums, SP2 ir Klasika. Skrejošajā mežacūkā klašu nav. SP40 un SPC40 dienā var šaut ne vairāk kā divas ieskaites sērijas, kombināciju izvēlies pats. Kad divas ir izvēlētas, pārējās SP40 un SPC40 pogas kļūst neaktīvas, un lai izvēlētos citu, vispirms jānoņem viena. SPG40 ir viena papildu sērija bērniem līdz 12 gadu vecumam, šajā sezonā dzimušajiem 2014. gadā un vēlāk. Bērns var šaut SPG40 un vēl divas sērijas. Ar citu dzimšanas gadu SPG40 poga ir neaktīva.',
       'Lapa parāda **dalības maksu**, kas jāsamaksā uz vietas.',
       'Atzīmē piekrišanu nolikumam un spied **Nosūtīt pieteikumu**. Parādās apstiprinājums "Pieteikums saņemts".',
@@ -2470,6 +2529,7 @@ const HELP = {
       'Katrs klātesošais parakstās drošības tehnikas lapā.',
       '**Tiešsaistes pieteikumi** ir saraksta augšā. Kad dalībnieks ir ieradies, spied **Apstiprināt**. Ja vārds ir līdzīgs kādam sarakstā, izvēlies **Tas ir …** vai **Nē, tas ir jauns dalībnieks**. Ja atšķiras dzimšanas gads, izvēlies **Paturēt** vai **Labot uz**. Liekus pieteikumus izdzēs ar **Dzēst**.',
       'Dalībnieku bez pieteikuma atrodi ar meklēšanu un pieskaries vārdam. Atzīmē disciplīnas un klasi un spied **Gatavs**.',
+      '**Kontakti.** Pieteikumā dalībnieks ieraksta mobilo tālruni un e-pastu, tie redzami pie pieteikuma un pēc apstiprināšanas reģistrācijas logā rindā Saziņai. Pēc apstiprināšanas atveras logs ar gatavu ziņu, ko vari nosūtīt ar **Nosūtīt WhatsApp** vai **Nosūtīt e-pastu**. Ziņu pirms nosūtīšanas vari izlabot. Kontaktus labo ar pogu **Labot dalībnieku**. Tos redz tikai tiesneši.',
       'Dalībnieks dienā šauj ne vairāk kā divas SP40 un SPC40 ieskaites sērijas jebkurā kombinācijā. SPG40 ir viena papildu sērija bērniem, un bērns var šaut SPG40 un vēl divas sērijas. Pieteikuma formā dalībnieks trešo sēriju izvēlēties nevar. Tev reģistrācijas logā par trešo sēriju parādās brīdinājums, bet izņēmuma gadījumā to pielikt vari. SPG40 poga ir neaktīva, ja dalībnieka dzimšanas gads ir pirms 2014. Skrejošajā mežacūkā klašu SP1 un SP2 nav. Ja pieteikumā ir vairāk, nekā atļauts, apstiprinot liekais starts netiek pievienots un par to parādās paziņojums.',
       'Jaunu dalībnieku pievieno ar **+ Jauns**. Vajag vārdu, uzvārdu, dzimšanas gadu un vecuma grupu.',
       'Pēc dalības maksas saņemšanas spied **Nav samaksāts**, lai atzīme kļūtu **Samaksāts**. Maksu lapa aprēķina pati, no maksas atbrīvotajiem atzīmes nav.',
@@ -2539,6 +2599,7 @@ const HELP = {
       'Jautājumiem par datiem raksti uz **janis.zandbergs@lms.org.lv**.']],
     ['Kādus datus apstrādājam un kāpēc', 'ul', [
       '**Pieteikums un reģistrācija.** Vārds, uzvārds, dzimšanas gads, izvēlētās disciplīnas un klases. Tie vajadzīgi, lai Tevi reģistrētu un noteiktu vecuma grupu un dalības maksu.',
+      '**Saziņa.** Mobilā tālruņa numurs un e-pasta adrese, ko norādi pieteikumā vai pie reģistrācijas galda. Tos izmantojam tikai saziņai par sacensībām: pieteikuma apstiprinājumam, norādēm par reģistrāciju un starta vietu, izmaiņām sacensību norisē un rezultātu paziņošanai. Nepilngadīgam dalībniekam norāda vecāka vai aizbildņa tālruni un e-pastu.',
       '**Starti un rezultāti.** Maiņa, logs vai celiņš, katra šāviena vērtība, summa, vieta posmā un kopvērtējumā. Tie vajadzīgi, lai noteiktu un paziņotu sacensību rezultātus.',
       '**Protokolu un mērķu fotogrāfijas.** Tajās ir Tavs vārds un rezultāts, siluetu protokolos arī paraksts. Tās vajadzīgas, lai rezultātu var pārbaudīt un apstrīdēt.',
       '**Sacensību un apbalvošanas fotogrāfijas.** Sacensībās uzņemtās bildes publicējam vietnes galerijā pie posma rezultātiem, kopvērtējuma un arhīva (nolikuma 19.1. punkts). Ja nevēlies, lai bilde ar Tevi vai Tavu bērnu būtu publicēta, uzraksti mums, un mēs to izņemsim.',
@@ -2548,20 +2609,23 @@ const HELP = {
       '**Atskaites par sacensībām.** Zemkopības ministrijas Medību saimniecības attīstības fondam, kas sacensības atbalsta, nododam sacensību dienas reģistrācijas lapu kopijas, kuras apliecina dalībnieku apmeklējumu. Tajās ir dalībnieka vārds, uzvārds, dzimšanas gads un paraksts. Ziņas par sacensībām, dalībniekiem un rezultātiem izmantojam arī atskaitēs, ko Latvijas Šaušanas federācija sniedz Izglītības un zinātnes ministrijai. Federācijas Sportistu reģistrā norāda dalībnieka vārdu, uzvārdu, dzimšanas gadu, sporta veidu, organizāciju un sacensības, kurās viņš piedalījies.']],
     ['Kas ir publiski', 'ul', [
       'Visiem redzams ir vārds, uzvārds, dzimšanas gads, klase, starta vieta, rezultāti un protokolu un mērķu fotogrāfijas.',
-      'Tikai tiesneši redz pieteikumus, samaksas atzīmes un iepriekšējo sezonu dalībnieku sarakstu.',
+      'Tikai tiesneši redz pieteikumus, tālruņa numurus un e-pasta adreses, samaksas atzīmes un iepriekšējo sezonu dalībnieku sarakstu. Tālrunis un e-pasts nekur netiek publicēti.',
       'Dati netiek pārdoti un netiek izmantoti reklāmai. Automatizētu lēmumu par Tevi neviens nepieņem.']],
     ['Tiesiskais pamats', 'ul', [
       'Datus apstrādājam, pamatojoties uz Tavu piekrišanu, ko dod, piesakoties vai reģistrējoties sacensībām (nolikuma 19.1. un 19.2. punkts), un uz organizatora leģitīmo interesi nodrošināt sacensību norisi, rezultātu pārbaudāmību, sacensību vēstures saglabāšanu un atskaitīšanos finansētājiem un sporta pārvaldes iestādēm.',
+      'Tālruni un e-pastu apstrādājam, lai varētu sazināties ar Tevi par sacensībām, kurām esi pieteicies. Tā ir organizatora leģitīmā interese nodrošināt sacensību norisi. Vari lūgt tos dzēst, un tas neietekmē Tavu dalību.',
       'Bez vārda, uzvārda un dzimšanas gada sacensībās piedalīties nevar.']],
     ['Cik ilgi glabājam', 'ul', [
       'Rezultātus, startus un fotogrāfijas glabājam bez termiņa ierobežojuma kā sacensību vēstures arhīvu.',
-      'Tiešsaistes pieteikumu dzēšam, kad tiesnesis to ir apstiprinājis vai noraidījis.']],
+      'Tiešsaistes pieteikumu dzēšam, kad tiesnesis to ir apstiprinājis vai noraidījis.',
+      'Tālruni un e-pastu glabājam dalībnieku sarakstā, lai nākamajos posmos un sezonās tie nav jāraksta no jauna, un dzēšam pēc Tava lūguma.']],
     ['Kam datus nododam', 'ul', [
       'Datubāzi uztur Google (pakalpojums Firebase), dati glabājas datu centros Eiropas Savienībā.',
       'Lapas failus piegādā GitHub. Dalībnieku datus tur neglabā, bet, atverot lapu, GitHub un Google apstrādā Tavas ierīces IP adresi.',
       'Abi ir ASV uzņēmumu pakalpojumi, tāpēc tehniskie dati var tikt apstrādāti arī ārpus Eiropas Ekonomikas zonas saskaņā ar šo uzņēmumu datu apstrādes noteikumiem.',
       'Skenēto mērķu un protokolu nolasīšanai organizators izmanto mākslīgā intelekta asistentu Claude (Anthropic). Katru rezultātu pirms publicēšanas apstiprina tiesnesis.',
       'Reģistrācijas lapu kopijas saņem Zemkopības ministrijas Medību saimniecības attīstības fonds. Atskaitēs ziņas par sacensībām un dalībniekiem saņem Latvijas Šaušanas federācija un Izglītības un zinātnes ministrija.',
+      'Tālruni un e-pastu citiem nenododam. Ziņas nosūtām no organizatora tālruņa ar WhatsApp vai pa e-pastu, un šo pakalpojumu sniedzēji Tavu numuru vai adresi apstrādā tāpat kā jebkurā sarakstē.',
       'Rezultātus organizatori publicē arī savās vietnēs un sociālajos tīklos.']],
     ['Sīkdatnes', 'ul', [
       'Lapa neizmanto reklāmas un statistikas sīkdatnes.',

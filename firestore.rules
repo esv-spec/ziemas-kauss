@@ -59,9 +59,10 @@ service cloud.firestore {
     }
 
     // Tiessaistes pieteikumi: izveidot var jebkurs, bet tikai noteikta formata un tikai posmam, kuram pieteiksanas ir atverta.
+    // Talrunis (tel) un e-pasts (mail) nav obligati, bet ja ir, tiem jaatbilst pierakstam. Tos, tapat ka visu pieteikumu, lasa tikai tiesnesi.
     // Lasa, labo un dzes tikai tiesnesi.
     match /entries/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['st', 'name', 'by', 'd', 'ok', 't'])
+      allow create: if request.resource.data.keys().hasOnly(['st', 'name', 'by', 'd', 'ok', 't', 'tel', 'mail'])
         && request.resource.data.keys().hasAll(['st', 'name', 'by', 'd', 'ok', 't'])
         && request.resource.data.st is int && request.resource.data.st >= 1 && request.resource.data.st <= 8
         && request.resource.data.name is string && request.resource.data.name.size() >= 5 && request.resource.data.name.size() <= 80
@@ -70,6 +71,8 @@ service cloud.firestore {
         && request.resource.data.d is list && request.resource.data.d.size() >= 1 && request.resource.data.d.size() <= 8
         && request.resource.data.d.hasOnly(['SP40:SP1', 'SP40:SP2', 'SPC40:SP1', 'SPC40:SP2', 'SPG', 'EZ:SP1', 'EZ:SP2', 'BR25:SP1', 'BR25:SP2', 'SK10:SP1', 'SK10:SP2'])
         && request.resource.data.ok == true
+        && (!('tel' in request.resource.data) || (request.resource.data.tel is string && request.resource.data.tel.matches('[+][1-9][0-9]{7,14}')))
+        && (!('mail' in request.resource.data) || (request.resource.data.mail is string && request.resource.data.mail.size() <= 254 && request.resource.data.mail.matches('[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}')))
         && request.resource.data.t == request.time
         && exists(/databases/$(database)/documents/regs/$('p' + string(request.resource.data.st)));
       allow read, update, delete: if isStaff();
