@@ -1664,10 +1664,10 @@ function pagesLabels() {
   return chunk(all, 9).map(part => h('div', { class: 'pg' }, h('div', { class: 'tl-g' }, part.map(lab)), h('div', { class: 'tl-f', text: 'Drukāt 100 % mērogā. Uzlīme 50 × 90 mm, griezt pa pārtrauktajām līnijām. QR kodu nepārlīmēt un nepārrakstīt, pēc tā skenēto mērķi piesaista dalībniekam.' })));
 }
 /* Snaiperim 25 protokola nav: rezultātu pieraksta uz mērķa un ievada sistēmā. */
-/* Rezultātu protokolus liek uz planšetes ar klipsi. Guļus lapai klipsis ir kreisajā malā, tāpēc tur 38 mm paliek tukši.
+/* Rezultātu protokolus un pieraksta lapas liek uz planšetes ar klipsi. Guļus lapai klipsis ir kreisajā malā, tāpēc tur 38 mm paliek tukši.
    Stāvus lapām (parakstu lapa, siluetu pieraksts maiņās) tas ir augšā, tāpēc 38 mm tukši ir augšmalā. Uzlīmju lapai malu nemaina. */
 const CLIP = '10mm 10mm 10mm 38mm', CLIP_TOP = '38mm 10mm 10mm 10mm';
-const PRINTS = { safety: ['Drošības tehnikas parakstu lapa', 'portrait', pagesSafety, 0, CLIP_TOP], signSil: ['Siluetu pieraksts maiņās', 'portrait', pagesSignSil, 0, CLIP_TOP], signEZ: ['Eiropas zvēru pieraksts maiņās', 'landscape', () => pagesSign('EZ'), 0], signBR25: ['Snaipera 25 pieraksts maiņās', 'landscape', () => pagesSign('BR25'), 0], labBR25: ['Snaipera 25 mērķu uzlīmes', 'portrait', pagesLabels, 0],
+const PRINTS = { safety: ['Drošības tehnikas parakstu lapa', 'portrait', pagesSafety, 0, CLIP_TOP], signSil: ['Siluetu pieraksts maiņās', 'portrait', pagesSignSil, 0, CLIP_TOP], signEZ: ['Eiropas zvēru pieraksts maiņās', 'landscape', () => pagesSign('EZ'), 0, CLIP], signBR25: ['Snaipera 25 pieraksts maiņās', 'landscape', () => pagesSign('BR25'), 0, CLIP], labBR25: ['Snaipera 25 mērķu uzlīmes', 'portrait', pagesLabels, 0],
   sil: ['Siluetu pāru protokoli', 'landscape', pagesSil, 1, CLIP], EZ: ['Eiropas zvēru protokols', 'landscape', pagesEZ, 1, CLIP], SK10: ['SK10 protokols', 'landscape', pagesSK10, 1, CLIP] };
 function runPrint(key) {
   if (!PRINTS[key]) return;
